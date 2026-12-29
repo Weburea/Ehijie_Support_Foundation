@@ -139,19 +139,31 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
 
 <?php // Roadmap ?>
 <section class="pattern-medallion on-dark" aria-labelledby="roadmap-heading">
-    <div class="container-site section-space">
-        <p class="eyebrow text-leaf">The road ahead</p>
-        <h2 id="roadmap-heading" class="heading-section mt-3 max-w-[20ch]">Five phases of growth</h2>
-        <ol class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+    <div class="container-site section-space grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-28">
+                <p class="eyebrow text-leaf">The road ahead</p>
+                <h2 id="roadmap-heading" class="heading-section mt-3">Five phases of growth</h2>
+                <p class="mt-5 text-lg text-cream/90">From strong foundations at home to partnerships across Africa and beyond.</p>
+                <p class="mt-6 border-l-4 border-amber pl-4 text-sm text-cream/80"><?= e($page['roadmap_note'] ?? '') ?></p>
+            </div>
+        </div>
+        <ol class="lg:col-span-8">
             <?php foreach ($page['roadmap'] ?? [] as $i => [$phase, $priority]): ?>
-                <li class="rounded-card bg-forest-deep/85 p-6">
-                    <p class="font-display text-sm font-bold uppercase tracking-wider text-amber">Phase <?= e($i + 1) ?></p>
-                    <h3 class="mt-3 text-lg font-bold leading-snug"><?= e($phase) ?></h3>
-                    <p class="mt-3 text-cream/85"><?= e($priority) ?></p>
+                <li class="group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 pb-10 last:pb-0 sm:gap-x-8">
+                    <?php // Number on a line that joins the phases ?>
+                    <div class="relative flex flex-col items-center">
+                        <span class="relative z-10 flex size-14 items-center justify-center rounded-full border-2 border-amber bg-forest-deep font-display text-xl font-bold text-amber [font-stretch:125%] sm:size-16 sm:text-2xl"><?= e($i + 1) ?></span>
+                        <span class="absolute top-14 bottom-[-2.5rem] w-0.5 bg-amber/40 group-last:hidden sm:top-16" aria-hidden="true"></span>
+                    </div>
+                    <div class="rounded-card bg-forest-deep/80 p-6 backdrop-blur-sm sm:p-7">
+                        <p class="eyebrow text-amber">Phase <?= e($i + 1) ?></p>
+                        <h3 class="mt-2 font-display text-xl font-bold leading-snug [font-stretch:110%] sm:text-2xl"><?= e($phase) ?></h3>
+                        <p class="mt-3 text-cream/85"><?= e($priority) ?></p>
+                    </div>
                 </li>
             <?php endforeach ?>
         </ol>
-        <p class="mt-8 max-w-prose text-cream/80"><?= e($page['roadmap_note'] ?? '') ?></p>
     </div>
 </section>
 

@@ -84,10 +84,11 @@ return [
         'christmas-outreach-2025' => 'DSC6100.jpg',
     ],
 
-    // Page fields that point at a photo, by file name.
+    // Page fields that point at a photo, or a list of photos, by file name.
     'pages' => [
         'home' => [
-            'hero_image' => 'DSC6120.jpg',
+            'who_images' => ['DSC6150.jpg', '2026-handover-01.jpg'],
+            'widows_heart_slides' => ['DSC6080.jpg', '2026-handover-05.jpg', 'DSC6100.jpg', '2026-handover-07.jpg'],
             'widows_heart_image' => 'DSC6080.jpg',
             'get_involved_image' => '2026-team-03.jpg',
         ],

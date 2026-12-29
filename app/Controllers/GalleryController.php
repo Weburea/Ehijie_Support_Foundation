@@ -16,13 +16,22 @@ final class GalleryController extends Controller
 {
     public function index(Request $request): Response
     {
-        $albums = Album::published();
+        // Each album with a few photos to preview, not counting its cover.
+        $albums = array_map(static function (array $album): array {
+            $album['previews'] = array_values(array_filter(
+                Album::photos((int) $album['id'], 5),
+                static fn (array $photo): bool => (int) $photo['id'] !== (int) $album['cover_id'],
+            ));
+
+            return $album;
+        }, Album::published());
 
         return $this->view('pages/gallery/index', [
             'title' => 'Gallery',
             'description' => 'Photos from each outreach of the Ehijie Ebhodaghe Love Support Foundation.',
             'albums' => $albums,
             'covers' => Media::findMany(array_map('intval', array_column($albums, 'cover_id'))),
+            'totalPhotos' => array_sum(array_map('intval', array_column($albums, 'photo_count'))),
         ]);
     }
 

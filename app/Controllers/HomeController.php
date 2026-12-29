@@ -37,8 +37,13 @@ final class HomeController extends Controller
         $shownEvent = $nextEvent ?? $latestEvent;
         $eventAlbum = $shownEvent !== null ? Album::forEvent((int) $shownEvent['id']) : null;
 
+        $whoIds = array_map('intval', (array) ($page['who_images'] ?? []));
+        $slideIds = array_map('intval', (array) ($page['widows_heart_slides'] ?? []));
+
         $media = Media::findMany(array_merge(
-            [$page['hero_image'] ?? null, $page['widows_heart_image'] ?? null, $page['get_involved_image'] ?? null],
+            [$page['widows_heart_image'] ?? null, $page['get_involved_image'] ?? null],
+            $whoIds,
+            $slideIds,
             array_column($timeline, 'album_cover_id'),
             [$shownEvent['image_id'] ?? null, $eventAlbum['cover_id'] ?? null],
         ));
@@ -47,7 +52,9 @@ final class HomeController extends Controller
         return $this->view('pages/home', [
             'description' => 'The Ehijie Ebhodaghe Love Support Foundation supports widows, orphans, vulnerable children and low-income families in Nigeria, and trains young Africans in digital skills.',
             'page' => $page,
-            'heroImage' => $find($page['hero_image'] ?? null),
+            'whoImages' => array_values(array_filter(array_map($find, $whoIds))),
+            'widowsSlides' => array_values(array_filter(array_map($find, $slideIds))),
+            'values' => array_slice(array_column(Page::fields('about')['values'] ?? [], 0), 0, 6),
             'widowsHeartImage' => $find($page['widows_heart_image'] ?? null),
             'getInvolvedImage' => $find($page['get_involved_image'] ?? null),
             'pillars' => $pillars,

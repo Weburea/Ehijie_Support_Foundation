@@ -21,26 +21,46 @@ $updated = strtotime((string) ($page['updated_at'] ?? $page['created_at'] ?? '')
     'intro' => 'Last updated ' . date('j F Y', $updated),
 ]) ?>
 
-<section class="container-site section-space grid gap-10 lg:grid-cols-12">
+<?php // Switch between the three policies ?>
+<nav aria-label="Policies" class="border-b border-ink/10 bg-paper">
+    <ul class="container-site flex gap-1 overflow-x-auto">
+        <?php foreach ([['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Cookie Policy', '/cookies']] as [$label, $path]): ?>
+            <?php $current = active_path($path) ?>
+            <li class="shrink-0">
+                <a href="<?= e(url($path)) ?>" class="relative inline-flex min-h-14 items-center px-4 font-semibold <?= $current ? 'text-love after:absolute after:inset-x-3 after:bottom-0 after:h-1 after:rounded-full after:bg-love' : 'text-ink/70 hover:text-ink' ?>"
+                   <?= $current ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</nav>
+
+<section class="container-site section-space grid gap-8 lg:grid-cols-12 lg:gap-16">
     <?php if ($sections !== []): ?>
-        <nav aria-label="On this page" class="lg:col-span-4 xl:col-span-3">
-            <div class="rounded-card bg-paper p-6 lg:sticky lg:top-28">
-                <h2 class="eyebrow text-love">On this page</h2>
-                <ol class="mt-4 space-y-1 text-sm">
+        <?php // Phones: a list you can open. Desktop: a quiet column that stays in view. ?>
+        <details class="rounded-card border border-ink/10 bg-paper lg:hidden">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-semibold">
+                On this page <span class="text-sm font-normal text-ink/70"><?= e(count($sections)) ?> sections</span>
+            </summary>
+            <ol class="border-t border-ink/10 px-5 py-3 text-sm">
+                <?php foreach ($sections as $i => [$id, $label]): ?>
+                    <li><a href="#<?= e($id) ?>" class="flex min-h-11 items-center gap-3 hover:text-love"><span class="w-6 shrink-0 text-ink/50"><?= e($i + 1) ?>.</span><?= e($label) ?></a></li>
+                <?php endforeach ?>
+            </ol>
+        </details>
+
+        <nav aria-label="On this page" class="hidden lg:col-span-3 lg:block">
+            <div class="sticky top-28">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-ink/60">On this page</h2>
+                <ol class="mt-4 border-l-2 border-ink/10 text-sm">
                     <?php foreach ($sections as $i => [$id, $label]): ?>
-                        <li><a href="#<?= e($id) ?>" class="flex min-h-10 items-center gap-3 hover:text-love hover:underline"><span class="w-5 shrink-0 font-bold text-ember"><?= e($i + 1) ?></span><?= e($label) ?></a></li>
+                        <li><a href="#<?= e($id) ?>" class="-ml-0.5 flex min-h-10 items-center gap-3 border-l-2 border-transparent py-1 pl-4 text-ink/75 hover:border-love hover:text-love"><span class="w-5 shrink-0 text-ink/40"><?= e($i + 1) ?></span><?= e($label) ?></a></li>
                     <?php endforeach ?>
                 </ol>
-                <div class="mt-6 flex flex-wrap gap-2 border-t border-ink/10 pt-5 text-sm">
-                    <?php foreach ([['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookies']] as [$label, $path]): ?>
-                        <a href="<?= e(url($path)) ?>" class="pill min-h-10 px-4 <?= active_path($path) ? 'bg-ink text-cream' : 'bg-ink/5 hover:bg-ink/10' ?>"><?= e($label) ?></a>
-                    <?php endforeach ?>
-                </div>
             </div>
         </nav>
     <?php endif ?>
 
-    <div class="lg:col-span-8 xl:col-span-9">
+    <div class="lg:col-span-9 xl:col-span-8">
         <?php if ($body !== ''): ?>
             <div class="prose-site legal-text text-lg"><?= $body ?></div>
         <?php else: ?>

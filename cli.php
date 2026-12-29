@@ -133,10 +133,16 @@ try {
             }
 
             foreach ($import['pages'] as $pageKey => $fields) {
-                foreach ($fields as $field => $name) {
-                    $media = Media::findByOriginalName($name);
-                    if ($media !== null) {
-                        Page::setField($pageKey, $field, (int) $media['id']);
+                foreach ($fields as $field => $names) {
+                    $ids = [];
+                    foreach ((array) $names as $name) {
+                        $media = Media::findByOriginalName($name);
+                        if ($media !== null) {
+                            $ids[] = (int) $media['id'];
+                        }
+                    }
+                    if ($ids !== []) {
+                        Page::setField($pageKey, $field, is_array($names) ? $ids : $ids[0]);
                     }
                 }
             }

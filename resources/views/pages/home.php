@@ -25,7 +25,7 @@ $statusClass = [
     'active' => 'bg-leaf text-ink',
     'yearly' => 'bg-leaf text-ink',
     'planned' => 'bg-amber text-ink',
-    'to_confirm' => 'bg-cream/20 text-cream',
+    'to_confirm' => 'bg-ink/10 text-ink',
 ];
 ?>
 
@@ -73,60 +73,112 @@ $statusClass = [
     <div class="pattern-strip" aria-hidden="true"></div>
 </section>
 
-<?php // 3. Who we are ?>
-<section class="bg-paper" aria-labelledby="who-heading">
-    <div class="container-site section-space grid gap-6 lg:grid-cols-12">
-        <h2 id="who-heading" class="eyebrow text-love lg:col-span-3 lg:pt-3">Who we are</h2>
-        <div class="lg:col-span-9">
-            <p class="font-display text-xl font-bold leading-snug [font-stretch:105%] sm:text-3xl lg:text-[2.25rem] lg:leading-[1.25]"><?= e($page['intro'] ?? '') ?></p>
-            <a href="<?= e(url('/about')) ?>" class="link-arrow mt-8">About the foundation <?= icon('arrow-right', 'size-5') ?></a>
+<?php // 3. Who we are: two photos, the story in short, the pillars and values ?>
+<section class="relative overflow-hidden bg-paper" aria-labelledby="who-heading">
+    <div class="container-site section-space grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="relative order-2 lg:order-1 lg:col-span-6">
+            <div class="pattern-block-grid absolute -left-4 top-8 h-3/4 w-1/3 rounded-r-card sm:-left-6 lg:-left-8" aria-hidden="true"></div>
+            <div class="relative ml-8 grid grid-cols-5 gap-3 sm:ml-14 sm:gap-4">
+                <div class="col-span-3 overflow-hidden rounded-card shadow-xl">
+                    <?= media_img($whoImages[0] ?? null, '(min-width: 1024px) 28vw, 55vw', 'aspect-[3/4] h-full w-full object-cover') ?>
+                </div>
+                <div class="col-span-2 mt-16 flex flex-col gap-3 sm:mt-24 sm:gap-4">
+                    <div class="overflow-hidden rounded-card shadow-xl">
+                        <?= media_img($whoImages[1] ?? null, '(min-width: 1024px) 18vw, 35vw', 'aspect-square w-full object-cover') ?>
+                    </div>
+                    <div class="rounded-card bg-love p-4 text-cream on-dark sm:p-5">
+                        <p class="font-display text-sm font-bold leading-snug [font-stretch:112%] sm:text-base"><?= e(config('seo.slogan')) ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-1 lg:order-2 lg:col-span-6">
+            <p class="eyebrow text-love">Who we are</p>
+            <h2 id="who-heading" class="heading-section mt-3">Love must be seen in action</h2>
+            <p class="mt-6 text-lg leading-relaxed text-ink/85 sm:text-xl"><?= e($page['intro'] ?? '') ?></p>
+
+            <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+                <?php foreach ($pillars as $i => $pillar): ?>
+                    <li class="flex items-start gap-3 rounded-xl border border-ink/10 bg-cream p-4">
+                        <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full font-bold <?= $i === 0 ? 'bg-love text-cream' : 'bg-forest text-cream' ?>"><?= e($i + 1) ?></span>
+                        <span class="font-semibold leading-snug"><?= e($pillar['title']) ?></span>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+
+            <?php if ($values !== []): ?>
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Our values">
+                    <?php foreach ($values as $value): ?>
+                        <li class="pill bg-amber/25 px-4 py-1.5 text-ink"><?= e($value) ?></li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+
+            <a href="<?= e(url('/about')) ?>" class="btn btn-primary mt-8">Our story <?= icon('arrow-right', 'size-5') ?></a>
         </div>
     </div>
 </section>
 
 <div class="pattern-strip" aria-hidden="true"></div>
 
-<?php // 4. Two pillars, each opens its programs ?>
+<?php // 4. What we do: each pillar with its programs shown in full ?>
 <section class="container-site section-space" aria-labelledby="pillars-heading">
-    <div class="max-w-2xl">
-        <p class="eyebrow text-love">What we do</p>
-        <h2 id="pillars-heading" class="heading-section mt-3">Two pillars, one purpose</h2>
-        <p class="mt-4 text-lg">Care for people today, while helping them build a better tomorrow.</p>
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+            <p class="eyebrow text-love">What we do</p>
+            <h2 id="pillars-heading" class="heading-section mt-3">Two pillars, one purpose</h2>
+        </div>
+        <p class="text-lg text-ink/80 lg:col-span-5">Care for people today, while helping them build a better tomorrow. Every program shows its status, so you can see what is running and what is planned.</p>
     </div>
-    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
         <?php foreach ($pillars as $i => $pillar): ?>
-            <article class="flex flex-col rounded-card p-6 on-dark sm:p-10 lg:min-h-[34rem] <?= $i === 0 ? 'bg-love' : 'bg-forest' ?>">
-                <p class="eyebrow <?= $i === 0 ? 'text-cream/85' : 'text-leaf' ?>">Pillar <?= e($i + 1) ?></p>
-                <h3 class="heading-title mt-4 text-3xl sm:text-4xl"><?= e($pillar['title']) ?></h3>
-                <p class="mt-5 text-lg text-cream/90"><?= e($pillar['summary']) ?></p>
-                <details class="group mt-auto border-t border-cream/25 pt-5" <?= count($pillar['programs']) === 1 ? 'open' : '' ?>>
-                    <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-bold">
-                        <?= count($pillar['programs']) === 1 ? 'Its program' : 'Its ' . e(count($pillar['programs'])) . ' programs' ?>
-                        <?= icon('chevron-down', 'size-6 shrink-0 transition-transform group-open:rotate-180') ?>
-                    </summary>
-                    <ul class="mt-2 divide-y divide-cream/15">
-                        <?php foreach ($pillar['programs'] as $program): ?>
-                            <li>
-                                <a href="<?= e(url('/programs/' . $program['slug'])) ?>" class="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:underline">
-                                    <span><?= e($program['title']) ?></span>
-                                    <span class="pill <?= e($statusClass[$program['status']] ?? 'bg-amber text-ink') ?>"><?= e(Program::statusLabel((string) $program['status'])) ?></span>
-                                </a>
-                            </li>
-                        <?php endforeach ?>
-                    </ul>
-                </details>
-                <a href="<?= e(url('/services/' . $pillar['slug'])) ?>" class="link-arrow mt-4 self-start <?= $i === 0 ? 'text-cream' : 'text-amber' ?>">More about this pillar <?= icon('arrow-right', 'size-5') ?></a>
+            <article class="flex flex-col overflow-hidden rounded-card bg-paper shadow-[0_0_0_1px_rgb(26_20_18/0.08)]">
+                <div class="p-6 on-dark sm:p-8 <?= $i === 0 ? 'bg-love' : 'bg-forest' ?>">
+                    <p class="eyebrow <?= $i === 0 ? 'text-cream/85' : 'text-leaf' ?>">Pillar <?= e($i + 1) ?></p>
+                    <h3 class="heading-title mt-3 text-2xl sm:text-3xl"><?= e($pillar['title']) ?></h3>
+                    <p class="mt-4 text-cream/90"><?= e($pillar['summary']) ?></p>
+                </div>
+                <ul class="divide-y divide-ink/10">
+                    <?php foreach ($pillar['programs'] as $program): ?>
+                        <li>
+                            <a href="<?= e(url('/programs/' . $program['slug'])) ?>" class="group flex gap-4 p-5 transition-colors hover:bg-cream sm:p-6">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                        <h4 class="font-display text-lg font-bold leading-snug [font-stretch:110%] group-hover:text-love"><?= e($program['title']) ?></h4>
+                                        <span class="pill <?= e($statusClass[$program['status']] ?? 'bg-amber text-ink') ?>"><?= e(Program::statusLabel((string) $program['status'])) ?></span>
+                                    </div>
+                                    <p class="mt-2 line-clamp-2 text-ink/75"><?= e($program['summary']) ?></p>
+                                </div>
+                                <?= icon('arrow-right', 'mt-1 size-5 shrink-0 text-love transition-transform group-hover:translate-x-1') ?>
+                            </a>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+                <?php // A pillar with few programs also lists what it covers, from the profile ?>
+                <?php if (count($pillar['programs']) < 3 && ! empty($pillar['body'])): ?>
+                    <div class="border-t border-ink/10 bg-cream/60 p-5 sm:p-6">
+                        <h4 class="eyebrow text-ink/70">Focus areas</h4>
+                        <div class="focus-list mt-3 text-ink/80"><?= rich_text($pillar['body']) ?></div>
+                    </div>
+                <?php endif ?>
+                <div class="mt-auto border-t border-ink/10 p-5 sm:px-6">
+                    <a href="<?= e(url('/services/' . $pillar['slug'])) ?>" class="link-arrow">More about this pillar <?= icon('arrow-right', 'size-5') ?></a>
+                </div>
             </article>
         <?php endforeach ?>
     </div>
 </section>
 
-<?php // 5. The Widows' Heart, full width ?>
+<?php // 5. The Widows' Heart: photos that slowly change behind the text ?>
 <section class="relative isolate overflow-hidden bg-ink on-dark" aria-labelledby="widows-heading">
-    <div class="absolute inset-0 -z-10">
-        <?= media_img($widowsHeartImage, '100vw', 'h-full w-full object-cover opacity-45') ?>
-        <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/20" aria-hidden="true"></div>
+    <div class="slideshow absolute inset-0 -z-10" aria-hidden="true">
+        <?php foreach (($widowsSlides !== [] ? $widowsSlides : array_filter([$widowsHeartImage])) as $slide): ?>
+            <?= media_img($slide, '100vw', 'slide absolute inset-0 h-full w-full object-cover', false, '') ?>
+        <?php endforeach ?>
     </div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/80 to-ink/50 lg:bg-gradient-to-r lg:from-ink lg:via-ink/80 lg:to-ink/15" aria-hidden="true"></div>
     <div class="container-site section-space">
         <div class="max-w-xl">
             <p class="eyebrow text-amber">Our signature program</p>
@@ -146,22 +198,36 @@ $statusClass = [
             <p class="eyebrow text-love">Recent work</p>
             <h2 id="timeline-heading" class="heading-section mt-3">Christmas outreach, year by year</h2>
         </div>
-        <ol class="container-site mt-10 grid gap-8 sm:flex sm:snap-x sm:snap-mandatory sm:gap-5 sm:overflow-x-auto sm:pb-4 lg:grid lg:grid-cols-3 lg:overflow-visible">
-            <?php foreach ($timeline as $entry): ?>
+        <?php // A line runs through the years: down the side on phones, across on larger screens ?>
+        <ol class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible">
+            <?php foreach ($timeline as $i => $entry): ?>
                 <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
-                <li class="relative border-l-4 border-ember pl-5 sm:w-[min(22rem,75vw)] sm:shrink-0 sm:snap-start sm:border-l-0 sm:border-t-4 sm:pl-0 sm:pt-5 lg:w-auto">
-                    <p class="font-display text-4xl font-bold text-love [font-stretch:125%]"><?= e(date('Y', strtotime((string) $entry['happened_on']) ?: time())) ?></p>
-                    <p class="mt-1 text-sm font-bold uppercase tracking-wide text-ink/70"><?= e(Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision'])) ?></p>
-                    <?php if ($cover !== null): ?>
-                        <div class="mt-4 overflow-hidden rounded-xl">
-                            <?= media_img($cover, '(min-width: 1024px) 33vw, (min-width: 640px) 22rem, 90vw', 'aspect-[4/3] w-full object-cover') ?>
+                <?php $isLatest = $i === array_key_last($timeline) ?>
+                <li class="timeline-item relative pl-10 sm:w-[min(22rem,78vw)] sm:shrink-0 sm:snap-start sm:pl-0 sm:pt-12 lg:w-auto">
+                    <span class="timeline-dot absolute left-0 top-1 flex size-7 items-center justify-center rounded-full ring-4 ring-cream sm:top-0 <?= $isLatest ? 'bg-love' : 'bg-ember' ?>" aria-hidden="true">
+                        <span class="size-2.5 rounded-full bg-cream"></span>
+                    </span>
+                    <article class="card h-full transition-transform duration-300 hover:-translate-y-1">
+                        <div class="relative">
+                            <?php if ($cover !== null): ?>
+                                <?= media_img($cover, '(min-width: 1024px) 33vw, (min-width: 640px) 22rem, 90vw', 'aspect-[4/3] w-full object-cover') ?>
+                            <?php else: ?>
+                                <div class="pattern-block-grid aspect-[4/3]"></div>
+                            <?php endif ?>
+                            <span class="absolute left-4 top-4 rounded-full bg-ink/85 px-4 py-1 font-display text-2xl font-bold text-cream [font-stretch:125%]"><?= e(date('Y', strtotime((string) $entry['happened_on']) ?: time())) ?></span>
+                            <?php if ($isLatest): ?>
+                                <span class="pill absolute right-4 top-4 bg-amber text-ink">Latest</span>
+                            <?php endif ?>
                         </div>
-                    <?php endif ?>
-                    <h3 class="heading-title mt-4"><?= e($entry['title']) ?></h3>
-                    <p class="mt-1 text-ink/75"><?= e(trim(($entry['description'] ?? '') . (($entry['location'] ?? '') !== '' ? ', ' . $entry['location'] : ''), ', ')) ?></p>
-                    <?php if (! empty($entry['album_slug'])): ?>
-                        <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="link-arrow mt-2">See the photos <?= icon('arrow-right', 'size-5') ?></a>
-                    <?php endif ?>
+                        <div class="flex flex-1 flex-col p-6">
+                            <p class="text-sm font-bold uppercase tracking-wide text-love"><?= e(Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision'])) ?></p>
+                            <h3 class="heading-title mt-2"><?= e($entry['title']) ?></h3>
+                            <p class="mt-1 text-ink/75"><?= e(trim(($entry['description'] ?? '') . (($entry['location'] ?? '') !== '' ? ', ' . $entry['location'] : ''), ', ')) ?></p>
+                            <?php if (! empty($entry['album_slug'])): ?>
+                                <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="link-arrow mt-auto pt-4">See the photos <?= icon('arrow-right', 'size-5') ?></a>
+                            <?php endif ?>
+                        </div>
+                    </article>
                 </li>
             <?php endforeach ?>
         </ol>
@@ -188,7 +254,7 @@ $statusClass = [
 <?php // 8. Events: the next one with a countdown, or the latest outreach ?>
 <?php $event = $nextEvent ?? $latestEvent ?>
 <?php if ($event !== null): ?>
-    <section class="bg-forest on-dark" aria-labelledby="events-heading">
+    <section class="pattern-medallion on-dark" aria-labelledby="events-heading">
         <div class="container-site section-space grid gap-10 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-5 lg:order-2">
                 <div class="overflow-hidden rounded-card">

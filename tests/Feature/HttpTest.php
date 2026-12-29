@@ -62,7 +62,11 @@ final class HttpTest extends TestCase
         $this->assertStringContainsString('Love in action. Hope for humanity.', $body);
         $this->assertStringContainsString('Humanitarian Love and Social Support', $body);
         $this->assertStringContainsString('Digital Innovation and Youth Empowerment', $body);
-        $this->assertStringContainsString('Its 5 programs', $body);
+        // Every program is shown openly under its pillar.
+        foreach (['The Widows’ Heart', 'Rural Community Development', 'Jeffwise African Youth Digital Initiative (JAYDI)'] as $program) {
+            $this->assertStringContainsString($program, $body);
+        }
+        $this->assertStringContainsString('Love must be seen in action', $body);
         $this->assertStringContainsString('Status to be confirmed', $body);
         $this->assertStringContainsString('Inspired by Job 29:13', $body);
         $this->assertStringContainsString('December 2024', $body);
