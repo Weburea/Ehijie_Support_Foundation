@@ -30,7 +30,7 @@ $pageTitle = isset($title) && $title !== $siteName ? $title . config('seo.title_
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only z-[60] rounded-full bg-ink px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-    <?= $this->partial('partials/header') ?>
+    <?= $this->partial('partials/header', ['overlay' => ! empty($headerOverlay)]) ?>
     <main id="main" class="flex-1">
         <?= $this->section('content') ?>
     </main>

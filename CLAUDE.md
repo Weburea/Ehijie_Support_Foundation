@@ -32,5 +32,8 @@ pages, design, database, API, SEO and build order.
 ## Git
 
 - `docs/private/` and `design-assets/` are ignored on purpose. Never commit them.
+- Photos chosen for the site are copied into `database/media/photos/` and committed
+  (approved by the client on 29 December 2026). The hero video loop lives in
+  `public/assets/video/`. Raw video clips stay in `design-assets/` for YouTube.
 - Never commit `.env`, keys or donor data.
 - Commit at the end of each step with a short message naming the step.

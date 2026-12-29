@@ -86,18 +86,26 @@ final class InnerPagesTest extends TestCase
         $this->assertStringContainsString('We could not find that page', $response->body());
     }
 
-    public function testUnconfirmedVenueIsNeverShown(): void
+    public function testVenueShowsAndAnUnknownVenueSaysSo(): void
     {
         $body = $this->get('/events/opoji-community-christmas-outreach-2026')->body();
 
-        $this->assertStringNotContainsString('Iki Opoji Town Hall', $body);
-        $this->assertStringContainsString('Opoji', $body);
+        $this->assertStringContainsString('Iki Opoji Town Hall, Opoji', $body);
         $this->assertStringContainsString('Venue to be confirmed', $this->get('/events/christmas-outreach-2025')->body());
     }
 
-    public function testDraftLegalPagesSayTheyAreDrafts(): void
+    public function testLegalPagesListTheirSectionsAndLinkWithinTheSite(): void
     {
-        $this->assertStringContainsString('This text is being reviewed by the foundation', $this->get('/privacy')->body());
+        $body = $this->get('/privacy')->body();
+
+        $this->assertStringContainsString('aria-label="On this page"', $body);
+        $this->assertStringContainsString('id="section-1"', $body);
+        $this->assertStringContainsString('href="' . url('/contact') . '"', $body);
+        $this->assertStringNotContainsString('href="/contact"', $body);
+        // The policy text itself has no gaps left to fill in.
+        $policy = substr($body, (int) strpos($body, 'legal-text'));
+        $policy = substr($policy, 0, (int) strpos($policy, '</section>'));
+        $this->assertStringNotContainsString('[', strip_tags($policy));
     }
 
     public function testRichTextIsCleanedBeforePrinting(): void

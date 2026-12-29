@@ -106,7 +106,7 @@ final class HttpTest extends TestCase
 
         $this->assertSame(404, $response->status());
         $this->assertStringContainsString('We could not find that page', $response->body());
-        $this->assertStringContainsString('Useful pages', $response->body());
+        $this->assertStringContainsString('Try one of these', $response->body());
     }
 
     public function testPostWithoutTokenIsRefusedWith419(): void

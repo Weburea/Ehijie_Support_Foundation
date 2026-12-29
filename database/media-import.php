@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /*
- * Local photos to load with "php cli.php media:import".
- *
- * The photos live in design-assets/ (kept out of Git) and must not go public until
- * the foundation confirms consent. On the live site, staff upload through the admin.
- * Files left out on purpose are listed in docs/private/MEDIA.md.
+ * Starting photos to load with "php cli.php media:import". The chosen originals are
+ * kept in database/media/photos (the foundation approved them for the site). The
+ * importer makes the resized WebP copies in public/uploads. After launch, staff
+ * upload new photos through the admin. Files left out on purpose are listed in
+ * docs/private/MEDIA.md.
  *
  * Each photo: [file, alt text, focus]. Focus keeps the subject in view when cropped.
  */
@@ -20,7 +20,7 @@ $group2026 = 'Women holding food packs in front of The Widows’ Heart banner in
 return [
     'albums' => [
         'christmas-outreach-2025' => [
-            'folder' => 'design-assets/photos/2025-outreach',
+            'folder' => 'database/media/photos/2025-outreach',
             'cover' => 'DSC6118.jpg',
             'photos' => [
                 ['DSC6120.jpg', 'A smiling woman receives a food pack at the 2025 Christmas Outreach', 'left'],
@@ -41,7 +41,7 @@ return [
             ],
         ],
         'opoji-christmas-outreach-2026' => [
-            'folder' => 'design-assets/photos',
+            'folder' => 'database/media/photos',
             'cover' => '2026-group-35.jpg',
             'photos' => [
                 ['2026-group/2026-group-35.jpg', 'Two women in front of The Widows’ Heart banner, which names Iki Opoji Town Hall as the venue', 'center'],
@@ -64,7 +64,7 @@ return [
             ],
         ],
         'christmas-outreach-2024' => [
-            'folder' => 'design-assets/photos/2024-outreach',
+            'folder' => 'database/media/photos/2024-outreach',
             'cover' => '2024-banner.jpg',
             'photos' => [
                 ['2024-banner.jpg', 'A volunteer beside the 2024 Christmas Outreach banner of the Jeffwise African Youth Digital Initiative', 'top'],

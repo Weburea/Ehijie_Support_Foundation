@@ -119,7 +119,7 @@ final class DatabaseTest extends TestCase
 
         $this->assertSame('opoji-community-christmas-outreach-2026', $latest['slug']);
         $this->assertSame('2026-12-18 15:00:00', $latest['starts_at']);
-        $this->assertSame(0, (int) $latest['venue_confirmed']);
+        $this->assertSame('Iki Opoji Town Hall', $latest['venue']);
         $this->assertSame('christmas-outreach-2025', Event::past()[1]['slug']);
     }
 

@@ -10,7 +10,8 @@ return static function (Seeder $db): void {
     $widowsHeart = $db->id('programs', 'slug', 'widows-heart');
     $christmas = $db->id('programs', 'slug', 'christmas-love-and-hope-outreach');
 
-    // Two flyers say Iki Opoji Town Hall and one says Eguare Opoji, so the venue is marked to check.
+    // Two flyers and the banner at the event say Iki Opoji Town Hall (one flyer says Eguare Opoji).
+    // Shown for now; the team can change it in the admin.
     $opoji = $db->insert('events', [
         'program_id' => $christmas,
         'title' => 'Opoji Community Christmas Outreach 2026',
@@ -18,7 +19,7 @@ return static function (Seeder $db): void {
         'summary' => 'A Christmas outreach of The Widows’ Heart for widows and families in the Opoji community.',
         'venue' => 'Iki Opoji Town Hall',
         'address' => 'Opoji',
-        'venue_confirmed' => false,
+        'venue_confirmed' => true,
         'starts_at' => '2026-12-18 15:00:00',
         'time_confirmed' => true,
         'status' => 'completed',

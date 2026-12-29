@@ -3,7 +3,7 @@
 $navigation = config('app.navigation', []);
 $hasLogo = is_file(base_path('public/assets/brand/logo-96.webp'));
 ?>
-<header class="site-header sticky top-0 z-40 bg-cream/95 backdrop-blur-sm" x-data="siteHeader" x-bind="root">
+<header class="site-header sticky top-0 z-40 bg-cream/95 backdrop-blur-sm" x-data="siteHeader" x-bind="root"<?= ! empty($overlay) ? ' data-overlay' : '' ?>>
     <div class="header-bar container-site flex items-center justify-between gap-4">
         <a href="<?= e(url('/')) ?>" class="flex min-w-0 items-center gap-3 no-underline">
             <?php if ($hasLogo): ?>
@@ -13,7 +13,7 @@ $hasLogo = is_file(base_path('public/assets/brand/logo-96.webp'));
             <?php endif ?>
             <span class="flex min-w-0 flex-col leading-tight">
                 <span class="font-display text-[0.95rem] font-bold [font-stretch:112%] sm:text-lg">Ehijie Ebhodaghe</span>
-                <span class="text-xs font-semibold text-love sm:text-sm">Love Support Foundation</span>
+                <span class="header-tagline text-xs font-semibold text-love sm:text-sm">Love Support Foundation</span>
             </span>
         </a>
 
@@ -23,7 +23,7 @@ $hasLogo = is_file(base_path('public/assets/brand/logo-96.webp'));
                     <?php $current = active_path($item['path']) ?>
                     <li>
                         <a href="<?= e(url($item['path'])) ?>"
-                           class="inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-ink/5 <?= $current ? 'text-love underline decoration-2 underline-offset-8' : '' ?>"
+                           class="header-link inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-ink/5 <?= $current ? 'text-love underline decoration-2 underline-offset-8' : '' ?>"
                            <?= $current ? 'aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
                     </li>
                 <?php endforeach ?>

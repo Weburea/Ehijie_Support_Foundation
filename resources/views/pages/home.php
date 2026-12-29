@@ -19,7 +19,7 @@
 use App\Models\Milestone;
 use App\Models\Program;
 
-$this->extend('layouts/app', ['description' => $description ?? '']);
+$this->extend('layouts/app', ['description' => $description ?? '', 'headerOverlay' => true]);
 
 $statusClass = [
     'active' => 'bg-leaf text-ink',
@@ -29,27 +29,48 @@ $statusClass = [
 ];
 ?>
 
-<?php // 2. Hero ?>
-<section class="relative overflow-hidden" aria-labelledby="hero-heading">
-    <div class="container-site grid gap-10 pb-14 pt-8 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-24 lg:pt-16">
-        <div class="lg:col-span-6">
-            <p class="eyebrow text-love"><?= e(config('seo.slogan')) ?></p>
-            <h1 id="hero-heading" class="heading-hero mt-4"><?= e($page['hero_heading'] ?? '') ?></h1>
-            <p class="mt-5 font-display text-lg font-bold [font-stretch:112%] text-love sm:text-xl"><?= e($page['hero_subheading'] ?? '') ?></p>
-            <p class="mt-5 max-w-[56ch] text-lg"><?= e($page['hero_text'] ?? '') ?></p>
-            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a href="<?= e(url('/programs')) ?>" class="btn btn-primary">See our work <?= icon('arrow-right', 'size-5') ?></a>
-                <a href="<?= e(url('/get-involved')) ?>" class="link-arrow">Get involved <?= icon('arrow-right', 'size-5') ?></a>
+<?php // 2. Hero: full-screen video of the outreaches, with the header laid over it ?>
+<?php $heroEvent = $nextEvent ?? $latestEvent ?>
+<section class="hero-under-header relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink on-dark sm:min-h-[92svh] lg:min-h-[100svh]" aria-labelledby="hero-heading" x-data="heroVideo">
+    <video x-ref="video" class="absolute inset-0 -z-20 h-full w-full object-cover" poster="<?= e(asset('assets/video/hero-poster.webp')) ?>"
+           data-src-large="<?= e(asset('assets/video/hero-1024.mp4')) ?>" data-src-small="<?= e(asset('assets/video/hero-640.mp4')) ?>"
+           muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <?php // Dark wash so the text always reads: strongest at the bottom on phones, on the left on desktop ?>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/80 to-ink/60 sm:via-ink/70 sm:to-ink/40 lg:bg-gradient-to-r lg:from-ink/95 lg:via-ink/65 lg:to-ink/10" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-ink to-transparent" aria-hidden="true"></div>
+
+    <div class="container-site flex flex-1 flex-col justify-end pb-10 pt-32 sm:pb-14 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-20 lg:pt-40">
+        <div class="lg:col-span-8">
+            <p class="inline-flex items-center gap-2 rounded-full border border-cream/25 bg-ink/40 px-4 py-1.5 text-sm font-semibold backdrop-blur-sm">
+                <span class="size-2 rounded-full bg-amber" aria-hidden="true"></span><?= e(config('seo.slogan')) ?>
+            </p>
+            <h1 id="hero-heading" class="heading-hero mt-5 max-w-[14ch] text-[clamp(2.75rem,1.6rem+5.2vw,6.25rem)] leading-[0.98]"><?= e($page['hero_heading'] ?? '') ?></h1>
+            <p class="mt-5 font-display text-lg font-bold text-amber [font-stretch:112%] sm:text-2xl"><?= e($page['hero_subheading'] ?? '') ?></p>
+            <p class="mt-4 max-w-[58ch] text-lg text-cream/90"><?= e($page['hero_text'] ?? '') ?></p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <a href="<?= e(url('/programs')) ?>" class="btn btn-amber">See our work <?= icon('arrow-right', 'size-5') ?></a>
+                <a href="<?= e(url('/get-involved')) ?>" class="btn border-2 border-cream/60 text-cream hover:bg-cream hover:text-ink">Get involved <?= icon('arrow-right', 'size-5') ?></a>
             </div>
         </div>
-        <div class="relative lg:col-span-6">
-            <?php // Block grid on one edge, the photo laid over it ?>
-            <div class="pattern-block-grid absolute -right-4 bottom-0 top-10 w-2/5 rounded-l-card sm:-right-6 lg:-right-8 lg:top-0 lg:w-1/2" aria-hidden="true"></div>
-            <div class="relative mr-10 overflow-hidden rounded-card shadow-2xl sm:mr-16 lg:mr-20">
-                <?= media_img($heroImage, '(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 90vw', 'aspect-[4/5] w-full object-cover sm:aspect-[4/3] lg:aspect-[4/5]', true) ?>
-            </div>
+
+        <div class="mt-10 flex flex-col gap-4 lg:col-span-4 lg:mt-0 lg:items-end">
+            <?php if ($heroEvent !== null): ?>
+                <a href="<?= e(url('/events/' . $heroEvent['slug'])) ?>" class="group block w-full max-w-sm rounded-card border border-cream/20 bg-ink/55 p-5 backdrop-blur-md transition-colors hover:bg-ink/75">
+                    <span class="eyebrow text-leaf"><?= $nextEvent !== null ? 'Next event' : 'Latest outreach' ?></span>
+                    <span class="mt-2 block font-display text-lg font-bold leading-snug [font-stretch:112%]"><?= e($heroEvent['title']) ?></span>
+                    <span class="mt-2 flex items-center gap-2 text-sm text-cream/85"><?= icon('calendar', 'size-4 shrink-0 text-amber') ?> <?= e(event_date($heroEvent, false)) ?></span>
+                    <span class="mt-1 flex items-center gap-2 text-sm text-cream/85"><?= icon('map-pin', 'size-4 shrink-0 text-amber') ?> <?= e(event_place($heroEvent)) ?></span>
+                    <span class="mt-3 inline-flex items-center gap-2 font-semibold text-amber"><?= $nextEvent !== null ? 'See the details' : 'See what happened' ?> <?= icon('arrow-right', 'size-4 transition-transform group-hover:translate-x-1') ?></span>
+                </a>
+            <?php endif ?>
+            <button type="button" class="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-cream/30 bg-ink/40 px-4 text-sm font-semibold backdrop-blur-sm hover:bg-ink/70 lg:self-end" @click="toggle" x-cloak>
+                <span x-show="playing" class="flex gap-1" aria-hidden="true"><span class="h-3 w-1 rounded-sm bg-cream"></span><span class="h-3 w-1 rounded-sm bg-cream"></span></span>
+                <span x-show="notPlaying" class="size-0 border-y-[6px] border-l-[10px] border-y-transparent border-l-cream" aria-hidden="true"></span>
+                <span x-text="label">Play video</span>
+            </button>
         </div>
     </div>
+    <div class="pattern-strip" aria-hidden="true"></div>
 </section>
 
 <?php // 3. Who we are ?>

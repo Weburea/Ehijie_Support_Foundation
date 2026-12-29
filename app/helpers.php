@@ -227,13 +227,14 @@ if (! function_exists('rich_text')) {
 
             $config = HTMLPurifier_Config::createDefault();
             $config->set('Cache.SerializerPath', $cache);
-            $config->set('HTML.Allowed', 'p,br,strong,em,b,i,u,a[href|title],ul,ol,li,h2,h3,h4,blockquote');
+            $config->set('HTML.Allowed', 'p,br,strong,em,b,i,u,a[href|title],ul,ol,li,h2,h3,h4,blockquote,table,thead,tbody,tr,th,td');
             $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
             $config->set('AutoFormat.RemoveEmpty', true);
             $purifier = new HTMLPurifier($config);
         }
 
-        return $purifier->purify((string) $html);
+        // Links such as href="/contact" point at this site, wherever it is installed.
+        return (string) preg_replace('#href="/(?!/)#', 'href="' . rtrim(url('/'), '/') . '/', $purifier->purify((string) $html));
     }
 }
 
