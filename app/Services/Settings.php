@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Setting;
+use Core\ErrorHandler;
+use PDOException;
+
 /**
- * Site settings such as contact details and social links.
+ * Site settings such as contact details and social links, read from the settings
+ * table once per request. An empty value means "hide it": the icon or line does not appear.
  *
- * Until the settings table exists (step 3), this returns the plan's dummy values.
- * Every one of them is a placeholder to replace before launch. An empty value
- * means "hide it": the icon or line does not appear.
+ * If the database cannot be reached, the plan's dummy values are used so pages still
+ * render, and the error is logged.
  */
 final class Settings
 {
@@ -34,9 +38,24 @@ final class Settings
 
     public static function get(string $key, string $default = ''): string
     {
-        self::$values ??= self::DEFAULTS;
+        if (self::$values === null) {
+            try {
+                self::$values = Setting::allValues() + self::DEFAULTS;
+            } catch (PDOException $e) {
+                ErrorHandler::log($e);
+                self::$values = self::DEFAULTS;
+            }
+        }
 
         return self::$values[$key] ?? $default;
+    }
+
+    /**
+     * Forget loaded values, after an admin save or between tests.
+     */
+    public static function flush(): void
+    {
+        self::$values = null;
     }
 
     /**

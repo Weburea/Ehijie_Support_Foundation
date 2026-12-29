@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Core\Model;
+
+/**
+ * Times are compared with PHP's clock (Africa/Lagos), not the database server's.
+ */
+final class Event extends Model
+{
+    private const COLUMNS = 'e.*, p.title AS program_title, p.slug AS program_slug';
+
+    /**
+     * Scheduled or postponed events that have not started yet, soonest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function upcoming(int $limit = 20): array
+    {
+        return static::select(
+            'SELECT ' . self::COLUMNS . ' FROM events e LEFT JOIN programs p ON p.id = e.program_id
+             WHERE e.is_published = 1 AND e.status IN (\'scheduled\', \'postponed\') AND e.starts_at >= ?
+             ORDER BY e.starts_at LIMIT ' . max(1, $limit),
+            [self::now()],
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function next(): ?array
+    {
+        return self::upcoming(1)[0] ?? null;
+    }
+
+    /**
+     * Events that have happened, newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function past(int $limit = 50): array
+    {
+        return static::select(
+            'SELECT ' . self::COLUMNS . ' FROM events e LEFT JOIN programs p ON p.id = e.program_id
+             WHERE e.is_published = 1 AND e.status <> \'cancelled\' AND (e.status = \'completed\' OR e.starts_at < ?)
+             ORDER BY e.starts_at DESC LIMIT ' . max(1, $limit),
+            [self::now()],
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function latestPast(): ?array
+    {
+        return self::past(1)[0] ?? null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function findPublishedBySlug(string $slug): ?array
+    {
+        return static::first(
+            'SELECT ' . self::COLUMNS . ' FROM events e LEFT JOIN programs p ON p.id = e.program_id
+             WHERE e.slug = ? AND e.is_published = 1',
+            [$slug],
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public static function forProgram(int $programId): array
+    {
+        return static::select(
+            'SELECT * FROM events WHERE program_id = ? AND is_published = 1 ORDER BY starts_at DESC',
+            [$programId],
+        );
+    }
+
+    private static function now(): string
+    {
+        return date('Y-m-d H:i:s');
+    }
+}

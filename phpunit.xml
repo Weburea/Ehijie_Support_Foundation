@@ -15,5 +15,6 @@
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_DEBUG" value="false" force="true"/>
+        <env name="DB_DATABASE" value="ehijie_foundation_test" force="true"/>
     </php>
 </phpunit>
