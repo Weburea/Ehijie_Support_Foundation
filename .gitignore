@@ -13,3 +13,7 @@ Thumbs.db
 # Private client notes, and photos of people whose consent is not confirmed yet
 /docs/private/
 /design-assets/
+
+# The logo contains portraits whose source and consent are not confirmed yet.
+# Generated locally from design-assets/logo until then.
+/public/assets/brand/

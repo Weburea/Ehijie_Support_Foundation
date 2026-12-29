@@ -60,6 +60,23 @@ final class HttpTest extends TestCase
         $this->assertStringContainsString('<html lang="en-NG">', $response->body());
     }
 
+    public function testStyleguideLoadsWithHeaderFooterAndNoindex(): void
+    {
+        $response = $this->send('GET', '/styleguide');
+        $body = $response->body();
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $body);
+        $this->assertStringContainsString('id="site-menu"', $body);
+        $this->assertStringContainsString('Think Big, Act Positive', $body);
+        $this->assertStringContainsString('info@example.org', $body);
+        // Empty social settings stay hidden; YouTube has a value.
+        $this->assertStringContainsString('aria-label="YouTube"', $body);
+        $this->assertStringNotContainsString('aria-label="Facebook"', $body);
+        // The foundation's registration is not confirmed, so it is never claimed.
+        $this->assertStringNotContainsStringIgnoringCase('registered', $body);
+    }
+
     public function testUnknownAddressShowsThe404Page(): void
     {
         $response = $this->send('GET', '/this-page-does-not-exist');

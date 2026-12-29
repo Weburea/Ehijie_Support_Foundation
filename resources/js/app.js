@@ -1,6 +1,20 @@
 // Alpine's CSP build works with the site's Content-Security-Policy (no eval).
-// Components are registered here in step 2. Every page must still work without JavaScript.
+// Every page must still work without JavaScript; components only improve it.
 import Alpine from '@alpinejs/csp';
+
+import header from './components/header.js';
+import menu from './components/menu.js';
+import tabs from './components/tabs.js';
+import countdown from './components/countdown.js';
+import lightbox from './components/lightbox.js';
+import share from './components/share.js';
+
+// Lists the images in the build manifest so PHP views can use asset('resources/images/...').
+export const images = import.meta.glob('../images/**/*.webp', { eager: true, query: '?url', import: 'default' });
+
+document.documentElement.classList.add('js');
+
+[header, menu, tabs, countdown, lightbox, share].forEach((register) => register(Alpine));
 
 window.Alpine = Alpine;
 Alpine.start();

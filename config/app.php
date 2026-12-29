@@ -14,6 +14,16 @@ return [
         'lifetime' => (int) env('SESSION_LIFETIME', 120),
     ],
 
+    // The six header links. Get involved is the header button.
+    'navigation' => [
+        ['label' => 'About', 'path' => '/about'],
+        ['label' => 'Services', 'path' => '/services'],
+        ['label' => 'Programs', 'path' => '/programs'],
+        ['label' => 'Events', 'path' => '/events'],
+        ['label' => 'Gallery', 'path' => '/gallery'],
+        ['label' => 'Contact', 'path' => '/contact'],
+    ],
+
     // Middleware names used in route files.
     'middleware' => [
         'csrf' => App\Middleware\Csrf::class,

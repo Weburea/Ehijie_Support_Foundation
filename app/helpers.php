@@ -89,6 +89,58 @@ if (! function_exists('asset')) {
     }
 }
 
+if (! function_exists('setting')) {
+    /**
+     * A site setting, such as setting('phone'). "" means hide it.
+     */
+    function setting(string $key, string $default = ''): string
+    {
+        return \App\Services\Settings::get($key, $default);
+    }
+}
+
+if (! function_exists('icon')) {
+    /**
+     * An inline SVG icon from resources/svg/icons. Decorative unless a label is given.
+     */
+    function icon(string $name, string $class = 'size-5', string $label = ''): string
+    {
+        static $cache = [];
+
+        if (! preg_match('/^[a-z0-9-]+$/', $name)) {
+            return '';
+        }
+
+        $cache[$name] ??= (string) @file_get_contents(base_path('resources/svg/icons/' . $name . '.svg'));
+        if ($cache[$name] === '') {
+            return '';
+        }
+
+        $a11y = $label === ''
+            ? 'aria-hidden="true" focusable="false"'
+            : 'role="img" aria-label="' . e($label) . '"';
+
+        return preg_replace('/^<svg\b/', '<svg class="' . e($class) . '" ' . $a11y, $cache[$name], 1) ?? '';
+    }
+}
+
+if (! function_exists('active_path')) {
+    /**
+     * True when the current address is this path or below it, for "current page" marks.
+     */
+    function active_path(string $path): bool
+    {
+        $current = Core\Request::stripBaseFolder(
+            (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH),
+            (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'),
+        );
+        $current = '/' . trim($current, '/');
+        $path = '/' . trim($path, '/');
+
+        return $path === '/' ? $current === '/' : ($current === $path || str_starts_with($current, $path . '/'));
+    }
+}
+
 if (! function_exists('old')) {
     /**
      * A value the visitor typed before the form was sent back with errors.

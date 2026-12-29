@@ -16,6 +16,9 @@ $router->get('/', [HomeController::class, 'index']);
 // Local-only page that proves the core works: routing, views, the form token,
 // validation and rate limiting. It is never registered on the live site.
 if (in_array(config('app.env'), ['local', 'testing'], true)) {
+    // Private design system page. Approve the look here before building pages.
+    $router->get('/styleguide', static fn (): Response => Response::html(View::make('pages/styleguide')));
+
     $router->get('/core-check', static fn (): Response => Response::html(
         View::make('pages/core-check', ['title' => 'Core check', 'sent' => null]),
     ));
