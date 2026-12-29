@@ -210,6 +210,48 @@ if (! function_exists('event_date')) {
     }
 }
 
+if (! function_exists('rich_text')) {
+    /**
+     * Stored rich text (program descriptions, news stories), cleaned by HTML Purifier
+     * so only safe tags and links remain. Use this instead of printing HTML directly.
+     */
+    function rich_text(?string $html): string
+    {
+        static $purifier = null;
+
+        if ($purifier === null) {
+            $cache = base_path('storage/cache/purifier');
+            if (! is_dir($cache)) {
+                mkdir($cache, 0775, true);
+            }
+
+            $config = HTMLPurifier_Config::createDefault();
+            $config->set('Cache.SerializerPath', $cache);
+            $config->set('HTML.Allowed', 'p,br,strong,em,b,i,u,a[href|title],ul,ol,li,h2,h3,h4,blockquote');
+            $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
+            $config->set('AutoFormat.RemoveEmpty', true);
+            $purifier = new HTMLPurifier($config);
+        }
+
+        return $purifier->purify((string) $html);
+    }
+}
+
+if (! function_exists('event_place')) {
+    /**
+     * Where an event happens. A venue that is not confirmed yet is left out.
+     *
+     * @param array<string, mixed> $event
+     */
+    function event_place(array $event): string
+    {
+        $venue = (int) ($event['venue_confirmed'] ?? 0) === 1 ? (string) ($event['venue'] ?? '') : '';
+        $place = implode(', ', array_filter([$venue, (string) ($event['address'] ?? '')]));
+
+        return $place !== '' ? $place : 'Venue to be confirmed';
+    }
+}
+
 if (! function_exists('active_path')) {
     /**
      * True when the current address is this path or below it, for "current page" marks.

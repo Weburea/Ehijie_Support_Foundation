@@ -72,6 +72,18 @@ final class Event extends Model
     }
 
     /**
+     * @return array<string, mixed>|null
+     */
+    public static function findPublishedById(int $id): ?array
+    {
+        return static::first(
+            'SELECT ' . self::COLUMNS . ' FROM events e LEFT JOIN programs p ON p.id = e.program_id
+             WHERE e.id = ? AND e.is_published = 1',
+            [$id],
+        );
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public static function forProgram(int $programId): array

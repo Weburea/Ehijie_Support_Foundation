@@ -2,7 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AboutController;
+use App\Controllers\EventController;
+use App\Controllers\GalleryController;
 use App\Controllers\HomeController;
+use App\Controllers\PageController;
+use App\Controllers\PostController;
+use App\Controllers\ProgramController;
+use App\Controllers\ServiceController;
 use Core\Exceptions\ValidationException;
 use Core\Request;
 use Core\Response;
@@ -12,11 +19,31 @@ use Core\View;
 /** @var Core\Router $router */
 
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/about', [AboutController::class, 'index']);
 
-// Local-only page that proves the core works: routing, views, the form token,
-// validation and rate limiting. It is never registered on the live site.
+$router->get('/services', [ServiceController::class, 'index']);
+$router->get('/services/{slug}', [ServiceController::class, 'show']);
+
+$router->get('/programs', [ProgramController::class, 'index']);
+$router->get('/programs/{slug}', [ProgramController::class, 'show']);
+
+$router->get('/events', [EventController::class, 'index']);
+$router->get('/events/{slug}', [EventController::class, 'show']);
+$router->get('/events/{slug}/calendar.ics', [EventController::class, 'calendar']);
+
+$router->get('/gallery', [GalleryController::class, 'index']);
+$router->get('/gallery/{slug}', [GalleryController::class, 'show']);
+
+$router->get('/news', [PostController::class, 'index']);
+$router->get('/news/{slug}', [PostController::class, 'show']);
+
+$router->get('/privacy', [PageController::class, 'privacy']);
+$router->get('/terms', [PageController::class, 'terms']);
+$router->get('/cookies', [PageController::class, 'cookies']);
+
+// Local-only pages: the design system, and a page that proves the core works
+// (routing, views, the form token, validation and rate limiting). Never on the live site.
 if (in_array(config('app.env'), ['local', 'testing'], true)) {
-    // Private design system page. Approve the look here before building pages.
     $router->get('/styleguide', static fn (): Response => Response::html(View::make('pages/styleguide')));
 
     $router->get('/core-check', static fn (): Response => Response::html(

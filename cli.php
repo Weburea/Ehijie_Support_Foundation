@@ -14,6 +14,7 @@ use App\Models\Album;
 use App\Models\Event;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Program;
 use App\Models\Setting;
 use App\Services\ImageUploader;
 use Core\App;
@@ -116,6 +117,13 @@ try {
                 }
             }
 
+            foreach ($import['programs'] ?? [] as $programSlug => $name) {
+                $media = Media::findByOriginalName($name);
+                if ($media !== null) {
+                    Program::setImage($programSlug, (int) $media['id']);
+                }
+            }
+
             foreach ($import['events'] ?? [] as $eventSlug => $name) {
                 $media = Media::findByOriginalName($name);
                 if ($media !== null) {
@@ -136,12 +144,24 @@ try {
             break;
 
         case 'launch:check':
+            $problems = 0;
             $placeholders = Setting::placeholders();
             if ($placeholders !== []) {
                 $say('These settings still hold dummy values. Replace them in the admin before launch:');
                 foreach ($placeholders as $setting) {
                     $say('  - ' . $setting['label'] . ' (' . $setting['key'] . ')');
                 }
+                $problems++;
+            }
+            $drafts = Page::needingReview();
+            if ($drafts !== []) {
+                $say('These pages are drafts the foundation has not approved yet:');
+                foreach ($drafts as $draft) {
+                    $say('  - ' . $draft['title']);
+                }
+                $problems++;
+            }
+            if ($problems > 0) {
                 exit(1);
             }
             if (config('app.debug')) {

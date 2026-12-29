@@ -72,4 +72,9 @@ final class Program extends Model
             [$slug],
         );
     }
+
+    public static function setImage(string $slug, int $mediaId): void
+    {
+        static::execute('UPDATE programs SET image_id = ? WHERE slug = ?', [$mediaId, $slug]);
+    }
 }

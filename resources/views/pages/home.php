@@ -181,12 +181,10 @@ $statusClass = [
                     <?= icon('calendar', 'mt-1 size-5 shrink-0 text-amber') ?>
                     <span><?= e(event_date($event)) ?></span>
                 </p>
-                <?php if (! empty($event['venue'])): ?>
-                    <p class="mt-2 flex items-start gap-3 text-lg">
-                        <?= icon('map-pin', 'mt-1 size-5 shrink-0 text-amber') ?>
-                        <span><?= e($event['venue']) ?><?= ! empty($event['address']) ? ', ' . e($event['address']) : '' ?></span>
-                    </p>
-                <?php endif ?>
+                <p class="mt-2 flex items-start gap-3 text-lg">
+                    <?= icon('map-pin', 'mt-1 size-5 shrink-0 text-amber') ?>
+                    <span><?= e(event_place($event)) ?></span>
+                </p>
 
                 <?php if ($nextEvent !== null): ?>
                     <div class="mt-8 inline-flex gap-3 rounded-card bg-ink/30 p-5" x-data="countdown" data-target="<?= e(date(DATE_ATOM, strtotime((string) $nextEvent['starts_at']) ?: time())) ?>" x-cloak>

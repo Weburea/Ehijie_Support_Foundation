@@ -72,6 +72,12 @@ return [
         ],
     ],
 
+    // Program photos, by program slug. Only programs that have run get a photo.
+    'programs' => [
+        'widows-heart' => '2026-handover-05.jpg',
+        'christmas-love-and-hope-outreach' => '2026-group-01.jpg',
+    ],
+
     // Event photos, by event slug.
     'events' => [
         'opoji-community-christmas-outreach-2026' => '2026-hall-04.jpg',
