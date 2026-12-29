@@ -31,21 +31,41 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
 </section>
 
 <?php // Vision, mission, purpose ?>
-<section class="bg-forest on-dark" aria-label="Vision, mission and purpose">
-    <div class="container-site section-space grid gap-12 lg:grid-cols-3 lg:gap-10">
-        <div>
-            <h2 class="eyebrow text-leaf">Vision</h2>
-            <p class="mt-4 font-display text-2xl font-bold leading-snug [font-stretch:108%]"><?= e($page['vision'] ?? '') ?></p>
-            <p class="mt-4 text-cream/85"><?= e($page['vision_detail'] ?? '') ?></p>
+<?php // Vision, mission and purpose: each stands on its own, with room for a full explanation ?>
+<?php
+$statements = array_values(array_filter([
+    ['Vision', 'Where we are going', $page['vision'] ?? '', (array) ($page['vision_detail'] ?? [])],
+    ['Mission', 'What we do every day', $page['mission'] ?? '', (array) ($page['mission_detail'] ?? [])],
+    ['Purpose', 'Why we exist', $page['purpose'] ?? '', (array) ($page['purpose_detail'] ?? [])],
+], static fn (array $s): bool => $s[2] !== ''));
+?>
+<section class="pattern-medallion on-dark" aria-labelledby="vmp-heading">
+    <div class="container-site section-space">
+        <div class="max-w-2xl">
+            <p class="eyebrow text-leaf">What guides us</p>
+            <h2 id="vmp-heading" class="heading-section mt-3">Our vision, mission and purpose</h2>
         </div>
-        <div>
-            <h2 class="eyebrow text-leaf">Mission</h2>
-            <p class="mt-4 font-display text-2xl font-bold leading-snug [font-stretch:108%]"><?= e($page['mission'] ?? '') ?></p>
-            <p class="mt-4 text-cream/85"><?= e($page['mission_detail'] ?? '') ?></p>
-        </div>
-        <div>
-            <h2 class="eyebrow text-leaf">Purpose</h2>
-            <p class="mt-4 font-display text-2xl font-bold leading-snug [font-stretch:108%]"><?= e($page['purpose'] ?? '') ?></p>
+
+        <div class="mt-12 space-y-6 sm:space-y-8">
+            <?php foreach ($statements as $i => [$label, $lead, $statement, $details]): ?>
+                <article class="grid gap-6 rounded-card bg-forest-deep/85 p-6 backdrop-blur-sm sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+                    <header class="lg:col-span-4">
+                        <span class="flex size-14 items-center justify-center rounded-full border-2 border-amber font-display text-xl font-bold text-amber [font-stretch:125%]"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
+                        <h3 class="heading-section mt-5 text-[clamp(2rem,1.5rem+1.8vw,3rem)]"><?= e($label) ?></h3>
+                        <p class="mt-2 font-semibold text-leaf"><?= e($lead) ?></p>
+                    </header>
+                    <div class="lg:col-span-8 lg:border-l lg:border-cream/15 lg:pl-12">
+                        <p class="font-display text-xl font-bold leading-snug [font-stretch:108%] sm:text-2xl lg:text-[1.75rem] lg:leading-snug">
+                            <span class="text-amber" aria-hidden="true">“</span><?= e($statement) ?><span class="text-amber" aria-hidden="true">”</span>
+                        </p>
+                        <?php foreach ($details as $paragraph): ?>
+                            <?php if (is_string($paragraph) && $paragraph !== ''): ?>
+                                <p class="mt-5 max-w-[68ch] text-lg leading-relaxed text-cream/85"><?= e($paragraph) ?></p>
+                            <?php endif ?>
+                        <?php endforeach ?>
+                    </div>
+                </article>
+            <?php endforeach ?>
         </div>
     </div>
 </section>
