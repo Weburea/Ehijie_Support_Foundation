@@ -1,0 +1,15 @@
+/vendor/
+/node_modules/
+/.env
+/public/assets/build/
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/.gitkeep
+/storage/*/*
+!/storage/*/.gitkeep
+.DS_Store
+Thumbs.db
+
+# Private client notes, and photos of people whose consent is not confirmed yet
+/docs/private/
+/design-assets/
