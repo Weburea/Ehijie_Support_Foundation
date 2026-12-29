@@ -19,7 +19,7 @@ final class Milestone extends Model
     public static function timeline(): array
     {
         return static::select(
-            'SELECT m.*, a.slug AS album_slug FROM milestones m
+            'SELECT m.*, a.slug AS album_slug, a.cover_id AS album_cover_id FROM milestones m
              LEFT JOIN albums a ON a.id = m.album_id AND a.is_published = 1
              WHERE m.is_featured = 1 ORDER BY m.happened_on, m.sort_order'
         );

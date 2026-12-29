@@ -13,7 +13,11 @@ $pageTitle = isset($title) && $title !== $siteName ? $title . config('seo.title_
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
+    <?php if (! empty($description)): ?>
+        <meta name="description" content="<?= e($description) ?>">
+    <?php endif ?>
     <meta name="theme-color" content="#FBF5EA">
+    <link rel="icon" href="<?= e(asset('assets/brand/logo-96.webp')) ?>" type="image/webp">
     <?php if (! empty($noindex)): ?>
         <meta name="robots" content="noindex, nofollow">
     <?php endif ?>

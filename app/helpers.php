@@ -124,6 +124,92 @@ if (! function_exists('icon')) {
     }
 }
 
+if (! function_exists('media_img')) {
+    /**
+     * A responsive <img> for an uploaded image: srcset of the WebP widths, width and
+     * height so the page does not jump, and a crop that keeps the subject in view.
+     *
+     * @param array<string, mixed>|null $media A media row with decoded "sizes".
+     * @param string $sizes How wide the image shows, such as "(min-width: 1024px) 50vw, 100vw".
+     */
+    function media_img(?array $media, string $sizes, string $class = '', bool $eager = false, ?string $alt = null): string
+    {
+        if ($media === null || empty($media['sizes'])) {
+            return '';
+        }
+
+        $widths = $media['sizes'];
+        ksort($widths, SORT_NUMERIC);
+        $srcset = [];
+        foreach ($widths as $width => $path) {
+            $srcset[] = url((string) $path) . ' ' . (int) $width . 'w';
+        }
+        $fallback = $widths[960] ?? end($widths);
+
+        $focus = [
+            'top' => 'object-top',
+            'bottom' => 'object-bottom',
+            'left' => 'object-left',
+            'right' => 'object-right',
+        ][$media['focus'] ?? 'center'] ?? 'object-center';
+
+        return sprintf(
+            '<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s" class="%s" loading="%s" decoding="async"%s>',
+            e(url((string) $fallback)),
+            e(implode(', ', $srcset)),
+            e($sizes),
+            (int) $media['width'],
+            (int) $media['height'],
+            e($alt ?? (string) $media['alt_text']),
+            e(trim($focus . ' ' . $class)),
+            $eager ? 'eager' : 'lazy',
+            $eager ? ' fetchpriority="high"' : '',
+        );
+    }
+}
+
+if (! function_exists('media_url')) {
+    /**
+     * Address of the copy closest to a width, for links and share images.
+     *
+     * @param array<string, mixed>|null $media
+     */
+    function media_url(?array $media, int $width = 1600): string
+    {
+        if ($media === null || empty($media['sizes'])) {
+            return '';
+        }
+
+        $best = null;
+        foreach ($media['sizes'] as $w => $path) {
+            if ($best === null || abs((int) $w - $width) < abs((int) $best[0] - $width)) {
+                $best = [(int) $w, (string) $path];
+            }
+        }
+
+        return url($best[1]);
+    }
+}
+
+if (! function_exists('event_date')) {
+    /**
+     * "Friday 18 December 2026, 3:00 pm", or the date alone when the time is not confirmed.
+     *
+     * @param array<string, mixed> $event
+     */
+    function event_date(array $event, bool $withTime = true): string
+    {
+        $time = strtotime((string) $event['starts_at']) ?: time();
+        $text = date('l j F Y', $time);
+
+        if ($withTime && (int) ($event['time_confirmed'] ?? 0) === 1) {
+            $text .= ', ' . date('g:i a', $time);
+        }
+
+        return $text;
+    }
+}
+
 if (! function_exists('active_path')) {
     /**
      * True when the current address is this path or below it, for "current page" marks.

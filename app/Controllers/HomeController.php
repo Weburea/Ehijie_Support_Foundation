@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\Album;
+use App\Models\Event;
+use App\Models\ImpactStat;
+use App\Models\Media;
+use App\Models\Milestone;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Program;
+use App\Models\Service;
 use Core\Controller;
 use Core\Request;
 use Core\Response;
@@ -12,8 +21,47 @@ final class HomeController extends Controller
 {
     public function index(Request $request): Response
     {
+        $page = Page::fields('home');
+
+        $pillars = array_map(static function (array $service): array {
+            $service['programs'] = Program::forService((int) $service['id']);
+
+            return $service;
+        }, Service::published());
+
+        $timeline = Milestone::timeline();
+
+        // With no event scheduled, the section shows the latest outreach instead.
+        $nextEvent = Event::next();
+        $latestEvent = $nextEvent === null ? Event::latestPast() : null;
+        $shownEvent = $nextEvent ?? $latestEvent;
+        $eventAlbum = $shownEvent !== null ? Album::forEvent((int) $shownEvent['id']) : null;
+
+        $media = Media::findMany(array_merge(
+            [$page['hero_image'] ?? null, $page['widows_heart_image'] ?? null, $page['get_involved_image'] ?? null],
+            array_column($timeline, 'album_cover_id'),
+            [$shownEvent['image_id'] ?? null, $eventAlbum['cover_id'] ?? null],
+        ));
+        $find = static fn (mixed $id): ?array => $id === null ? null : ($media[(int) $id] ?? null);
+
         return $this->view('pages/home', [
-            'title' => config('seo.site_name'),
+            'description' => 'The Ehijie Ebhodaghe Love Support Foundation supports widows, orphans, vulnerable children and low-income families in Nigeria, and trains young Africans in digital skills.',
+            'page' => $page,
+            'heroImage' => $find($page['hero_image'] ?? null),
+            'widowsHeartImage' => $find($page['widows_heart_image'] ?? null),
+            'getInvolvedImage' => $find($page['get_involved_image'] ?? null),
+            'pillars' => $pillars,
+            'timeline' => $timeline,
+            'timelineMedia' => $media,
+            'impact' => ImpactStat::published(),
+            'nextEvent' => $nextEvent,
+            'latestEvent' => $latestEvent,
+            'eventAlbum' => $eventAlbum,
+            'eventImage' => $find($shownEvent['image_id'] ?? null) ?? $find($eventAlbum['cover_id'] ?? null),
+            // Skip photos already shown higher up the page.
+            'photos' => Album::recentPhotos(6, array_map('intval', array_keys($media))),
+            'video' => Album::featuredVideo(),
+            'posts' => Post::latest(3),
         ]);
     }
 }

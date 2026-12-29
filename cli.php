@@ -10,7 +10,12 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/vendor/autoload.php';
 
+use App\Models\Album;
+use App\Models\Event;
+use App\Models\Media;
+use App\Models\Page;
 use App\Models\Setting;
+use App\Services\ImageUploader;
 use Core\App;
 use Core\Database;
 use Core\Migrator;
@@ -82,6 +87,54 @@ try {
             $seed();
             break;
 
+        case 'media:import':
+            $import = require base_path('database/media-import.php');
+            $added = 0;
+
+            foreach ($import['albums'] as $slug => $albumImport) {
+                $album = Album::findPublishedBySlug($slug) ?? $fail("No album with the slug {$slug}. Run the seeds first.");
+
+                foreach ($albumImport['photos'] as [$file, $alt, $focus]) {
+                    $name = basename($file);
+                    $media = Media::findByOriginalName($name);
+
+                    if ($media === null) {
+                        $path = base_path($albumImport['folder'] . '/' . $file);
+                        if (! is_file($path)) {
+                            $say("Skipped  {$file} (not found)");
+                            continue;
+                        }
+                        $media = ['id' => ImageUploader::store($path, $name, $alt, $focus)];
+                        $added++;
+                        $say("Imported {$name}");
+                    }
+
+                    Album::addPhoto((int) $album['id'], (int) $media['id']);
+                    if ($name === $albumImport['cover']) {
+                        Album::setCover((int) $album['id'], (int) $media['id']);
+                    }
+                }
+            }
+
+            foreach ($import['events'] ?? [] as $eventSlug => $name) {
+                $media = Media::findByOriginalName($name);
+                if ($media !== null) {
+                    Event::setImage($eventSlug, (int) $media['id']);
+                }
+            }
+
+            foreach ($import['pages'] as $pageKey => $fields) {
+                foreach ($fields as $field => $name) {
+                    $media = Media::findByOriginalName($name);
+                    if ($media !== null) {
+                        Page::setField($pageKey, $field, (int) $media['id']);
+                    }
+                }
+            }
+
+            $say("{$added} photos imported.");
+            break;
+
         case 'launch:check':
             $placeholders = Setting::placeholders();
             if ($placeholders !== []) {
@@ -104,6 +157,7 @@ try {
             $say('  migrate:fresh      Drop every table and migrate again (--seed to add content)');
             $say('  migrate:rollback   Undo the last batch of migrations');
             $say('  seed               Add the starting content');
+            $say('  media:import       Load the local photos listed in database/media-import.php');
             $say('  launch:check       Fail while dummy settings remain');
     }
 } catch (PDOException $e) {

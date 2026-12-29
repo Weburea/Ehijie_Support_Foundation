@@ -51,13 +51,36 @@ final class HttpTest extends TestCase
         $this->assertStringContainsString('name="_token"', $response->body());
     }
 
-    public function testHomePageLoads(): void
+    public function testHomePageShowsItsSectionsFromTheDatabase(): void
     {
         $response = $this->send('GET', '/');
+        $body = $response->body();
 
         $this->assertSame(200, $response->status());
-        $this->assertStringContainsString('Ehijie Ebhodaghe Love Support Foundation', $response->body());
-        $this->assertStringContainsString('<html lang="en-NG">', $response->body());
+        $this->assertStringContainsString('<html lang="en-NG">', $body);
+        $this->assertSame(1, substr_count($body, '<h1'));
+        $this->assertStringContainsString('Love in action. Hope for humanity.', $body);
+        $this->assertStringContainsString('Humanitarian Love and Social Support', $body);
+        $this->assertStringContainsString('Digital Innovation and Youth Empowerment', $body);
+        $this->assertStringContainsString('Its 5 programs', $body);
+        $this->assertStringContainsString('Status to be confirmed', $body);
+        $this->assertStringContainsString('Inspired by Job 29:13', $body);
+        $this->assertStringContainsString('December 2024', $body);
+        $this->assertStringContainsString('20 December 2025', $body);
+        $this->assertStringContainsString('Friday 18 December 2026, 3:00 pm', $body);
+        $this->assertStringContainsString('Tell me about the next one', $body);
+        $this->assertStringContainsString('name="_token"', $body);
+    }
+
+    public function testHomeHidesSectionsWithNothingVerifiedToShow(): void
+    {
+        $body = $this->send('GET', '/')->body();
+
+        // No impact figures, news or photos exist in the test database.
+        $this->assertStringNotContainsString('Our impact so far', $body);
+        $this->assertStringNotContainsString('Latest news', $body);
+        $this->assertStringNotContainsString('Moments from the outreaches', $body);
+        $this->assertStringNotContainsStringIgnoringCase('registered', $body);
     }
 
     public function testStyleguideLoadsWithHeaderFooterAndNoindex(): void

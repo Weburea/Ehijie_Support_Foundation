@@ -2,6 +2,7 @@
 
 @source "../views";
 @source "../js";
+@source "../../app/helpers.php";
 
 /* ------------------------------------------------------------------
    Fonts, hosted on the site. Latin, extended Latin, and the subset

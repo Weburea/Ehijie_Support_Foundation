@@ -176,11 +176,12 @@ final class DatabaseTest extends TestCase
     public function testRollbackThenMigrateAgainRunsCleanly(): void
     {
         $migrator = new Migrator(self::$db, base_path('database/migrations'));
+        $files = count(glob(base_path('database/migrations/*.php')) ?: []);
 
-        $this->assertCount(10, $migrator->ran());
-        $this->assertCount(10, $migrator->rollback());
+        $this->assertCount($files, $migrator->ran());
+        $this->assertCount($files, $migrator->rollback());
         $this->assertSame(['migrations'], self::$db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
-        $this->assertCount(10, $migrator->migrate());
+        $this->assertCount($files, $migrator->migrate());
         $this->assertSame([], $migrator->migrate());
 
         (new Seeder(self::$db, base_path('database/seeds')))->run();

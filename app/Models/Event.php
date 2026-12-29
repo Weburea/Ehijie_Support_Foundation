@@ -82,6 +82,11 @@ final class Event extends Model
         );
     }
 
+    public static function setImage(string $slug, int $mediaId): void
+    {
+        static::execute('UPDATE events SET image_id = ? WHERE slug = ?', [$mediaId, $slug]);
+    }
+
     private static function now(): string
     {
         return date('Y-m-d H:i:s');

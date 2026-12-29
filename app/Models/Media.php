@@ -46,6 +46,39 @@ final class Media extends Model
     }
 
     /**
+     * @return array<string, mixed>|null
+     */
+    public static function findByOriginalName(string $name): ?array
+    {
+        $media = static::first('SELECT * FROM media WHERE original_name = ? ORDER BY id LIMIT 1', [$name]);
+
+        return $media === null ? null : self::decode($media);
+    }
+
+    /**
+     * @param array{path: string, original_name: string, mime_type: string, width: int, height: int, size_bytes: int, sizes: array<int, string>, alt_text: string, focus: string, uploaded_by: ?int} $data
+     */
+    public static function create(array $data): int
+    {
+        return static::insert(
+            'INSERT INTO media (path, original_name, mime_type, width, height, size_bytes, sizes, alt_text, focus, uploaded_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $data['path'],
+                $data['original_name'],
+                $data['mime_type'],
+                $data['width'],
+                $data['height'],
+                $data['size_bytes'],
+                json_encode($data['sizes'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+                $data['alt_text'],
+                $data['focus'],
+                $data['uploaded_by'],
+            ],
+        );
+    }
+
+    /**
      * @param array<string, mixed> $media
      * @return array<string, mixed>
      */
