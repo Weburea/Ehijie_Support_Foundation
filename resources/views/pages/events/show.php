@@ -65,6 +65,26 @@ $googleCalendar = 'https://calendar.google.com/calendar/render?' . http_build_qu
                 </div>
             <?php endif ?>
         </dl>
+        <?php if (! empty($registrationOpen)): ?>
+            <div id="register" class="mt-6 rounded-card border border-ink/10 bg-paper p-6 sm:p-8" tabindex="-1">
+                <h2 class="heading-title">Register for this event</h2>
+                <div class="mt-4"><?= $this->partial('partials/form-status') ?></div>
+                <form method="post" action="<?= e(url('/events/' . $event['slug'] . '/register')) ?>" class="mt-4 grid gap-5" novalidate>
+                    <?= csrf_field() ?>
+                    <?= App\Services\FormGuard::fields() ?>
+                    <?= $this->partial('partials/field', ['name' => 'name', 'label' => 'Your name', 'required' => true, 'autocomplete' => 'name']) ?>
+                    <?= $this->partial('partials/field', ['name' => 'email', 'label' => 'Email address', 'type' => 'email', 'required' => true, 'autocomplete' => 'email']) ?>
+                    <?= $this->partial('partials/field', ['name' => 'phone', 'label' => 'Phone or WhatsApp', 'type' => 'tel', 'autocomplete' => 'tel']) ?>
+                    <?= $this->partial('partials/field', ['name' => 'guests', 'label' => 'Number of people, including you', 'type' => 'number', 'required' => true, 'value' => '1']) ?>
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" name="consent" value="1" id="f-consent" class="mt-1 size-5 shrink-0 accent-love">
+                        <span>I agree that the foundation may store my details for this event, as described in the <a href="<?= e(url('/privacy')) ?>" class="text-love underline">Privacy Policy</a>.</span>
+                    </label>
+                    <?php if (error('consent') !== ''): ?><p class="font-semibold text-love"><?= e(error('consent')) ?></p><?php endif ?>
+                    <div><button type="submit" class="btn btn-primary">Register for this event</button></div>
+                </form>
+            </div>
+        <?php endif ?>
         <div class="mt-6">
             <?= $this->partial('partials/share', ['shareUrl' => url('/events/' . $event['slug']), 'shareTitle' => $event['title']]) ?>
         </div>

@@ -76,6 +76,22 @@ final class App
         return $value;
     }
 
+    /**
+     * Change a config value while the app runs, such as switching a feature on in a test.
+     */
+    public function setConfig(string $key, mixed $value): void
+    {
+        $parts = explode('.', $key);
+        $config = &$this->config;
+        foreach ($parts as $part) {
+            if (! isset($config[$part]) || ! is_array($config[$part])) {
+                $config[$part] = [];
+            }
+            $config = &$config[$part];
+        }
+        $config = $value;
+    }
+
     public function router(): Router
     {
         return $this->router;

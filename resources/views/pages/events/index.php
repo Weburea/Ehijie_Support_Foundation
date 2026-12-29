@@ -26,7 +26,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
                     <p class="mt-3 text-cream/90">The foundation holds a Christmas outreach every year. Leave your email and we will tell you as soon as the next one is announced.</p>
                 </div>
                 <div class="lg:col-span-4 lg:text-right">
-                    <a href="<?= e(url('/#newsletter')) ?>" class="btn btn-amber">Tell me about the next one</a>
+                    <a href="<?= e('#newsletter') ?>" class="btn btn-amber">Tell me about the next one</a>
                 </div>
             </div>
         <?php else: ?>
@@ -51,3 +51,5 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
         <?php endif ?>
     </section>
 </section>
+
+<?= $this->partial('partials/newsletter', ['from' => '/events']) ?>

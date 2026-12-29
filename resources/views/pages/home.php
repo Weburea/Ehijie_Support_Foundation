@@ -314,23 +314,4 @@ $statusClass = [
     </div>
 </section>
 
-<section id="newsletter" class="bg-ink on-dark" aria-labelledby="newsletter-heading">
-    <div class="container-site grid gap-8 py-14 lg:grid-cols-12 lg:items-center lg:py-20">
-        <div class="lg:col-span-5">
-            <h2 id="newsletter-heading" class="heading-title text-3xl">Hear about the next outreach</h2>
-            <p class="mt-3 text-cream/85">News and event dates by email. We confirm your address first, and you can leave at any time.</p>
-        </div>
-        <form method="post" action="<?= e(url('/newsletter')) ?>" class="grid gap-3 sm:grid-cols-[1fr_auto] lg:col-span-7" novalidate>
-            <?= csrf_field() ?>
-            <div>
-                <label for="newsletter-email" class="sr-only">Email address</label>
-                <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Your email address" class="field border-cream/30 bg-cream text-ink">
-            </div>
-            <button type="submit" class="btn btn-amber">Sign me up</button>
-            <label class="flex items-start gap-3 text-sm text-cream/85 sm:col-span-2">
-                <input type="checkbox" name="consent" value="1" required class="mt-0.5 size-5 shrink-0 accent-amber">
-                <span>I agree to receive emails from the foundation. <a href="<?= e(url('/privacy')) ?>" class="underline">Privacy notice</a></span>
-            </label>
-        </form>
-    </div>
-</section>
+<?= $this->partial('partials/newsletter', ['from' => '/']) ?>

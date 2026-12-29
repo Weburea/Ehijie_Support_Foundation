@@ -8,6 +8,13 @@ return [
     'timezone' => env('APP_TIMEZONE', 'Africa/Lagos'),
     'locale' => 'en-NG',
     'admin_path' => trim((string) env('ADMIN_PATH', 'manage'), '/'),
+    'key' => (string) env('APP_KEY', ''),
+
+    // Cloudflare Turnstile. Off while the keys are empty.
+    'turnstile' => [
+        'site_key' => (string) env('TURNSTILE_SITE_KEY', ''),
+        'secret_key' => (string) env('TURNSTILE_SECRET_KEY', ''),
+    ],
 
     'session' => [
         'name' => env('SESSION_NAME', 'efsession'),

@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Controllers\AboutController;
+use App\Controllers\ContactController;
 use App\Controllers\EventController;
 use App\Controllers\GalleryController;
+use App\Controllers\GetInvolvedController;
 use App\Controllers\HomeController;
+use App\Controllers\NewsletterController;
 use App\Controllers\PageController;
 use App\Controllers\PostController;
 use App\Controllers\ProgramController;
@@ -30,12 +33,22 @@ $router->get('/programs/{slug}', [ProgramController::class, 'show']);
 $router->get('/events', [EventController::class, 'index']);
 $router->get('/events/{slug}', [EventController::class, 'show']);
 $router->get('/events/{slug}/calendar.ics', [EventController::class, 'calendar']);
+$router->post('/events/{slug}/register', [EventController::class, 'register'], ['throttle:5,10']);
 
 $router->get('/gallery', [GalleryController::class, 'index']);
 $router->get('/gallery/{slug}', [GalleryController::class, 'show']);
 
 $router->get('/news', [PostController::class, 'index']);
 $router->get('/news/{slug}', [PostController::class, 'show']);
+
+// Forms. Each post is rate limited per visitor, on top of the form token.
+$router->get('/contact', [ContactController::class, 'show']);
+$router->post('/contact', [ContactController::class, 'store'], ['throttle:5,10']);
+$router->get('/get-involved', [GetInvolvedController::class, 'show']);
+$router->post('/get-involved', [GetInvolvedController::class, 'store'], ['throttle:5,10']);
+$router->post('/newsletter', [NewsletterController::class, 'store'], ['throttle:5,10']);
+$router->get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm']);
+$router->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe']);
 
 $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);

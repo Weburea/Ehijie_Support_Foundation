@@ -37,7 +37,7 @@ $base = $category !== null ? '/news?category=' . rawurlencode((string) $category
                 <p class="mt-3 text-lg text-ink/80">News from the outreaches and programs will appear here. Until then, see the photos from past outreaches, or leave your email to hear when we publish.</p>
                 <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <a href="<?= e(url('/gallery')) ?>" class="btn btn-primary">See the gallery</a>
-                    <a href="<?= e(url('/#newsletter')) ?>" class="link-arrow">Get news by email <?= icon('arrow-right', 'size-5') ?></a>
+                    <a href="<?= e('#newsletter') ?>" class="link-arrow">Get news by email <?= icon('arrow-right', 'size-5') ?></a>
                 </div>
             </div>
         </div>
@@ -78,3 +78,5 @@ $base = $category !== null ? '/news?category=' . rawurlencode((string) $category
         <?php endif ?>
     <?php endif ?>
 </section>
+
+<?= $this->partial('partials/newsletter', ['from' => '/news']) ?>

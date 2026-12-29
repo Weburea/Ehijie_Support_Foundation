@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\EmailQueue;
+use Core\ErrorHandler;
+use Core\View;
+use PHPMailer\PHPMailer\PHPMailer;
+use Throwable;
+
+/**
+ * Every email is saved to email_queue first, then sent. A message that fails is
+ * retried by "php cli.php mail:send", so nothing a visitor sends is ever lost.
+ *
+ * Drivers (MAIL_DRIVER): smtp sends through PHPMailer; log writes the message to
+ * storage/logs/mail-YYYY-MM-DD.log for local work; array keeps it in memory for tests.
+ */
+final class Mailer
+{
+    /** @var list<array{to: string, subject: string, html: string, text: string}> */
+    public static array $sent = [];
+
+    /**
+     * Render an email view and add it to the queue.
+     *
+     * @param array<string, mixed> $data
+     */
+    public static function queue(string $toEmail, ?string $toName, string $subject, string $view, array $data = []): int
+    {
+        $html = View::make('emails/layout', ['subject' => $subject, 'content' => View::make('emails/' . $view, $data)]);
+
+        return EmailQueue::add($toEmail, $toName, $subject, $html, self::toText($html));
+    }
+
+    /**
+     * Send messages that are due. Pass IDs to send only those, such as the ones
+     * just queued by a form, so the visitor's confirmation goes out straight away.
+     *
+     * @param list<int>|null $ids
+     * @return array{sent: int, failed: int}
+     */
+    public static function sendDue(?array $ids = null, int $limit = 20): array
+    {
+        $sent = 0;
+        $failed = 0;
+
+        foreach (EmailQueue::due($limit, $ids) as $message) {
+            try {
+                self::deliver($message);
+                EmailQueue::markSent((int) $message['id']);
+                $sent++;
+            } catch (Throwable $e) {
+                EmailQueue::markFailed((int) $message['id'], (int) $message['attempts'], $e->getMessage());
+                ErrorHandler::log($e);
+                $failed++;
+            }
+        }
+
+        return ['sent' => $sent, 'failed' => $failed];
+    }
+
+    /**
+     * @param array<string, mixed> $message
+     */
+    private static function deliver(array $message): void
+    {
+        $driver = (string) config('mail.driver', 'log');
+
+        if ($driver === 'array') {
+            self::$sent[] = [
+                'to' => (string) $message['to_email'],
+                'subject' => (string) $message['subject'],
+                'html' => (string) $message['html_body'],
+                'text' => (string) $message['text_body'],
+            ];
+
+            return;
+        }
+
+        if ($driver === 'log') {
+            $dir = base_path('storage/logs');
+            file_put_contents(
+                $dir . '/mail-' . date('Y-m-d') . '.log',
+                sprintf("[%s] To: %s\nSubject: %s\n\n%s\n%s\n\n", date('Y-m-d H:i:s'), $message['to_email'], $message['subject'], $message['text_body'], str_repeat('-', 60)),
+                FILE_APPEND | LOCK_EX,
+            );
+
+            return;
+        }
+
+        $mail = new PHPMailer(true);
+        $mail->isSMTP();
+        $mail->Host = (string) config('mail.host');
+        $mail->Port = (int) config('mail.port');
+        $mail->SMTPAuth = config('mail.username') !== '';
+        $mail->Username = (string) config('mail.username');
+        $mail->Password = (string) config('mail.password');
+        $mail->SMTPSecure = config('mail.encryption') === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->CharSet = 'UTF-8';
+        $mail->setFrom((string) config('mail.from.address'), (string) config('mail.from.name'));
+        $mail->addAddress((string) $message['to_email'], (string) ($message['to_name'] ?? ''));
+        $mail->Subject = (string) $message['subject'];
+        $mail->isHTML(true);
+        $mail->Body = (string) $message['html_body'];
+        $mail->AltBody = (string) $message['text_body'];
+        $mail->send();
+    }
+
+    /**
+     * A plain-text copy of an HTML email, with links written out.
+     */
+    public static function toText(string $html): string
+    {
+        $html = (string) preg_replace('#<(head|style)\b.*?</\1>#si', '', $html);
+        $html = (string) preg_replace('#<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>#si', '$2 ($1)', $html);
+        $html = (string) preg_replace('#<br\s*/?>|</(p|tr|h1|h2|h3|li|div)>#i', "\n", $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = (string) preg_replace("/[ \t]+/", ' ', $text);
+        $text = (string) preg_replace("/\n\s*\n\s*/", "\n\n", $text);
+
+        return trim($text);
+    }
+}

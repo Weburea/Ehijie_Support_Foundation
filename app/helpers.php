@@ -282,6 +282,20 @@ if (! function_exists('old')) {
     }
 }
 
+if (! function_exists('old_list')) {
+    /**
+     * Ticked checkboxes from a form that was sent back with errors.
+     *
+     * @return list<string>
+     */
+    function old_list(string $key): array
+    {
+        $value = Session::get('old', [])[$key] ?? [];
+
+        return is_array($value) ? array_values(array_map('strval', array_filter($value, 'is_scalar'))) : [];
+    }
+}
+
 if (! function_exists('error')) {
     /**
      * The validation message for a field, or "".

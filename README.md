@@ -13,8 +13,16 @@ CSS and JavaScript on your computer; the live server never runs it.
 composer install
 npm install
 cp .env.example .env
+php cli.php key:generate
+php cli.php db:create
+php cli.php migrate:fresh --seed
+php cli.php media:import
 npm run build
 ```
+
+Emails are written to `storage/logs/mail-*.log` while `MAIL_DRIVER=log`. On the live
+site set `MAIL_DRIVER=smtp` with the SMTP details, and add a cron job that runs
+`php cli.php mail:send` every five minutes to retry any email that failed.
 
 Start Apache and MySQL in XAMPP, then open
 http://localhost/ehijie-support-foundation-starter. The root `.htaccess` passes every

@@ -17,6 +17,7 @@ use App\Models\Page;
 use App\Models\Program;
 use App\Models\Setting;
 use App\Services\ImageUploader;
+use App\Services\Mailer;
 use Core\App;
 use Core\Database;
 use Core\Migrator;
@@ -143,6 +144,25 @@ try {
             $say("{$added} photos imported.");
             break;
 
+        case 'key:generate':
+            $env = base_path('.env');
+            $contents = is_file($env) ? (string) file_get_contents($env) : '';
+            if (preg_match('/^APP_KEY=.+$/m', $contents) && ! in_array('--force', $flags, true)) {
+                $fail('APP_KEY is already set. Add --force to replace it (open forms will stop working).');
+            }
+            $key = 'base64:' . base64_encode(random_bytes(32));
+            $contents = preg_match('/^APP_KEY=.*$/m', $contents)
+                ? (string) preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $key, $contents)
+                : $contents . PHP_EOL . 'APP_KEY=' . $key . PHP_EOL;
+            file_put_contents($env, $contents);
+            $say('APP_KEY has been set in .env.');
+            break;
+
+        case 'mail:send':
+            $result = Mailer::sendDue(null, 50);
+            $say("Sent {$result['sent']}, failed {$result['failed']}.");
+            break;
+
         case 'launch:check':
             $problems = 0;
             $placeholders = Setting::placeholders();
@@ -178,6 +198,8 @@ try {
             $say('  migrate:rollback   Undo the last batch of migrations');
             $say('  seed               Add the starting content');
             $say('  media:import       Load the local photos listed in database/media-import.php');
+            $say('  key:generate       Create APP_KEY in .env (signs form tokens)');
+            $say('  mail:send          Send queued emails and retry failed ones (cron, every 5 minutes)');
             $say('  launch:check       Fail while dummy settings remain');
     }
 } catch (PDOException $e) {
