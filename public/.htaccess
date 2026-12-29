@@ -1,0 +1,12 @@
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Refuse hidden files such as .env or .git, except .well-known.
+    RewriteRule "(^|/)\.(?!well-known/)" - [F]
+
+    # Real files are served directly. Everything else goes to index.php.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

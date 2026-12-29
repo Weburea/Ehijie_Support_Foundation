@@ -1,0 +1,4 @@
+# Only the public/ folder should ever be served. Point the domain's document root
+# at public/. If this folder is reached directly (for example under XAMPP's
+# htdocs), refuse everything so .env, storage and the source code stay private.
+Require all denied

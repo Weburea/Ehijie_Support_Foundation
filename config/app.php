@@ -1,0 +1,29 @@
+<?php
+
+return [
+    'name' => env('APP_NAME', 'Ehijie Ebhodaghe Love Support Foundation'),
+    'env' => env('APP_ENV', 'production'),
+    'debug' => env('APP_DEBUG', false),
+    'url' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/'),
+    'timezone' => env('APP_TIMEZONE', 'Africa/Lagos'),
+    'locale' => 'en-NG',
+    'admin_path' => trim((string) env('ADMIN_PATH', 'manage'), '/'),
+
+    'session' => [
+        'name' => env('SESSION_NAME', 'efsession'),
+        'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    ],
+
+    // Middleware names used in route files.
+    'middleware' => [
+        'csrf' => App\Middleware\Csrf::class,
+        'throttle' => App\Middleware\Throttle::class,
+        'security_headers' => App\Middleware\SecurityHeaders::class,
+    ],
+
+    // Run on every request, including error pages.
+    'global_middleware' => ['security_headers'],
+
+    // Run on every site and admin route. The API and webhooks use tokens and signatures instead.
+    'web_middleware' => ['csrf'],
+];

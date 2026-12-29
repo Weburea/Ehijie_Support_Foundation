@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+
+@source "../views";
+@source "../js";
+
+/* Colour and type tokens, patterns and components are added in step 2. */
