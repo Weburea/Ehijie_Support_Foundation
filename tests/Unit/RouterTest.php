@@ -65,6 +65,20 @@ final class RouterTest extends TestCase
         $this->assertSame('Events', $router->dispatch(Request::create('GET', '/events/?page=2'))->body());
     }
 
+    public function testSubfolderIsStrippedFromThePath(): void
+    {
+        $site = '/ehijie-support-foundation-starter';
+
+        // Passed into public/ by the root .htaccess, as under XAMPP.
+        $this->assertSame('/events', Request::stripBaseFolder($site . '/events', $site . '/public/index.php'));
+        $this->assertSame('/', Request::stripBaseFolder($site, $site . '/public/index.php'));
+        $this->assertSame('/', Request::stripBaseFolder($site . '/', $site . '/public/index.php'));
+        // Domain pointed at public/, as on the live server.
+        $this->assertSame('/events', Request::stripBaseFolder('/events', '/index.php'));
+        // A path that only starts with the same letters is left alone.
+        $this->assertSame($site . '-old/x', Request::stripBaseFolder($site . '-old/x', $site . '/public/index.php'));
+    }
+
     public function testAParameterDoesNotMatchAcrossSegments(): void
     {
         $router = new Router();

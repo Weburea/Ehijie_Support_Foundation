@@ -6,6 +6,15 @@ namespace Core;
 
 class Response
 {
+    private const REASONS = [
+        200 => 'OK', 201 => 'Created', 204 => 'No Content',
+        301 => 'Moved Permanently', 302 => 'Found', 303 => 'See Other', 304 => 'Not Modified',
+        307 => 'Temporary Redirect', 308 => 'Permanent Redirect',
+        400 => 'Bad Request', 401 => 'Unauthorized', 403 => 'Forbidden', 404 => 'Not Found',
+        405 => 'Method Not Allowed', 419 => 'Page Expired', 422 => 'Unprocessable Content',
+        429 => 'Too Many Requests', 500 => 'Internal Server Error', 503 => 'Service Unavailable',
+    ];
+
     /**
      * @param array<string, string> $headers
      */
@@ -78,7 +87,9 @@ class Response
     public function send(): void
     {
         if (! headers_sent()) {
-            http_response_code($this->status);
+            // A full status line, so Apache keeps codes it does not know, such as 419.
+            $protocol = (string) ($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1');
+            header(sprintf('%s %d %s', $protocol, $this->status, self::REASONS[$this->status] ?? 'Error'), true, $this->status);
             foreach ($this->headers as $name => $value) {
                 header($name . ': ' . $value);
             }

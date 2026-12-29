@@ -203,7 +203,7 @@ Use three roles: Owner (everything), Editor (content and gallery), Support (inbo
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Language | Vanilla PHP 8.4 (8.3 minimum), no framework | Full control and simple cPanel hosting |
+| Language | Vanilla PHP, 8.2 minimum (local XAMPP runs 8.2.4), no framework | Full control and simple cPanel hosting |
 | Structure | Small custom core: router, request, controller, model, view | Familiar Laravel-style flow that is easy to navigate |
 | Views | Plain PHP templates with layouts and partials | Server-rendered HTML, good for SEO |
 | Styling | Tailwind CSS 4 | Fast to build, small final file |

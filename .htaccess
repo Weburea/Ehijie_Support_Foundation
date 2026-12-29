@@ -1,4 +1,12 @@
-# Only the public/ folder should ever be served. Point the domain's document root
-# at public/. If this folder is reached directly (for example under XAMPP's
-# htdocs), refuse everything so .env, storage and the source code stay private.
-Require all denied
+# Only the public/ folder is ever served. On the live server, point the domain's
+# document root at public/. When this folder is reached directly (for example under
+# XAMPP's htdocs), every request is passed into public/, so .env, storage and the
+# source code can never be fetched.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

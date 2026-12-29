@@ -5,7 +5,8 @@ pages, design, database, API, SEO and build order.
 
 ## Rules
 
-- Vanilla PHP 8.4 (8.3 minimum). Do not install Laravel, Symfony, Slim, Livewire,
+- Vanilla PHP, 8.2 minimum (local XAMPP runs 8.2.4). Use no features newer than
+  PHP 8.2. Choose a live host with PHP 8.3 or newer. Do not install Laravel, Symfony, Slim, Livewire,
   Blade or any other framework or template engine.
 - Follow the Laravel-style flow: routes -> middleware -> request -> controller ->
   model -> view. Use the folder layout and names in the plan.

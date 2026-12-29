@@ -50,11 +50,7 @@ final class Request
 
         $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
-        // Strip the folder the site runs from, if it is not the web root.
-        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
-        if ($base !== '' && str_starts_with($path, $base . '/')) {
-            $path = substr($path, strlen($base));
-        }
+        $path = self::stripBaseFolder($path, (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
 
         return new self(
             strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
@@ -94,6 +90,34 @@ final class Request
             [],
             array_change_key_case($headers, CASE_LOWER),
         );
+    }
+
+    /**
+     * Remove the folder the site runs from, when it is not the web root. Covers both
+     * "/site/public/index.php" reached directly and "/site/..." passed into public/
+     * by the root .htaccess, as under XAMPP's htdocs.
+     */
+    public static function stripBaseFolder(string $path, string $scriptName): string
+    {
+        $scriptDir = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+        $candidates = [$scriptDir];
+        if (str_ends_with($scriptDir, '/public')) {
+            $candidates[] = substr($scriptDir, 0, -strlen('/public'));
+        }
+
+        foreach ($candidates as $base) {
+            if ($base === '') {
+                continue;
+            }
+            if ($path === $base) {
+                return '/';
+            }
+            if (str_starts_with($path, $base . '/')) {
+                return substr($path, strlen($base));
+            }
+        }
+
+        return $path;
     }
 
     private static function normalisePath(string $path): string
