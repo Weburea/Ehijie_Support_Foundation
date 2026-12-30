@@ -104,8 +104,13 @@ final class Mailer
         $mail->Subject = (string) $message['subject'];
         $mail->isHTML(true);
         $html = (string) $message['html_body'];
-        foreach (self::images($html) as $cid => $file) {
-            $mail->addEmbeddedImage($file, $cid, basename($file));
+        $imageBase = self::imageBase();
+        if ($imageBase !== null) {
+            $html = self::linkImages($html, $imageBase);
+        } else {
+            foreach (self::images($html) as $cid => $file) {
+                $mail->addEmbeddedImage($file, $cid, basename($file));
+            }
         }
         $mail->Body = $html;
         $mail->AltBody = (string) $message['text_body'];
@@ -135,16 +140,43 @@ final class Mailer
     }
 
     /**
+     * Where emails load their brand images from, or null to attach them instead.
+     * Linked images are not listed as attachments in Gmail and other mail apps, so
+     * they are linked whenever there is a public address to link to.
+     */
+    public static function imageBase(): ?string
+    {
+        $base = rtrim((string) config('mail.image_url', ''), '/');
+        if ($base !== '') {
+            return $base;
+        }
+
+        // The site's own folder works once mail services can reach it, which a local computer is not.
+        $site = url('assets/email');
+        $host = strtolower((string) parse_url($site, PHP_URL_HOST));
+
+        return preg_match('/^(localhost|127\.|10\.|192\.168\.|\[::1\])|\.(test|local|localhost)$/', $host) ? null : $site;
+    }
+
+    /**
+     * The email with each cid: image swapped for its web address under $base.
+     */
+    public static function linkImages(string $html, string $base): string
+    {
+        return (string) preg_replace_callback('/cid:([a-z]+)/', static function (array $m) use ($base): string {
+            $file = array_values(self::images('cid:' . $m[1]))[0] ?? '';
+
+            return $file !== '' ? rtrim($base, '/') . '/' . basename($file) : '';
+        }, $html);
+    }
+
+    /**
      * The email as a browser would show it, with images loaded from the site.
      * Used by the admin preview.
      */
     public static function preview(string $html): string
     {
-        return (string) preg_replace_callback('/cid:([a-z]+)/', static function (array $m): string {
-            $file = array_values(self::images('cid:' . $m[1]))[0] ?? '';
-
-            return $file !== '' ? url('assets/email/' . basename($file)) : '';
-        }, $html);
+        return self::linkImages($html, url('assets/email'));
     }
 
     /**

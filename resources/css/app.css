@@ -706,16 +706,15 @@
    motion, none of this changes anything: --draw defaults to 1.
    ------------------------------------------------------------------ */
 
-/* The timeline line draws from one year to the next as the page scrolls. */
+/* The timeline line draws from one year to the next as the page scrolls. It is
+   uncovered rather than stretched, so the dashes keep their size while it draws. */
 .timeline-item::before {
-    transform-origin: top;
-    transform: scaleY(var(--draw, 1));
+    clip-path: inset(0 0 calc(100% - var(--draw, 1) * 100%) 0);
 }
 
 @media (min-width: 40rem) {
     .timeline-item::before {
-        transform-origin: left;
-        transform: scaleX(var(--draw, 1));
+        clip-path: inset(0 calc(100% - var(--draw, 1) * 100%) 0 0);
     }
 }
 

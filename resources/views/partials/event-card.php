@@ -4,10 +4,12 @@ $time = strtotime((string) $event['starts_at']) ?: time();
 $past = $event['status'] === 'completed' || $time < time();
 ?>
 <article class="card sm:flex-row">
-    <div class="flex shrink-0 flex-row items-baseline justify-center gap-2 px-6 py-4 sm:w-32 sm:flex-col sm:items-center sm:py-6 <?= $past ? 'bg-ink/5 text-ink' : 'bg-amber text-ink' ?>">
-        <span class="font-display text-4xl font-bold [font-stretch:125%]"><?= e(date('j', $time)) ?></span>
-        <span class="font-bold"><?= e(date('M Y', $time)) ?></span>
-    </div>
+    <?php // Day, month and year: one line on phones, a centred column from 640px ?>
+    <time datetime="<?= e(date('Y-m-d', $time)) ?>" class="flex shrink-0 flex-row items-baseline justify-center gap-2 px-6 py-4 text-center sm:w-32 sm:flex-col sm:items-center sm:justify-center sm:gap-1 sm:py-6 <?= $past ? 'bg-ink/5 text-ink' : 'bg-amber text-ink' ?>">
+        <span class="font-display text-4xl font-bold leading-none [font-stretch:125%]"><?= e(date('j', $time)) ?></span>
+        <span class="font-bold uppercase tracking-wide"><?= e(date('M', $time)) ?></span>
+        <span class="font-semibold <?= $past ? 'text-ink/70' : 'text-ink/80' ?>"><?= e(date('Y', $time)) ?></span>
+    </time>
     <div class="flex flex-1 flex-col p-6">
         <span class="pill self-start <?= $past ? 'bg-ink/10' : 'bg-forest text-cream' ?>">
             <?= e(match ($event['status']) { 'postponed' => 'Postponed', 'cancelled' => 'Cancelled', default => $past ? 'Past event' : 'Upcoming' }) ?>
