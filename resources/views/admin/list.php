@@ -20,6 +20,7 @@
  * @var int|null $total
  * @var string|null $baseUrl
  * @var list<array{0: string, 1: string}>|null $crumbs
+ * @var array{title: string, text: string, tone?: string, icon?: string}|null $notice A box above the list.
  */
 $this->extend('layouts/admin', ['title' => $title, 'crumbs' => $crumbs ?? []]);
 $keys = array_keys($columns);
@@ -33,6 +34,7 @@ $tones = [
 ?>
 <?= $this->partial('admin/partials/page-head', ['title' => $title, 'intro' => $intro ?? null, 'actions' => $actions ?? []]) ?>
 <?= $this->partial('admin/partials/status') ?>
+<?php if (! empty($notice)): ?><?= $this->partial('admin/partials/notice', $notice) ?><?php endif ?>
 
 <div class="adm-card overflow-hidden">
     <?php if (! empty($tabs) || ! empty($search)): ?>

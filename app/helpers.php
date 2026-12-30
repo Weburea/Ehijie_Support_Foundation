@@ -191,6 +191,19 @@ if (! function_exists('media_url')) {
     }
 }
 
+if (! function_exists('money')) {
+    /**
+     * An amount stored in the smallest unit, for people: money(500000) is "₦5,000.00".
+     */
+    function money(int $amount, string $currency = 'NGN'): string
+    {
+        $symbols = ['NGN' => '₦', 'USD' => '$', 'GBP' => '£', 'EUR' => '€'];
+        $sign = $amount < 0 ? '-' : '';
+
+        return $sign . ($symbols[$currency] ?? $currency . ' ') . number_format(abs($amount) / 100, 2);
+    }
+}
+
 if (! function_exists('event_date')) {
     /**
      * "Friday 18 December 2026, 3:00 pm", or the date alone when the time is not confirmed.

@@ -7,6 +7,8 @@ use App\Controllers\Admin\AlbumController;
 use App\Controllers\Admin\ApiTokenController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\DashboardController;
+use App\Controllers\Admin\DonationController;
+use App\Controllers\Admin\DonorController;
 use App\Controllers\Admin\EmailPreviewController;
 use App\Controllers\Admin\EventController;
 use App\Controllers\Admin\ImpactController;
@@ -111,6 +113,13 @@ $router->group(['middleware' => ['auth', 'role:owner']], static function (Core\R
     $router->post('/api-tokens', [ApiTokenController::class, 'store']);
     $router->get('/api-tokens/{id}', [ApiTokenController::class, 'show']);
     $router->post('/api-tokens/{id}/revoke', [ApiTokenController::class, 'revoke']);
+
+    // Online giving: ready, and switched off on the website until FEATURE_DONATIONS=true.
+    $router->get('/donations', [DonationController::class, 'index']);
+    $router->get('/donations/{id}', [DonationController::class, 'show']);
+    $router->post('/donations/{id}/check', [DonationController::class, 'check']);
+    $router->get('/donors', [DonorController::class, 'index']);
+    $router->get('/donors/{id}', [DonorController::class, 'show']);
     $router->get('/email-preview', [EmailPreviewController::class, 'index']);
     $router->get('/email-preview/{key}', [EmailPreviewController::class, 'show']);
 });

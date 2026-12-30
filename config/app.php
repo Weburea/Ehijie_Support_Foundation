@@ -52,6 +52,10 @@ return [
             ['label' => 'Inbox', 'path' => 'inbox', 'icon' => 'inbox', 'roles' => ['owner', 'support'], 'badge' => 'inbox'],
             ['label' => 'Subscribers', 'path' => 'subscribers', 'icon' => 'mail', 'roles' => ['owner', 'support']],
         ]],
+        ['heading' => 'Giving', 'items' => [
+            ['label' => 'Donations', 'path' => 'donations', 'icon' => 'gift', 'roles' => ['owner']],
+            ['label' => 'Donors', 'path' => 'donors', 'icon' => 'user', 'roles' => ['owner']],
+        ]],
         ['heading' => 'Administration', 'items' => [
             ['label' => 'Users', 'path' => 'users', 'icon' => 'users', 'roles' => ['owner']],
             ['label' => 'Settings', 'path' => 'settings', 'icon' => 'settings', 'roles' => ['owner']],

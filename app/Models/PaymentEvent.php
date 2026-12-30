@@ -31,4 +31,24 @@ final class PaymentEvent extends Model
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM payment_events')['n'] ?? 0);
     }
+
+    /**
+     * Store an event once. Returns its ID, or null when this event was already stored.
+     *
+     * @param array<string, mixed> $payload
+     */
+    public static function record(string $gateway, string $key, string $type, array $payload): ?int
+    {
+        $stored = static::execute(
+            'INSERT IGNORE INTO payment_events (gateway, event_key, type, payload) VALUES (?, ?, ?, ?)',
+            [$gateway, $key, $type, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)],
+        );
+
+        return $stored === 1 ? (int) (self::findByKey($key)['id'] ?? 0) : null;
+    }
+
+    public static function markProcessed(int $id): void
+    {
+        static::execute('UPDATE payment_events SET processed_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $id]);
+    }
 }

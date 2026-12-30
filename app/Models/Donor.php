@@ -59,6 +59,46 @@ final class Donor extends Model
         return static::insertRow('donors', $data);
     }
 
+    /**
+     * Refresh a returning donor's name and phone. Being shown publicly is only ever
+     * switched on by the donor ticking the box, never by this.
+     */
+    public static function refresh(int $id, string $name, ?string $phone, bool $showPublicly): void
+    {
+        static::execute(
+            'UPDATE donors SET name = ?, phone = COALESCE(?, phone), show_publicly = GREATEST(show_publicly, ?) WHERE id = ?',
+            [$name, $phone, $showPublicly ? 1 : 0, $id],
+        );
+    }
+
+    /**
+     * A page of donors for the admin, with their paid gifts and total.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function adminPage(string $query, int $page, int $perPage = 25): array
+    {
+        $where = '';
+        $params = [];
+        if ($query !== '') {
+            $where = ' WHERE d.name LIKE ? OR d.email LIKE ?';
+            $like = '%' . addcslashes($query, '%_\\') . '%';
+            $params = [$like, $like];
+        }
+
+        $total = (int) (static::first('SELECT COUNT(*) AS n FROM donors d' . $where, $params)['n'] ?? 0);
+        $items = static::select(
+            'SELECT d.*,
+                    (SELECT COUNT(*) FROM donations x WHERE x.donor_id = d.id AND x.status = \'paid\') AS paid_count,
+                    (SELECT COALESCE(SUM(x.amount), 0) FROM donations x WHERE x.donor_id = d.id AND x.status = \'paid\') AS paid_total
+             FROM donors d' . $where . ' ORDER BY d.created_at DESC, d.id DESC
+             LIMIT ' . self::limit($perPage) . ' OFFSET ' . self::offset($page, $perPage),
+            $params,
+        );
+
+        return ['items' => $items, 'total' => $total];
+    }
+
     private static function limit(int $perPage): int
     {
         return max(1, min(100, $perPage));
