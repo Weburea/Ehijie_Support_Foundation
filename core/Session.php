@@ -120,8 +120,12 @@ final class Session
      */
     private static function ageFlash(): void
     {
+        // A key flashed again by the last request keeps its newer value.
+        $renewed = $_SESSION['_flash']['new'] ?? [];
         foreach ($_SESSION['_flash']['old'] ?? [] as $key) {
-            unset($_SESSION[$key]);
+            if (! in_array($key, $renewed, true)) {
+                unset($_SESSION[$key]);
+            }
         }
 
         $_SESSION['_flash'] = ['old' => $_SESSION['_flash']['new'] ?? [], 'new' => []];

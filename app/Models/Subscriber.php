@@ -75,4 +75,9 @@ final class Subscriber extends Model
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM subscribers')['n'] ?? 0);
     }
+
+    public static function countConfirmed(): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM subscribers WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL')['n'] ?? 0);
+    }
 }

@@ -116,7 +116,7 @@ final class ErrorHandler
             ], 422);
         }
 
-        $old = array_diff_key($e->input(), array_flip(['_token', 'password', 'password_confirmation']));
+        $old = array_diff_key($e->input(), array_flip(['_token', 'password', 'password_confirmation', 'current_password', 'code']));
         Session::flash('errors', $e->errors());
         Session::flash('old', $old);
 

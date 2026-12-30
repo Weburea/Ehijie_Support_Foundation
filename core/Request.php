@@ -70,8 +70,9 @@ final class Request
      * @param array<string, mixed>  $data
      * @param array<string, string> $headers
      * @param array<string, mixed>  $server
+     * @param array<string, UploadedFile> $files
      */
-    public static function create(string $method, string $uri, array $data = [], array $headers = [], array $server = []): self
+    public static function create(string $method, string $uri, array $data = [], array $headers = [], array $server = [], array $files = []): self
     {
         $method = strtoupper($method);
         $parts = parse_url($uri);
@@ -87,7 +88,7 @@ final class Request
             $isRead ? [] : $data,
             $server + ['REMOTE_ADDR' => '127.0.0.1', 'REQUEST_METHOD' => $method, 'REQUEST_URI' => $uri],
             [],
-            [],
+            $files,
             array_change_key_case($headers, CASE_LOWER),
         );
     }
@@ -198,6 +199,20 @@ final class Request
     public function files(): array
     {
         return $this->files;
+    }
+
+    /**
+     * One uploaded file, or null when none was sent.
+     */
+    public function file(string $name): ?UploadedFile
+    {
+        $file = $this->files[$name] ?? null;
+
+        if ($file instanceof UploadedFile) {
+            return $file;
+        }
+
+        return is_array($file) ? UploadedFile::fromArray($file) : null;
     }
 
     public function server(string $key, mixed $default = null): mixed

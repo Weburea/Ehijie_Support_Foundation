@@ -16,6 +16,7 @@ use App\Models\Media;
 use App\Models\Page;
 use App\Models\Program;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\ImageUploader;
 use App\Services\Mailer;
 use Core\App;
@@ -150,6 +151,33 @@ try {
             $say("{$added} photos imported.");
             break;
 
+        case 'user:create':
+            $options = [];
+            foreach ($flags as $flag) {
+                if (preg_match('/^--([a-z]+)=(.*)$/', $flag, $m)) {
+                    $options[$m[1]] = $m[2];
+                }
+            }
+            $email = (string) ($options['email'] ?? '');
+            $name = (string) ($options['name'] ?? '');
+            $role = (string) ($options['role'] ?? 'owner');
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($name) < 2 || ! isset(User::ROLES[$role])) {
+                $fail('Usage: php cli.php user:create --email=you@example.org --name="Your Name" [--role=owner|editor|support]');
+            }
+            if (User::findByEmail($email) !== null) {
+                $fail('A user with that email already exists.');
+            }
+            $password = '';
+            $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            for ($i = 0; $i < 16; $i++) {
+                $password .= ($i > 0 && $i % 4 === 0 ? '-' : '') . $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            User::create($name, $email, $password, $role);
+            $say("Created {$role} {$email}.");
+            $say("Temporary password: {$password}");
+            $say('Sign in at ' . url(config('app.admin_path') . '/login') . ', set up two-step sign-in, then change the password in My account.');
+            break;
+
         case 'key:generate':
             $env = base_path('.env');
             $contents = is_file($env) ? (string) file_get_contents($env) : '';
@@ -204,6 +232,7 @@ try {
             $say('  migrate:rollback   Undo the last batch of migrations');
             $say('  seed               Add the starting content');
             $say('  media:import       Load the local photos listed in database/media-import.php');
+            $say('  user:create        Add an admin: --email= --name= [--role=owner|editor|support]');
             $say('  key:generate       Create APP_KEY in .env (signs form tokens)');
             $say('  mail:send          Send queued emails and retry failed ones (cron, every 5 minutes)');
             $say('  launch:check       Fail while dummy settings remain');

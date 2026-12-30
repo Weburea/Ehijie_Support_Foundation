@@ -67,4 +67,9 @@ final class Submission extends Model
 
         return (int) ($row['n'] ?? 0);
     }
+
+    public static function countNew(string $type): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM submissions WHERE type = ? AND status = \'new\'', [$type])['n'] ?? 0);
+    }
 }

@@ -31,11 +31,21 @@ return [
         ['label' => 'Contact', 'path' => '/contact'],
     ],
 
+    // The admin menu. Each item shows only to the roles listed. More menus arrive in step 5.
+    'admin_menu' => [
+        ['label' => 'Dashboard', 'path' => '', 'icon' => 'calendar', 'roles' => ['owner', 'editor', 'support']],
+        ['label' => 'Media library', 'path' => 'media', 'icon' => 'share', 'roles' => ['owner', 'editor']],
+        ['label' => 'Users', 'path' => 'users', 'icon' => 'link', 'roles' => ['owner']],
+        ['label' => 'My account', 'path' => 'account', 'icon' => 'mail', 'roles' => ['owner', 'editor', 'support']],
+    ],
+
     // Middleware names used in route files.
     'middleware' => [
         'csrf' => App\Middleware\Csrf::class,
         'throttle' => App\Middleware\Throttle::class,
         'security_headers' => App\Middleware\SecurityHeaders::class,
+        'auth' => App\Middleware\Auth::class,
+        'role' => App\Middleware\Role::class,
     ],
 
     // Run on every request, including error pages.

@@ -46,6 +46,24 @@ final class Media extends Model
     }
 
     /**
+     * Newest first.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function paginate(int $page, int $perPage): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $total = (int) (static::first('SELECT COUNT(*) AS n FROM media')['n'] ?? 0);
+        $items = array_map(
+            static fn (array $row): array => self::decode($row),
+            static::select('SELECT * FROM media ORDER BY id DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage)),
+        );
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function findByOriginalName(string $name): ?array

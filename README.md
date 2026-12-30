@@ -30,6 +30,18 @@ request into `public/`, so `.env` and the source code cannot be fetched.
 
 On a local copy, `/core-check` tests routing, the form token, validation and rate limiting.
 
+## Admin
+
+The admin is at `/manage`. Create the first Owner account with:
+
+```sh
+php cli.php user:create --email=you@example.org --name="Your Name"
+```
+
+It prints a temporary password. Sign in, set up two-step sign-in with an
+authenticator app (Google or Microsoft Authenticator), then change the password
+under My account. Owners add other staff under Users.
+
 Run the tests with `vendor/bin/phpunit`. Use `npm run dev` to rebuild assets as you edit.
 
 On the live server, point the domain's document root at `public/` and set `APP_URL`.
