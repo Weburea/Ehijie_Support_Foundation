@@ -11,6 +11,8 @@ use App\Models\Media;
 use App\Requests\EventRegistrationRequest;
 use App\Services\FormGuard;
 use App\Services\Mailer;
+use App\Services\Seo;
+use App\Services\ShareImage;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Exceptions\ValidationException;
@@ -38,12 +40,16 @@ final class EventController extends Controller
         $event = Event::findPublishedBySlug($slug) ?? throw new NotFoundException();
         $album = Album::forEvent((int) $event['id']);
         $imageId = $event['image_id'] ?? $album['cover_id'] ?? null;
+        $image = Media::find($imageId !== null ? (int) $imageId : null);
+        $seo = Seo::item($event, $image);
+        $seo['schema'] = [Seo::event($event, ShareImage::fromMedia($seo['image'] ?? null))];
 
         return $this->view('pages/events/show', [
             'title' => $event['title'],
             'description' => $event['seo_description'] ?: ($event['summary'] ?: $event['title']),
+            'seo' => $seo,
             'event' => $event,
-            'image' => Media::find($imageId !== null ? (int) $imageId : null),
+            'image' => $image,
             'album' => $album,
             'photos' => $album !== null ? Album::photos((int) $album['id'], 6) : [],
             'isPast' => $event['status'] === 'completed' || strtotime((string) $event['starts_at']) < time(),

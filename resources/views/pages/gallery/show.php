@@ -5,14 +5,6 @@
 /** @var list<array<string, mixed>> $videos */
 /** @var array<string, mixed>|null $event */
 $this->extend('layouts/app', ['title' => $title, 'description' => $description]);
-
-$youtubeId = static function (string $url): string {
-    if (preg_match('~(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{11})~', $url, $m)) {
-        return $m[1];
-    }
-
-    return '';
-};
 ?>
 <?= $this->partial('partials/page-header', [
     'title' => $album['title'],
@@ -57,7 +49,7 @@ $youtubeId = static function (string $url): string {
             <h2 id="album-videos" class="heading-section">Videos</h2>
             <ul class="mt-8 grid gap-6 md:grid-cols-2">
                 <?php foreach ($videos as $video): ?>
-                    <?php $id = $youtubeId((string) $video['video_url']) ?>
+                    <?php $id = youtube_id((string) $video['video_url']) ?>
                     <li x-data="video" data-video-id="<?= e($id) ?>" data-title="<?= e($video['title']) ?>">
                         <div class="relative aspect-video overflow-hidden rounded-card bg-forest">
                             <a href="<?= e($video['video_url']) ?>" rel="noopener" x-bind="trigger" x-show="notPlaying" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
@@ -65,6 +57,13 @@ $youtubeId = static function (string $url): string {
                                 <span class="font-semibold">Play: <?= e($video['title']) ?></span>
                                 <span class="text-sm text-cream/75">Plays from YouTube</span>
                             </a>
+                            <div hidden x-bind="askBox" class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-forest p-5 text-center">
+                                <p class="max-w-sm text-sm text-cream/90">This video plays from YouTube, which may set its own cookies.</p>
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    <button type="button" x-bind="allow" class="btn btn-amber min-h-11 px-5 text-sm">Play this video</button>
+                                    <a href="<?= e($video['video_url']) ?>" rel="noopener" class="btn min-h-11 border-2 border-cream/60 px-5 text-sm text-cream hover:bg-cream/10">Watch on YouTube</a>
+                                </div>
+                            </div>
                             <template x-if="playing">
                                 <iframe x-bind="frame" class="absolute inset-0 h-full w-full" loading="lazy"></iframe>
                             </template>

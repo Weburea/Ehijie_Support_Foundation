@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\Media;
 use App\Models\Program;
 use App\Models\Service;
+use App\Services\Seo;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
@@ -37,6 +38,7 @@ final class ServiceController extends Controller
         return $this->view('pages/services/show', [
             'title' => $service['title'],
             'description' => $service['seo_description'] ?: $service['summary'],
+            'seo' => Seo::item($service, Media::find($service['image_id'] !== null ? (int) $service['image_id'] : null)),
             'service' => $service,
             'programs' => $programs,
             'images' => Media::findMany(array_map('intval', array_column($programs, 'image_id'))),

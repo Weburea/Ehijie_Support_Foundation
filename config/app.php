@@ -73,10 +73,11 @@ return [
         'role' => App\Middleware\Role::class,
         'api' => App\Middleware\ApiToken::class,
         'api_cors' => App\Middleware\ApiCors::class,
+        'redirects' => App\Middleware\Redirects::class,
     ],
 
     // Run on every request, including error pages.
-    'global_middleware' => ['security_headers', 'api_cors'],
+    'global_middleware' => ['security_headers', 'api_cors', 'redirects'],
 
     // Run on every site and admin route. The API and webhooks use tokens and signatures instead.
     'web_middleware' => ['csrf'],

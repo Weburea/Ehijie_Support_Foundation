@@ -79,7 +79,7 @@ final class Request
      * @param array<string, mixed>  $server
      * @param array<string, UploadedFile> $files
      */
-    public static function create(string $method, string $uri, array $data = [], array $headers = [], array $server = [], array $files = []): self
+    public static function create(string $method, string $uri, array $data = [], array $headers = [], array $server = [], array $files = [], array $cookies = []): self
     {
         $method = strtoupper($method);
         $parts = parse_url($uri);
@@ -94,7 +94,7 @@ final class Request
             $isRead ? array_merge($query, $data) : $query,
             $isRead ? [] : $data,
             $server + ['REMOTE_ADDR' => '127.0.0.1', 'REQUEST_METHOD' => $method, 'REQUEST_URI' => $uri],
-            [],
+            $cookies,
             $files,
             array_change_key_case($headers, CASE_LOWER),
         );

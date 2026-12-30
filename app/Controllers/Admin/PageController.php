@@ -156,17 +156,18 @@ final class PageController extends ResourceController
 
         $seoTitle = $data['seo_title'] ?? null;
         $seoDescription = $data['seo_description'] ?? null;
+        $seoImageId = isset($data['seo_image_id']) ? (int) $data['seo_image_id'] : null;
         $needsReview = (bool) ($page['needs_review'] ?? false);
         if (array_key_exists('approved', $data)) {
             $needsReview = ! $data['approved'];
         }
-        unset($data['seo_title'], $data['seo_description'], $data['approved']);
+        unset($data['seo_title'], $data['seo_description'], $data['seo_image_id'], $data['approved']);
 
         foreach ($data as $name => $value) {
             $fields[$name] = $value;
         }
 
-        Page::saveAdmin((int) $id, $fields, $needsReview, $seoTitle, $seoDescription, isset(AdminAuth::user()['id']) ? (int) AdminAuth::user()['id'] : null);
+        Page::saveAdmin((int) $id, $fields, $needsReview, $seoTitle, $seoDescription, $seoImageId, isset(AdminAuth::user()['id']) ? (int) AdminAuth::user()['id'] : null);
 
         return (int) $id;
     }

@@ -13,6 +13,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
 use App\Models\Service;
+use App\Services\Seo;
 use Core\Controller;
 use Core\Request;
 use Core\Response;
@@ -21,7 +22,8 @@ final class HomeController extends Controller
 {
     public function index(Request $request): Response
     {
-        $page = Page::fields('home');
+        $row = Page::findByKey('home') ?? [];
+        $page = $row['fields'] ?? [];
 
         $pillars = array_map(static function (array $service): array {
             $service['programs'] = Program::forService((int) $service['id']);
@@ -50,7 +52,8 @@ final class HomeController extends Controller
         $find = static fn (mixed $id): ?array => $id === null ? null : ($media[(int) $id] ?? null);
 
         return $this->view('pages/home', [
-            'description' => 'The Ehijie Ebhodaghe Love Support Foundation supports widows, orphans, vulnerable children and low-income families in Nigeria, and trains young Africans in digital skills.',
+            'description' => ($row['seo_description'] ?? '') ?: 'The Ehijie Ebhodaghe Love Support Foundation supports widows, orphans, vulnerable children and low-income families in Nigeria, and trains young Africans in digital skills.',
+            'seo' => Seo::item($row, $find($page['widows_heart_image'] ?? null)),
             'page' => $page,
             'whoImages' => array_values(array_filter(array_map($find, $whoIds))),
             'widowsSlides' => array_values(array_filter(array_map($find, $slideIds))),

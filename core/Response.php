@@ -25,6 +25,9 @@ class Response
     ) {
     }
 
+    /** @var array<string, array{value: string, expires: int, secure: bool, http_only: bool}> */
+    private array $cookies = [];
+
     /**
      * @param array<string, string> $headers
      */
@@ -84,6 +87,24 @@ class Response
         return $this;
     }
 
+    /**
+     * Set a cookie for the whole site, sent with SameSite=Lax.
+     */
+    public function withCookie(string $name, string $value, int $expires, bool $secure, bool $httpOnly = true): static
+    {
+        $this->cookies[$name] = ['value' => $value, 'expires' => $expires, 'secure' => $secure, 'http_only' => $httpOnly];
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, array{value: string, expires: int, secure: bool, http_only: bool}>
+     */
+    public function cookies(): array
+    {
+        return $this->cookies;
+    }
+
     public function send(): void
     {
         if (! headers_sent()) {
@@ -92,6 +113,15 @@ class Response
             header(sprintf('%s %d %s', $protocol, $this->status, self::REASONS[$this->status] ?? 'Error'), true, $this->status);
             foreach ($this->headers as $name => $value) {
                 header($name . ': ' . $value);
+            }
+            foreach ($this->cookies as $name => $cookie) {
+                setcookie($name, $cookie['value'], [
+                    'expires' => $cookie['expires'],
+                    'path' => '/',
+                    'secure' => $cookie['secure'],
+                    'httponly' => $cookie['http_only'],
+                    'samesite' => 'Lax',
+                ]);
             }
         }
 

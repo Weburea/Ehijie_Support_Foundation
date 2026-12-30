@@ -66,15 +66,16 @@ final class Page extends Model
      *
      * @param array<string, mixed> $fields
      */
-    public static function saveAdmin(int $id, array $fields, bool $needsReview, ?string $seoTitle, ?string $seoDescription, ?int $userId): void
+    public static function saveAdmin(int $id, array $fields, bool $needsReview, ?string $seoTitle, ?string $seoDescription, ?int $seoImageId, ?int $userId): void
     {
         static::execute(
-            'UPDATE pages SET fields = ?, needs_review = ?, seo_title = ?, seo_description = ?, updated_by = ? WHERE id = ?',
+            'UPDATE pages SET fields = ?, needs_review = ?, seo_title = ?, seo_description = ?, seo_image_id = ?, updated_by = ? WHERE id = ?',
             [
                 json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 $needsReview ? 1 : 0,
                 $seoTitle,
                 $seoDescription,
+                $seoImageId,
                 $userId,
                 $id,
             ],

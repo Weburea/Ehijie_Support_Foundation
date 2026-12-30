@@ -78,7 +78,7 @@ final class AlbumController extends ResourceController
                 ['name' => 'slug', 'label' => 'Web address', 'value' => $row['slug'] ?? '', 'hint' => 'Leave empty to make it from the name.'],
                 ['name' => 'sort_order', 'label' => 'Order', 'type' => 'number', 'value' => (string) ($row['sort_order'] ?? 0)],
             ]],
-            self::seoSection($row),
+            self::seoSection($row, withImage: false),
         ];
     }
 
@@ -92,7 +92,7 @@ final class AlbumController extends ResourceController
             'is_published' => 'nullable|boolean',
             'slug' => 'nullable|string|max:190',
             'sort_order' => 'nullable|integer',
-        ] + self::seoRules();
+        ] + self::seoRules(withImage: false);
     }
 
     protected function prepare(array $data, ?array $row): array

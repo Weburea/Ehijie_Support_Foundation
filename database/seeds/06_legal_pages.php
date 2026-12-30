@@ -175,6 +175,7 @@ return static function (Seeder $db): void {
         <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Duration</th></tr></thead>
         <tbody>
         <tr><td>efsession</td><td>Necessary</td><td>Keeps your visit secure, protects our forms from misuse and remembers your answers if a form needs correcting.</td><td>Until you close your browser</td></tr>
+        <tr><td>ef_consent</td><td>Necessary</td><td>Remembers your cookie choices and when you made them, so we do not ask on every page.</td><td>12 months</td></tr>
         </tbody>
         </table>
         <p>We do not currently use analytics or marketing cookies. If we introduce them, they will only be set after you give consent, and this page will be updated.</p>
@@ -183,7 +184,8 @@ return static function (Seeder $db): void {
         <p>Our videos are hosted on YouTube. A video loads only when you choose to play it, using YouTube’s privacy-enhanced mode. Once it plays, YouTube may set its own cookies, which are governed by YouTube’s privacy policy. Links to social media take you to those platforms, which have their own cookie policies.</p>
 
         <h2>5. Managing cookies</h2>
-        <p>Most web browsers let you view, delete and block cookies in their settings. If you block necessary cookies, parts of the website, such as our forms, will not work.</p>
+        <p>When you first visit, a banner asks whether you accept analytics and marketing cookies. You can accept all, reject all or choose, and change your mind at any time under “Your cookie choices” at the top of this page, or through the Cookie settings link at the foot of every page. We ask again after 12 months, or sooner if this policy changes.</p>
+        <p>Most web browsers also let you view, delete and block cookies in their settings. If you block necessary cookies, parts of the website, such as our forms, will not work.</p>
 
         <h2>6. Changes to this policy</h2>
         <p>We may update this Cookie Policy when our use of cookies changes. The latest version will always be on this page.</p>

@@ -77,6 +77,7 @@ $registration = setting('registration_number');
                 <li><a href="<?= e(url('/privacy')) ?>" class="inline-flex min-h-11 items-center hover:underline">Privacy</a></li>
                 <li><a href="<?= e(url('/terms')) ?>" class="inline-flex min-h-11 items-center hover:underline">Terms</a></li>
                 <li><a href="<?= e(url('/cookies')) ?>" class="inline-flex min-h-11 items-center hover:underline">Cookies</a></li>
+                <li><a href="<?= e(url('/cookies#choices')) ?>" class="inline-flex min-h-11 items-center hover:underline">Cookie settings</a></li>
             </ul>
         </div>
     </div>

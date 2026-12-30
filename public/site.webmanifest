@@ -1,0 +1,15 @@
+{
+    "name": "Ehijie Ebhodaghe Love Support Foundation",
+    "short_name": "Ehijie Ebhodaghe",
+    "description": "Love in action. Hope for humanity.",
+    "start_url": "./",
+    "scope": "./",
+    "display": "browser",
+    "background_color": "#FBF5EA",
+    "theme_color": "#FBF5EA",
+    "lang": "en-NG",
+    "icons": [
+        { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}

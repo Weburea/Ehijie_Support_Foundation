@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\Album;
 use App\Models\Event;
 use App\Models\Media;
+use App\Services\Seo;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
@@ -38,13 +39,24 @@ final class GalleryController extends Controller
     public function show(Request $request, string $slug): Response
     {
         $album = Album::findPublishedBySlug($slug) ?? throw new NotFoundException();
+        $videos = Album::videos((int) $album['id']);
+
+        $schema = [];
+        foreach ($videos as $video) {
+            $schema[] = Seo::video($video, youtube_id((string) $video['video_url']), url('/gallery/' . $album['slug']), $album['description'] ?? null);
+        }
 
         return $this->view('pages/gallery/show', [
             'title' => $album['title'],
             'description' => $album['seo_description'] ?: 'Photos from the ' . $album['title'] . '.',
+            'seo' => [
+                'title' => trim((string) ($album['seo_title'] ?? '')) ?: null,
+                'image' => Media::find($album['cover_id'] !== null ? (int) $album['cover_id'] : null),
+                'schema' => array_values(array_filter($schema)),
+            ],
             'album' => $album,
             'photos' => Album::photos((int) $album['id']),
-            'videos' => Album::videos((int) $album['id']),
+            'videos' => $videos,
             'event' => $album['event_id'] !== null ? Event::findPublishedById((int) $album['event_id']) : null,
         ]);
     }

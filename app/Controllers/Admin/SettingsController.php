@@ -21,9 +21,11 @@ final class SettingsController extends AdminController
         'contact' => ['Contact', 'Shown in the footer and on the Contact page. Form messages go to the team email.'],
         'social' => ['Social media', 'Full links to the foundation’s pages. Leave empty to hide an icon.'],
         'legal' => ['Registration', 'Leave empty until registration is confirmed in writing.'],
+        'tracking' => ['Visitor statistics', 'Google Analytics and the Meta Pixel load only for visitors who accept those cookies in the cookie banner. Leave empty to switch them off.'],
         'api' => ['Website API', 'Other websites whose pages may read the API from a visitor’s browser. Apps and servers do not need to be listed.'],
     ];
 
+    /** @var array<string, string|list<string>> */
     private const RULES = [
         'site_name' => 'required|string|max:190',
         'slogan' => 'nullable|string|max:190',
@@ -41,6 +43,8 @@ final class SettingsController extends AdminController
         'x' => 'nullable|url|max:300',
         'registration_number' => 'nullable|string|max:60',
         'api_allowed_origins' => 'nullable|string|max:2000',
+        'google_analytics_id' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
+        'meta_pixel_id' => ['nullable', 'regex:/^\d{5,20}$/'],
     ];
 
     private const TYPES = [
@@ -53,6 +57,8 @@ final class SettingsController extends AdminController
 
     private const HINTS = [
         'api_allowed_origins' => 'One website address per line, such as https://partner.org. Leave empty to allow none.',
+        'google_analytics_id' => 'Starts with G-, such as G-AB12CD34EF. Found in Google Analytics under Admin, Data streams.',
+        'meta_pixel_id' => 'The number from Meta Events Manager, such as 123456789012345.',
     ];
 
     public function show(Request $request): Response
@@ -66,12 +72,13 @@ final class SettingsController extends AdminController
                 if ($row['group_name'] !== $group || ! isset(self::RULES[$key])) {
                     continue;
                 }
+                $rules = (array) self::RULES[$key];
                 $fields[] = [
                     'name' => $key,
                     'label' => $row['label'],
-                    'type' => self::TYPES[$key] ?? (str_contains(self::RULES[$key], 'url') ? 'url' : 'text'),
+                    'type' => self::TYPES[$key] ?? (in_array('url', explode('|', implode('|', $rules)), true) ? 'url' : 'text'),
                     'rows' => 2,
-                    'required' => str_starts_with(self::RULES[$key], 'required'),
+                    'required' => in_array('required', explode('|', implode('|', $rules)), true),
                     'value' => (string) $row['value'],
                     'hint' => $row['is_placeholder'] ? ((string) $row['value'] === '' ? 'Not set yet.' : 'Still a dummy value. Replace it before the website launches.') : (self::HINTS[$key] ?? null),
                 ];

@@ -28,13 +28,15 @@ final class GetInvolvedController extends Controller
     {
         $as = $request->query('as');
         $home = Page::fields('home');
+        $image = Media::find(isset($home['get_involved_image']) ? (int) $home['get_involved_image'] : null);
 
         return $this->view('pages/get-involved', [
             'title' => 'Get involved',
             'description' => 'Volunteer your time and skills, partner with the foundation, or give food, school materials and other support.',
+            'seo' => ['image' => $image],
             'initialType' => is_string($as) && isset(GetInvolvedRequest::TYPES[$as]) ? $as : '',
             'causes' => SubmissionText::causes(),
-            'image' => Media::find(isset($home['get_involved_image']) ? (int) $home['get_involved_image'] : null),
+            'image' => $image,
         ]);
     }
 

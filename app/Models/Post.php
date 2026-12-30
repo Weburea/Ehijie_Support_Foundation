@@ -86,4 +86,17 @@ final class Post extends Model
             [$postId, date('Y-m-d H:i:s'), $categoryId],
         );
     }
+
+    /**
+     * Every published story's address and last change, for the sitemap.
+     *
+     * @return list<array{slug: string, updated_at: ?string, created_at: string}>
+     */
+    public static function forSitemap(): array
+    {
+        return static::select(
+            'SELECT slug, updated_at, created_at FROM posts WHERE published_at IS NOT NULL AND published_at <= ? ORDER BY published_at DESC',
+            [date('Y-m-d H:i:s')],
+        );
+    }
 }

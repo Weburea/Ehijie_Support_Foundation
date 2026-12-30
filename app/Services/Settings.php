@@ -36,6 +36,9 @@ final class Settings
     /** @var array<string, string>|null */
     private static ?array $values = null;
 
+    /** @var list<string>|null Keys still holding dummy values. */
+    private static ?array $placeholders = null;
+
     public static function get(string $key, string $default = ''): string
     {
         if (self::$values === null) {
@@ -51,11 +54,30 @@ final class Settings
     }
 
     /**
+     * A value that has been confirmed, or '' while it is still a dummy. For places
+     * where a dummy must never appear, such as structured data for search engines.
+     */
+    public static function confirmed(string $key): string
+    {
+        if (self::$placeholders === null) {
+            try {
+                self::$placeholders = array_column(Setting::placeholders(), 'key');
+            } catch (PDOException $e) {
+                ErrorHandler::log($e);
+                self::$placeholders = array_keys(self::DEFAULTS);
+            }
+        }
+
+        return in_array($key, self::$placeholders, true) ? '' : self::get($key);
+    }
+
+    /**
      * Forget loaded values, after an admin save or between tests.
      */
     public static function flush(): void
     {
         self::$values = null;
+        self::$placeholders = null;
     }
 
     /**

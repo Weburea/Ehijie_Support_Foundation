@@ -191,6 +191,16 @@ if (! function_exists('media_url')) {
     }
 }
 
+if (! function_exists('youtube_id')) {
+    /**
+     * The video ID from a YouTube address (watch, youtu.be, embed or shorts), or ''.
+     */
+    function youtube_id(string $url): string
+    {
+        return preg_match('~(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{11})~', $url, $m) ? $m[1] : '';
+    }
+}
+
 if (! function_exists('money')) {
     /**
      * An amount stored in the smallest unit, for people: money(500000) is "₦5,000.00".

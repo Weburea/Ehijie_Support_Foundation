@@ -136,4 +136,14 @@ final class Event extends Model
     {
         return date('Y-m-d H:i:s');
     }
+
+    /**
+     * Every published event's address and last change, for the sitemap.
+     *
+     * @return list<array{slug: string, updated_at: ?string, created_at: string}>
+     */
+    public static function forSitemap(): array
+    {
+        return static::select('SELECT slug, updated_at, created_at FROM events WHERE is_published = 1 ORDER BY starts_at DESC');
+    }
 }

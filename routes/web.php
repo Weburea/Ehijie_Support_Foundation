@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AboutController;
+use App\Controllers\ConsentController;
 use App\Controllers\ContactController;
 use App\Controllers\EventController;
 use App\Controllers\GalleryController;
@@ -13,6 +14,7 @@ use App\Controllers\PageController;
 use App\Controllers\PostController;
 use App\Controllers\ProgramController;
 use App\Controllers\ServiceController;
+use App\Controllers\SitemapController;
 use Core\Exceptions\ValidationException;
 use Core\Request;
 use Core\Response;
@@ -53,6 +55,11 @@ $router->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'u
 $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);
 $router->get('/cookies', [PageController::class, 'cookies']);
+$router->post('/cookies/consent', [ConsentController::class, 'store'], ['throttle:20,1']);
+
+// For search engines.
+$router->get('/sitemap.xml', [SitemapController::class, 'sitemap']);
+$router->get('/robots.txt', [SitemapController::class, 'robots']);
 
 // Local-only pages: the design system, and a page that proves the core works
 // (routing, views, the form token, validation and rate limiting). Never on the live site.

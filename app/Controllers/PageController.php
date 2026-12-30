@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\Page;
+use App\Services\Seo;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
@@ -37,6 +38,7 @@ final class PageController extends Controller
         return $this->view('pages/legal', [
             'title' => $page['title'],
             'description' => $page['seo_description'] ?? null,
+            'seo' => Seo::item($page),
             'page' => $page,
         ]);
     }

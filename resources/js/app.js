@@ -12,13 +12,14 @@ import video from './components/video.js';
 import heroVideo from './components/hero-video.js';
 import involveForm from './components/involve-form.js';
 import adminNav from './components/admin-nav.js';
+import cookieBanner from './components/cookie-banner.js';
 
 // Lists the images in the build manifest so PHP views can use asset('resources/images/...').
 export const images = import.meta.glob('../images/**/*.webp', { eager: true, query: '?url', import: 'default' });
 
 document.documentElement.classList.add('js');
 
-[header, menu, tabs, countdown, lightbox, share, video, heroVideo, involveForm, adminNav].forEach((register) => register(Alpine));
+[header, menu, tabs, countdown, lightbox, share, video, heroVideo, involveForm, adminNav, cookieBanner].forEach((register) => register(Alpine));
 
 window.Alpine = Alpine;
 Alpine.start();

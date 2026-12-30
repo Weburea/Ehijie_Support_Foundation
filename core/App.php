@@ -18,6 +18,9 @@ final class App
 
     private Router $router;
 
+    /** The request being handled, for code that builds page addresses. */
+    private ?Request $request = null;
+
     private function __construct(private readonly string $basePath)
     {
     }
@@ -97,8 +100,17 @@ final class App
         return $this->router;
     }
 
+    /**
+     * The request being handled, or null outside a request (for example in the command line).
+     */
+    public function request(): ?Request
+    {
+        return $this->request;
+    }
+
     public function handle(Request $request): Response
     {
+        $this->request = $request;
         $dispatch = function (Request $request): Response {
             try {
                 if (! $this->isStateless($request)) {

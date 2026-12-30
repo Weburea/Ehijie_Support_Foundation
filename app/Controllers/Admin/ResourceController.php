@@ -182,6 +182,7 @@ abstract class ResourceController extends AdminController
     {
         $row = $this->findOrFail($id);
         $this->persist((int) $row['id'], $this->validated($request, $row));
+        $this->keepOldAddress($row, $this->find((int) $row['id']));
 
         return $this->toAdmin($this->path() . '/' . $row['id'] . '/edit', 'Changes saved.');
     }
@@ -288,6 +289,26 @@ abstract class ResourceController extends AdminController
     }
 
     /**
+     * When an edit changes where the item lives on the website, send the old address
+     * to the new one, so shared links and search results keep working.
+     *
+     * @param array<string, mixed> $before
+     * @param array<string, mixed>|null $after
+     */
+    private function keepOldAddress(array $before, ?array $after): void
+    {
+        $old = $this->publicUrl($before);
+        $new = $after !== null ? $this->publicUrl($after) : null;
+        if ($old === null || $new === null || $old === $new) {
+            return;
+        }
+
+        $base = rtrim(url('/'), '/');
+        $path = static fn (string $address): string => '/' . ltrim(substr($address, strlen($base)), '/');
+        \App\Models\Redirect::record($path($old), $path($new));
+    }
+
+    /**
      * Send the form back with one message, keeping what was typed.
      */
     protected function reject(string $field, string $message): never
@@ -325,24 +346,31 @@ abstract class ResourceController extends AdminController
      * @param array<string, mixed>|null $row
      * @return array{title: string, description: string, fields: list<array<string, mixed>>}
      */
-    protected static function seoSection(?array $row): array
+    protected static function seoSection(?array $row, bool $withImage = true): array
     {
+        $fields = [
+            ['name' => 'seo_title', 'label' => 'Title for search', 'value' => (string) ($row['seo_title'] ?? ''), 'hint' => 'Up to 70 characters.'],
+            ['name' => 'seo_description', 'label' => 'Description for search', 'type' => 'textarea', 'rows' => 2, 'value' => (string) ($row['seo_description'] ?? ''), 'hint' => 'Up to 170 characters.'],
+        ];
+        if ($withImage) {
+            $fields[] = ['name' => 'seo_image_id', 'label' => 'Picture when shared', 'type' => 'media', 'options' => self::photoChoices(), 'value' => (string) ($row['seo_image_id'] ?? ''),
+                'hint' => 'Shown in link previews on WhatsApp, Facebook and X. Leave as “No photo” to use the main photo. It is cut to a wide shape around its focus point.'];
+        }
+
         return [
             'title' => 'Search and sharing',
-            'description' => 'How this looks on Google, and when shared on WhatsApp or Facebook. Leave empty to use the title and summary.',
-            'fields' => [
-                ['name' => 'seo_title', 'label' => 'Title for search', 'value' => (string) ($row['seo_title'] ?? ''), 'hint' => 'Up to 70 characters.'],
-                ['name' => 'seo_description', 'label' => 'Description for search', 'type' => 'textarea', 'rows' => 2, 'value' => (string) ($row['seo_description'] ?? ''), 'hint' => 'Up to 170 characters.'],
-            ],
+            'description' => 'How this looks on Google, and when shared on WhatsApp or Facebook. Leave empty to use the title, summary and main photo.',
+            'fields' => $fields,
         ];
     }
 
     /**
      * @return array<string, string>
      */
-    protected static function seoRules(): array
+    protected static function seoRules(bool $withImage = true): array
     {
-        return ['seo_title' => 'nullable|string|max:70', 'seo_description' => 'nullable|string|max:170'];
+        return ['seo_title' => 'nullable|string|max:70', 'seo_description' => 'nullable|string|max:170']
+            + ($withImage ? ['seo_image_id' => 'nullable|integer'] : []);
     }
 
     /**

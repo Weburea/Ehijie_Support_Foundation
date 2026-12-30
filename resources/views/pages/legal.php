@@ -34,7 +34,7 @@ $updated = strtotime((string) ($page['updated_at'] ?? $page['created_at'] ?? '')
     </ul>
 </nav>
 
-<section class="container-site section-space grid gap-8 lg:grid-cols-12 lg:gap-16">
+<section class="container-site section-space grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
     <?php if ($sections !== []): ?>
         <?php // Phones: a list you can open. Desktop: a quiet column that stays in view. ?>
         <details class="rounded-card border border-ink/10 bg-paper lg:hidden">
@@ -60,7 +60,21 @@ $updated = strtotime((string) ($page['updated_at'] ?? $page['created_at'] ?? '')
         </nav>
     <?php endif ?>
 
-    <div class="lg:col-span-9 xl:col-span-8">
+    <div class="min-w-0 lg:col-span-9 xl:col-span-8">
+        <?php if (($page['key'] ?? '') === 'cookies'): ?>
+            <?php $choice = App\Services\Consent::choice() ?>
+            <section id="choices" aria-labelledby="choices-heading" class="mb-12 scroll-mt-28 rounded-card bg-paper p-5 ring-1 ring-ink/10 sm:p-8">
+                <h2 id="choices-heading" class="font-display text-2xl font-bold [font-stretch:110%]">Your cookie choices</h2>
+                <p class="mt-2 text-ink/75">
+                    <?php if ($choice === null): ?>
+                        You have not made a choice yet, so only necessary cookies are used.
+                    <?php else: ?>
+                        Saved on <?= e(date('j F Y', $choice['at'])) ?>. Change them at any time; we ask again after 12 months or when this policy changes.
+                    <?php endif ?>
+                </p>
+                <div class="mt-6"><?= $this->partial('partials/cookie-options', ['choice' => $choice, 'back' => '/cookies#choices', 'idPrefix' => 'page-cookie']) ?></div>
+            </section>
+        <?php endif ?>
         <?php if ($body !== ''): ?>
             <div class="prose-site legal-text text-lg"><?= $body ?></div>
         <?php else: ?>

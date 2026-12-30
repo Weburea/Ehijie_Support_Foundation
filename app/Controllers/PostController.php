@@ -7,6 +7,8 @@ namespace App\Controllers;
 use App\Models\Category;
 use App\Models\Media;
 use App\Models\Post;
+use App\Services\Seo;
+use App\Services\ShareImage;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
@@ -42,12 +44,20 @@ final class PostController extends Controller
     public function show(Request $request, string $slug): Response
     {
         $post = Post::findPublishedBySlug($slug) ?? throw new NotFoundException();
+        $image = Media::find($post['image_id'] !== null ? (int) $post['image_id'] : null);
+        $seo = Seo::item($post, $image) + [
+            'type' => 'article',
+            'published' => $post['published_at'],
+            'modified' => $post['updated_at'] ?? $post['published_at'],
+        ];
+        $seo['schema'] = [Seo::article($post, ShareImage::fromMedia($seo['image'] ?? null))];
 
         return $this->view('pages/news/show', [
             'title' => $post['title'],
             'description' => $post['seo_description'] ?: ($post['excerpt'] ?: $post['title']),
+            'seo' => $seo,
             'post' => $post,
-            'image' => Media::find($post['image_id'] !== null ? (int) $post['image_id'] : null),
+            'image' => $image,
             'related' => Post::related((int) $post['id'], $post['category_id'] !== null ? (int) $post['category_id'] : null),
         ]);
     }

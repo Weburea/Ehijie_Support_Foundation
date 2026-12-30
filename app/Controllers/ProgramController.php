@@ -8,6 +8,7 @@ use App\Models\Album;
 use App\Models\Event;
 use App\Models\Media;
 use App\Models\Program;
+use App\Services\Seo;
 use Core\Controller;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
@@ -47,11 +48,14 @@ final class ProgramController extends Controller
             }
         }
 
+        $image = Media::find($program['image_id'] !== null ? (int) $program['image_id'] : null);
+
         return $this->view('pages/programs/show', [
             'title' => $program['title'],
             'description' => $program['seo_description'] ?: $program['summary'],
+            'seo' => Seo::item($program, $image),
             'program' => $program,
-            'image' => Media::find($program['image_id'] !== null ? (int) $program['image_id'] : null),
+            'image' => $image,
             'events' => $events,
             'photos' => array_slice($photos, 0, 8),
         ]);
