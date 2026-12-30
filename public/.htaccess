@@ -1,4 +1,5 @@
 Options -Indexes -MultiViews
+ServerSignature Off
 
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
@@ -31,6 +32,14 @@ Options -Indexes -MultiViews
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # HTTPS only on the live site. Local addresses are left alone, and a proxy such as
+    # Cloudflare that already speaks HTTPS to the visitor is trusted.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} !\.(test|local|localhost)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
     # Pass the API token to PHP. Some hosts drop the Authorization header otherwise.
     RewriteCond %{HTTP:Authorization} .

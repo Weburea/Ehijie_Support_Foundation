@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Services\ImageUploader;
 use App\Services\Mailer;
 use Core\App;
+use Core\Backup;
 use Core\Database;
 use Core\Migrator;
 use Core\Seeder;
@@ -210,6 +211,46 @@ try {
             $say('APP_KEY has been set in .env.');
             break;
 
+        case 'backup':
+            // Daily on the live site, by cron: php cli.php backup
+            // Copy storage/backups somewhere off the server as well (see the admin guide).
+            $keep = 14;
+            foreach ($flags as $flag) {
+                if (preg_match('/^--keep=(\d+)$/', $flag, $m)) {
+                    $keep = max(1, (int) $m[1]);
+                }
+            }
+            $path = (new Backup(Database::connection(), base_path('storage/backups')))->create($keep);
+            $say(sprintf('Backup written: %s (%.1f KB). Keeping the newest %d.', str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen(base_path()) + 1)), filesize($path) / 1024, $keep));
+            break;
+
+        case 'backup:restore':
+            $backups = new Backup(Database::connection(), base_path('storage/backups'));
+            $file = null;
+            foreach ($flags as $flag) {
+                if (! str_starts_with($flag, '--')) {
+                    $file = $flag;
+                }
+            }
+            if ($file === null) {
+                $say('Backups, newest first:');
+                foreach ($backups->list() as $path) {
+                    $say('  ' . basename($path));
+                }
+                $fail('Say which one: php cli.php backup:restore <file> --yes');
+            }
+            $path = is_file($file) ? $file : base_path('storage/backups/' . basename($file));
+            if (! is_file($path)) {
+                $fail('No backup called ' . $file);
+            }
+            if (! in_array('--yes', $flags, true)) {
+                $fail('This replaces every table with the copy in ' . basename($path) . '. Add --yes to go ahead.');
+            }
+            $guardProduction();
+            $count = $backups->restore($path);
+            $say("Restored {$count} statements from " . basename($path) . '.');
+            break;
+
         case 'mail:send':
             $result = Mailer::sendDue(null, 50);
             $say("Sent {$result['sent']}, failed {$result['failed']}.");
@@ -233,11 +274,37 @@ try {
                 }
                 $problems++;
             }
+            // How the site is set up, in .env.
+            $setup = [
+                'APP_ENV must be production.' => config('app.env') === 'production',
+                'APP_DEBUG must be false: visitors would see error details.' => ! config('app.debug'),
+                'APP_URL must start with https://.' => str_starts_with((string) config('app.url'), 'https://'),
+                'APP_KEY must be set: run php cli.php key:generate.' => strlen((string) config('app.key')) >= 32 && ! str_contains((string) config('app.key'), 'test-key'),
+                'MAIL_DRIVER must be smtp, with MAIL_PASSWORD set, or no email is sent.' => config('mail.driver') === 'smtp' && (string) config('mail.password') !== '',
+                'FEATURE_DONATIONS must stay false until Paystack is added and tested.' => ! config('features.donations'),
+            ];
+            foreach ($setup as $message => $ok) {
+                if (! $ok) {
+                    $say('Setup: ' . $message);
+                    $problems++;
+                }
+            }
+
+            // Worth doing, but the site can launch without them.
+            $advice = [
+                'Turnstile keys are empty: forms rely on the honeypot and rate limits alone.' => (string) config('app.turnstile.site_key') !== '',
+                'ADMIN_PATH is still "manage": a less obvious address keeps bots off the sign-in page.' => config('app.admin_path') !== 'manage',
+                'MAIL_IMAGE_URL points at GitHub: leave it empty so emails use the site\'s own images.' => ! str_contains((string) config('mail.image_url'), 'githubusercontent'),
+                'No backup in storage/backups yet: run php cli.php backup and add it to cron.' => (new Backup(Database::connection(), base_path('storage/backups')))->list() !== [],
+            ];
+            foreach ($advice as $message => $ok) {
+                if (! $ok) {
+                    $say('Advice: ' . $message);
+                }
+            }
+
             if ($problems > 0) {
                 exit(1);
-            }
-            if (config('app.debug')) {
-                $fail('APP_DEBUG must be false on the live site.');
             }
             $say('Launch check passed.');
             break;
@@ -254,6 +321,8 @@ try {
             $say('  user:create        Add an admin: --email= --name= [--role=owner|editor|support]');
             $say('  key:generate       Create APP_KEY in .env (signs form tokens)');
             $say('  mail:send          Send queued emails and retry failed ones (cron, every 5 minutes)');
+            $say('  backup             Save the database to storage/backups (cron, daily). [--keep=14]');
+            $say('  backup:restore     Put back a backup: <file> --yes');
             $say('  launch:check       Fail while dummy settings remain');
     }
 } catch (PDOException $e) {

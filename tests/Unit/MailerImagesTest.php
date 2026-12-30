@@ -42,6 +42,30 @@ final class MailerImagesTest extends TestCase
         );
     }
 
+    public function testABuiltEmailLinksItsImagesAndAttachesNothing(): void
+    {
+        App::instance()->setConfig('mail.image_url', 'https://cdn.example.org/email');
+        // Built the way Mailer::queue() builds it.
+        $content = \Core\View::make('emails/admin-code', ['name' => 'Test Admin', 'code' => '123456', 'minutes' => 10]);
+        $html = \Core\View::make('emails/layout', ['subject' => 'Your sign-in code', 'content' => $content]);
+
+        $mail = Mailer::compose(['to_email' => 'admin@example.org', 'to_name' => 'Test Admin', 'subject' => 'Your sign-in code', 'html_body' => $html, 'text_body' => 'Code 123456']);
+        $mail->preSend();
+        $mime = $mail->getSentMIMEMessage();
+
+        $this->assertSame([], $mail->getAttachments());
+        $this->assertStringNotContainsString('Content-ID:', $mime);
+        $this->assertStringNotContainsString('cid:', $mime);
+        $this->assertStringContainsString('https://cdn.example.org/email/logo.png', quoted_printable_decode($mime));
+        $this->assertStringContainsString('multipart/alternative', $mime);
+
+        // Without a public address the images are attached, as before.
+        App::instance()->setConfig('mail.image_url', '');
+        App::instance()->setConfig('app.url', 'http://localhost/site');
+        $attached = Mailer::compose(['to_email' => 'admin@example.org', 'subject' => 'Test', 'html_body' => $html, 'text_body' => 'Test']);
+        $this->assertNotSame([], $attached->getAttachments());
+    }
+
     public function testTheSetAddressWinsThenThePublicSiteThenAttaching(): void
     {
         App::instance()->setConfig('mail.image_url', 'https://raw.githubusercontent.com/org/repo/main/public/assets/email/');

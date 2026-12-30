@@ -135,6 +135,8 @@ class Response
     public function send(): void
     {
         if (! headers_sent()) {
+            // Never announce the PHP version.
+            header_remove('X-Powered-By');
             $this->compress();
             // A full status line, so Apache keeps codes it does not know, such as 419.
             $protocol = (string) ($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1');

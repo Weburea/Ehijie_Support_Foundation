@@ -24,6 +24,11 @@ final class AdminAuth
     /** @var array<string, mixed>|false|null Loaded user for this request; false means none. */
     private static array|false|null $user = null;
 
+    /** Hard limit on one sign-in, however active the admin is. */
+    private const MAX_SESSION = 12 * 3600;
+
+    private static bool $timedOut = false;
+
     public static function isLockedOut(string $email, string $ip): bool
     {
         return LoginAttempt::recentFailuresForEmail($email, self::LOCKOUT_MINUTES) >= self::MAX_FAILURES_PER_EMAIL
@@ -161,6 +166,8 @@ final class AdminAuth
             Session::forget($key);
         }
         Session::put('admin_user_id', $userId);
+        Session::put('admin_signed_in_at', time());
+        Session::put('admin_seen_at', time());
         User::touchLogin($userId);
         LoginAttempt::record($email, $ip, true);
         self::$user = null;
@@ -177,6 +184,17 @@ final class AdminAuth
         if (! is_int($id)) {
             return null;
         }
+
+        // Signed out after the session lifetime without activity, and after 12 hours in any case.
+        $now = time();
+        $idle = max(5, (int) config('app.session.lifetime', 120)) * 60;
+        if ((int) Session::get('admin_seen_at', 0) < $now - $idle || (int) Session::get('admin_signed_in_at', 0) < $now - self::MAX_SESSION) {
+            self::logout();
+            self::$timedOut = true;
+
+            return null;
+        }
+        Session::put('admin_seen_at', $now);
 
         if (self::$user === null || (self::$user !== false && (int) self::$user['id'] !== $id)) {
             $user = User::find($id);
@@ -200,5 +218,16 @@ final class AdminAuth
     {
         Session::invalidate();
         self::$user = null;
+    }
+
+    /**
+     * True when this request found the admin signed out for being idle too long.
+     */
+    public static function timedOut(): bool
+    {
+        $was = self::$timedOut;
+        self::$timedOut = false;
+
+        return $was;
     }
 }

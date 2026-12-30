@@ -38,7 +38,7 @@ final class Media extends Model
 
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
         $found = [];
-        foreach (static::select("SELECT * FROM media WHERE id IN ({$placeholders})", $ids) as $row) {
+        foreach (static::select('SELECT * FROM media WHERE id IN (' . $placeholders . ')', $ids) as $row) {
             $found[(int) $row['id']] = self::decode($row);
         }
 

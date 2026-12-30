@@ -133,6 +133,20 @@ final class Router
         return '#^/' . implode('/', $parts) . '$#';
     }
 
+    /**
+     * Every route: methods, path and middleware names. Used by the security tests.
+     *
+     * @return list<array{methods: list<string>, path: string, middleware: list<string>}>
+     */
+    public function routes(): array
+    {
+        return array_map(static fn (array $route): array => [
+            'methods' => $route['methods'],
+            'path' => $route['path'],
+            'middleware' => $route['middleware'],
+        ], $this->routes);
+    }
+
     public function dispatch(Request $request): Response
     {
         $allowed = [];

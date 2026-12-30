@@ -90,6 +90,17 @@ final class Mailer
             return;
         }
 
+        self::compose($message)->send();
+    }
+
+    /**
+     * The SMTP message, ready to send. Kept apart from sending so tests can check
+     * what would go out.
+     *
+     * @param array<string, mixed> $message
+     */
+    public static function compose(array $message): PHPMailer
+    {
         $mail = new PHPMailer(true);
         $mail->isSMTP();
         $mail->Host = (string) config('mail.host');
@@ -114,7 +125,8 @@ final class Mailer
         }
         $mail->Body = $html;
         $mail->AltBody = (string) $message['text_body'];
-        $mail->send();
+
+        return $mail;
     }
 
     /**

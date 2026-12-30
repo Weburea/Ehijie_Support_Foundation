@@ -19,6 +19,10 @@ final class Auth implements Middleware
     public function handle(Request $request, Closure $next, string ...$params): Response
     {
         if (AdminAuth::user() === null) {
+            if (AdminAuth::timedOut()) {
+                \Core\Session::flash('status', 'You were signed out after a while without activity. Please sign in again.');
+            }
+
             return Response::redirect(url(config('app.admin_path') . '/login'), 302);
         }
 

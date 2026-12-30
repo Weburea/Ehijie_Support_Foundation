@@ -4,6 +4,15 @@
 # source code can never be fetched.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # HTTPS only on a live address (the same rule as public/.htaccess, here so the
+    # redirect keeps the address the visitor typed when the site sits in a folder).
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} !\.(test|local|localhost)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 
