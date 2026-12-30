@@ -55,6 +55,7 @@ return [
         ['heading' => 'Administration', 'items' => [
             ['label' => 'Users', 'path' => 'users', 'icon' => 'users', 'roles' => ['owner']],
             ['label' => 'Settings', 'path' => 'settings', 'icon' => 'settings', 'roles' => ['owner']],
+            ['label' => 'API tokens', 'path' => 'api-tokens', 'icon' => 'key', 'roles' => ['owner']],
             ['label' => 'Email design', 'path' => 'email-preview', 'icon' => 'mail-open', 'roles' => ['owner']],
         ]],
     ],
@@ -66,10 +67,12 @@ return [
         'security_headers' => App\Middleware\SecurityHeaders::class,
         'auth' => App\Middleware\Auth::class,
         'role' => App\Middleware\Role::class,
+        'api' => App\Middleware\ApiToken::class,
+        'api_cors' => App\Middleware\ApiCors::class,
     ],
 
     // Run on every request, including error pages.
-    'global_middleware' => ['security_headers'],
+    'global_middleware' => ['security_headers', 'api_cors'],
 
     // Run on every site and admin route. The API and webhooks use tokens and signatures instead.
     'web_middleware' => ['csrf'],

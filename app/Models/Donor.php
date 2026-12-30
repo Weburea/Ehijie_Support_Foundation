@@ -7,7 +7,8 @@ namespace App\Models;
 use Core\Model;
 
 /**
- * Donors. Switched off until payments go live (FEATURE_DONATIONS=false).
+ * People who give. Switched off until online giving starts (FEATURE_DONATIONS).
+ * A donor is shown publicly only after ticking a box that is off by default.
  */
 final class Donor extends Model
 {
@@ -30,5 +31,41 @@ final class Donor extends Model
     public static function count(): int
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM donors')['n'] ?? 0);
+    }
+
+    /**
+     * A page of donors, newest first, with how many paid gifts each has made.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function page(int $page, int $perPage): array
+    {
+        $total = (int) (static::first('SELECT COUNT(*) AS n FROM donors')['n'] ?? 0);
+        $items = static::select(
+            'SELECT d.*,
+                    (SELECT COUNT(*) FROM donations x WHERE x.donor_id = d.id AND x.status = \'paid\') AS paid_count
+             FROM donors d ORDER BY d.created_at DESC, d.id DESC
+             LIMIT ' . self::limit($perPage) . ' OFFSET ' . self::offset($page, $perPage)
+        );
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function create(array $data): int
+    {
+        return static::insertRow('donors', $data);
+    }
+
+    private static function limit(int $perPage): int
+    {
+        return max(1, min(100, $perPage));
+    }
+
+    private static function offset(int $page, int $perPage): int
+    {
+        return (max(1, $page) - 1) * self::limit($perPage);
     }
 }

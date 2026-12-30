@@ -1,0 +1,536 @@
+openapi: 3.0.3
+info:
+  title: Ehijie Ebhodaghe Love Support Foundation API
+  version: "1.0.0"
+  description: |
+    Read the foundation's published content, and (with a token) its own records.
+
+    **Tokens.** Public addresses need no token. A token raises the limit and is
+    required for donations and donors. The Owner makes tokens in the admin under
+    Administration > API tokens; each is shown once. Send it as
+    `Authorization: Bearer <token>`.
+
+    **Limits.** 60 requests a minute for each visitor without a token, 120 for
+    each token. Then `429` with a `Retry-After` header. Every reply carries
+    `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
+
+    **Pages.** Lists take `?page=1&per_page=20` (up to 100) and return
+    `meta.page`, `meta.per_page` and `meta.total`.
+
+    **Parameters.** Unknown or badly formed parameters are refused with `422`,
+    so a typo is reported instead of ignored.
+
+    **Browsers.** Pages on other websites may call the API only when that
+    website is listed in the admin under Settings > Website API. Apps and
+    servers are not affected.
+
+    **Versions.** A breaking change becomes `/api/v2`; version 1 keeps working.
+
+    Dates use ISO 8601 with the Lagos time zone. Money is a whole number in the
+    smallest unit (kobo for NGN).
+servers:
+  - url: http://localhost/ehijie-support-foundation-starter/api/v1
+    description: Local XAMPP
+  - url: http://localhost:8000/api/v1
+    description: Local, with "php -S localhost:8000 -t public"
+tags:
+  - name: Status
+  - name: Content
+    description: Published content. Public.
+  - name: Records
+    description: The foundation's own records. Token with the named ability. Available once online giving starts.
+security: []
+paths:
+  /health:
+    get:
+      tags: [Status]
+      summary: Check that the API answers
+      operationId: health
+      responses:
+        "200":
+          description: The API is working.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, example: ok }
+                      version: { type: string, example: v1 }
+                      time: { type: string, format: date-time }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /programs:
+    get:
+      tags: [Content]
+      summary: Published programs
+      operationId: listPrograms
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of programs, in the order the website shows them.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Program" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /programs/{slug}:
+    get:
+      tags: [Content]
+      summary: One published program
+      operationId: getProgram
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      responses:
+        "200":
+          description: The program.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Program" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /events:
+    get:
+      tags: [Content]
+      summary: Published events
+      operationId: listEvents
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - name: when
+          in: query
+          required: false
+          description: "`upcoming` (soonest first) or `past` (newest first). Leave out for all events, newest first."
+          schema: { type: string, enum: [upcoming, past] }
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of events.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Event" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /events/{slug}:
+    get:
+      tags: [Content]
+      summary: One published event
+      operationId: getEvent
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      responses:
+        "200":
+          description: The event.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Event" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /posts:
+    get:
+      tags: [Content]
+      summary: Published news stories, newest first
+      operationId: listPosts
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of stories.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Post" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /posts/{slug}:
+    get:
+      tags: [Content]
+      summary: One published story
+      operationId: getPost
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      responses:
+        "200":
+          description: The story.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Post" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /albums:
+    get:
+      tags: [Content]
+      summary: Gallery albums, newest first
+      operationId: listAlbums
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of albums.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Album" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /milestones:
+    get:
+      tags: [Content]
+      summary: The Recent work timeline, oldest first
+      operationId: listMilestones
+      security: [{}, { bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of timeline entries.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Milestone" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /donations:
+    get:
+      tags: [Records]
+      summary: Donations (token with donations:read)
+      description: |
+        Amount, date, cause, status and reference. No donor details. Every request
+        is recorded with the token, time and address. Answers `404` until online
+        giving is switched on.
+      operationId: listDonations
+      security: [{ bearerToken: [] }]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [pending, paid, failed, abandoned, refunded] }
+        - name: from
+          in: query
+          required: false
+          description: Made on or after this day.
+          schema: { type: string, format: date, example: "2027-01-01" }
+        - name: to
+          in: query
+          required: false
+          description: Made on or before this day.
+          schema: { type: string, format: date, example: "2027-01-31" }
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of donations, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Donation" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /donors:
+    get:
+      tags: [Records]
+      summary: Donor records (token with donors:read)
+      description: |
+        Private records for the foundation's own systems. A content token can
+        never read these. Every request is recorded with the token, time and
+        address. Answers `404` until online giving is switched on.
+      operationId: listDonors
+      security: [{ bearerToken: [] }]
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: A page of donors, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Donor" } }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/InvalidInput" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+      description: A token made by the Owner in the admin. Abilities are content:read, donations:read and donors:read.
+
+  parameters:
+    page:
+      name: page
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    per_page:
+      name: per_page
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    slug:
+      name: slug
+      in: path
+      required: true
+      description: The item's web address, in lower-case letters, numbers and hyphens.
+      schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", example: widows-heart }
+
+  responses:
+    Unauthenticated:
+      description: The token is missing, mistyped, expired or revoked.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: unauthenticated, message: "This token is not valid. It may be mistyped, expired or revoked." } }
+    Forbidden:
+      description: The token does not have the ability this address needs.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: forbidden, message: "This token cannot read donors." } }
+    NotFound:
+      description: Nothing is published at this address, or the records are not available yet.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: not_found, message: "No published event has this address." } }
+    InvalidInput:
+      description: A parameter is unknown or not valid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+          example: { error: { code: invalid_input, message: "The submitted data is not valid.", fields: { per_page: "The per page may not be greater than 100." } } }
+    TooManyRequests:
+      description: Over the limit. Wait for the number of seconds in Retry-After.
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Meta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        per_page: { type: integer, example: 20 }
+        total: { type: integer, example: 6 }
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, enum: [unauthenticated, forbidden, not_found, method_not_allowed, too_many_requests, server_error] }
+            message: { type: string }
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: invalid_input }
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+
+    Image:
+      type: object
+      nullable: true
+      properties:
+        url: { type: string, format: uri, description: The largest copy. }
+        alt: { type: string, description: What the photo shows. }
+        width: { type: integer }
+        height: { type: integer }
+        sizes:
+          type: array
+          items:
+            type: object
+            properties:
+              width: { type: integer, example: 960 }
+              url: { type: string, format: uri }
+
+    Program:
+      type: object
+      properties:
+        slug: { type: string, example: widows-heart }
+        title: { type: string, example: "The Widows’ Heart" }
+        tagline: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+        body: { type: string, nullable: true, description: Cleaned HTML. }
+        status: { type: string, enum: [active, yearly, planned, to_confirm] }
+        status_label: { type: string, example: "Active, yearly" }
+        location: { type: string, nullable: true }
+        started_on: { type: string, format: date, nullable: true }
+        ended_on: { type: string, format: date, nullable: true }
+        is_featured: { type: boolean }
+        pillar:
+          type: object
+          nullable: true
+          properties:
+            slug: { type: string }
+            title: { type: string }
+        image: { $ref: "#/components/schemas/Image" }
+        url: { type: string, format: uri }
+
+    Event:
+      type: object
+      description: A time or venue the foundation has not confirmed is never sent.
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string, nullable: true }
+        body: { type: string, nullable: true, description: Cleaned HTML. }
+        status: { type: string, enum: [scheduled, completed, postponed, cancelled] }
+        starts_on: { type: string, format: date }
+        starts_at: { type: string, format: date-time, nullable: true, description: Null while the time is not confirmed. }
+        ends_at: { type: string, format: date-time, nullable: true }
+        time_confirmed: { type: boolean }
+        venue: { type: string, nullable: true, description: Null while the venue is not confirmed. }
+        address: { type: string, nullable: true, description: Town or address. }
+        venue_confirmed: { type: boolean }
+        program:
+          type: object
+          nullable: true
+          properties:
+            slug: { type: string }
+            title: { type: string }
+        image: { $ref: "#/components/schemas/Image" }
+        url: { type: string, format: uri }
+
+    Post:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        excerpt: { type: string, nullable: true }
+        body: { type: string, nullable: true, description: Cleaned HTML. }
+        published_at: { type: string, format: date-time }
+        category:
+          type: object
+          nullable: true
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        author: { type: string, nullable: true }
+        image: { $ref: "#/components/schemas/Image" }
+        url: { type: string, format: uri }
+
+    Album:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        happened_on: { type: string, format: date, nullable: true }
+        photo_count: { type: integer }
+        cover: { $ref: "#/components/schemas/Image" }
+        url: { type: string, format: uri }
+
+    Milestone:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string, nullable: true }
+        happened_on: { type: string, format: date }
+        date_precision: { type: string, enum: [day, month, year], description: How much of the date is known. }
+        date_label: { type: string, example: December 2024 }
+        location: { type: string, nullable: true }
+        image: { $ref: "#/components/schemas/Image" }
+        album_url: { type: string, format: uri, nullable: true }
+
+    Donation:
+      type: object
+      properties:
+        reference: { type: string }
+        amount: { type: integer, description: Whole number in the smallest unit, such as kobo. 500000 is ₦5,000. }
+        currency: { type: string, example: NGN }
+        frequency: { type: string, enum: [once, monthly] }
+        status: { type: string, enum: [pending, paid, failed, abandoned, refunded] }
+        cause:
+          type: object
+          properties:
+            slug: { type: string, example: any }
+            title: { type: string, example: Wherever it is needed most }
+        created_at: { type: string, format: date-time }
+        paid_at: { type: string, format: date-time, nullable: true }
+
+    Donor:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string, nullable: true }
+        country: { type: string, nullable: true, description: Two-letter code. }
+        show_publicly: { type: boolean, description: Off unless the donor ticked the box. }
+        paid_donations: { type: integer }
+        consented_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }

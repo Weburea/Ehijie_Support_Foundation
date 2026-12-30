@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AlbumController;
+use App\Controllers\Admin\ApiTokenController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\EmailPreviewController;
@@ -105,6 +106,11 @@ $router->group(['middleware' => ['auth', 'role:owner']], static function (Core\R
     $router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
     $router->get('/settings', [SettingsController::class, 'show']);
     $router->post('/settings', [SettingsController::class, 'update']);
+    $router->get('/api-tokens', [ApiTokenController::class, 'index']);
+    $router->get('/api-tokens/create', [ApiTokenController::class, 'create']);
+    $router->post('/api-tokens', [ApiTokenController::class, 'store']);
+    $router->get('/api-tokens/{id}', [ApiTokenController::class, 'show']);
+    $router->post('/api-tokens/{id}/revoke', [ApiTokenController::class, 'revoke']);
     $router->get('/email-preview', [EmailPreviewController::class, 'index']);
     $router->get('/email-preview/{key}', [EmailPreviewController::class, 'show']);
 });

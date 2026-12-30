@@ -9,10 +9,10 @@ $errors = Session::get('errors', []);
 <?php if (is_string($status) && $status !== ''): ?>
     <div class="mb-5 flex gap-3 rounded-xl border border-forest/15 bg-[#EEF5EF] p-4 text-sm" role="status">
         <?= icon('check-circle', 'mt-0.5 size-5 shrink-0 text-forest') ?>
-        <div>
+        <div class="min-w-0">
             <p class="font-medium text-forest"><?= e($status) ?></p>
             <?php if (is_string($secret) && $secret !== ''): ?>
-                <p class="mt-2 inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 font-mono text-base font-bold tracking-wider text-ink ring-1 ring-ink/10 select-all"><?= icon('key', 'size-4 text-ink/50') ?><?= e($secret) ?></p>
+                <p class="mt-2 inline-flex max-w-full items-center gap-2 break-all rounded-lg bg-white px-3 py-1.5 font-mono text-base font-bold tracking-wider text-ink ring-1 ring-ink/10 select-all"><?= icon('key', 'size-4 shrink-0 text-ink/50') ?><?= e($secret) ?></p>
             <?php endif ?>
         </div>
     </div>

@@ -59,6 +59,32 @@ final class Event extends Model
     }
 
     /**
+     * A page of published events for the API: "upcoming" (soonest first),
+     * "past" (newest first), or all of them (newest first) when $when is null.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function apiPage(?string $when, int $page, int $perPage): array
+    {
+        [$where, $order, $params] = match ($when) {
+            'upcoming' => ['e.status IN (\'scheduled\', \'postponed\') AND e.starts_at >= ?', 'e.starts_at', [self::now()]],
+            'past' => ['e.status <> \'cancelled\' AND (e.status = \'completed\' OR e.starts_at < ?)', 'e.starts_at DESC', [self::now()]],
+            default => ['1 = 1', 'e.starts_at DESC', []],
+        };
+        $perPage = max(1, min(100, $perPage));
+
+        $total = (int) (static::first('SELECT COUNT(*) AS n FROM events e WHERE e.is_published = 1 AND ' . $where, $params)['n'] ?? 0);
+        $items = static::select(
+            'SELECT ' . self::COLUMNS . ' FROM events e LEFT JOIN programs p ON p.id = e.program_id
+             WHERE e.is_published = 1 AND ' . $where . ' ORDER BY ' . $order . ', e.id
+             LIMIT ' . $perPage . ' OFFSET ' . ((max(1, $page) - 1) * $perPage),
+            $params,
+        );
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function latestPast(): ?array

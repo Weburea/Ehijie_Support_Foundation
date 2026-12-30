@@ -41,6 +41,13 @@ final class Request
                 $headers[strtolower(str_replace('_', '-', $key))] = (string) $_SERVER[$key];
             }
         }
+        // Some Apache setups pass the API token only through a rewrite variable (see public/.htaccess).
+        if (! isset($headers['authorization'])) {
+            $auth = $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_REDIRECT_HTTP_AUTHORIZATION'] ?? null;
+            if (is_string($auth) && $auth !== '') {
+                $headers['authorization'] = $auth;
+            }
+        }
 
         $body = $_POST;
         if (str_contains($headers['content-type'] ?? '', 'application/json')) {

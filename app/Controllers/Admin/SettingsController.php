@@ -21,6 +21,7 @@ final class SettingsController extends AdminController
         'contact' => ['Contact', 'Shown in the footer and on the Contact page. Form messages go to the team email.'],
         'social' => ['Social media', 'Full links to the foundation’s pages. Leave empty to hide an icon.'],
         'legal' => ['Registration', 'Leave empty until registration is confirmed in writing.'],
+        'api' => ['Website API', 'Other websites whose pages may read the API from a visitor’s browser. Apps and servers do not need to be listed.'],
     ];
 
     private const RULES = [
@@ -39,6 +40,7 @@ final class SettingsController extends AdminController
         'tiktok' => 'nullable|url|max:300',
         'x' => 'nullable|url|max:300',
         'registration_number' => 'nullable|string|max:60',
+        'api_allowed_origins' => 'nullable|string|max:2000',
     ];
 
     private const TYPES = [
@@ -46,6 +48,11 @@ final class SettingsController extends AdminController
         'contact_email' => 'email',
         'notification_email' => 'email',
         'address' => 'textarea',
+        'api_allowed_origins' => 'textarea',
+    ];
+
+    private const HINTS = [
+        'api_allowed_origins' => 'One website address per line, such as https://partner.org. Leave empty to allow none.',
     ];
 
     public function show(Request $request): Response
@@ -66,7 +73,7 @@ final class SettingsController extends AdminController
                     'rows' => 2,
                     'required' => str_starts_with(self::RULES[$key], 'required'),
                     'value' => (string) $row['value'],
-                    'hint' => $row['is_placeholder'] ? ((string) $row['value'] === '' ? 'Not set yet.' : 'Still a dummy value. Replace it before the website launches.') : null,
+                    'hint' => $row['is_placeholder'] ? ((string) $row['value'] === '' ? 'Not set yet.' : 'Still a dummy value. Replace it before the website launches.') : (self::HINTS[$key] ?? null),
                 ];
             }
             if ($fields !== []) {
@@ -90,10 +97,15 @@ final class SettingsController extends AdminController
             throw new ValidationException($validator->errors(), $request->all());
         }
 
+        $values = $validator->validated();
+        if (array_key_exists('api_allowed_origins', $values)) {
+            $values['api_allowed_origins'] = self::origins((string) ($values['api_allowed_origins'] ?? ''), $request);
+        }
+
         // Only changed values are saved, so a dummy stays marked as one until it is replaced.
         $settings = Setting::adminAll();
         $changed = 0;
-        foreach ($validator->validated() as $key => $value) {
+        foreach ($values as $key => $value) {
             $value = (string) ($value ?? '');
             if (isset($settings[$key]) && $value !== (string) $settings[$key]['value']) {
                 Setting::put($key, $value);
@@ -103,5 +115,25 @@ final class SettingsController extends AdminController
         Settings::flush();
 
         return $this->toAdmin('settings', $changed === 0 ? 'Nothing changed.' : 'Settings saved.');
+    }
+
+    /**
+     * Website addresses, one per line, each reduced to "https://host" (with a port if given).
+     */
+    private static function origins(string $text, Request $request): string
+    {
+        $list = [];
+        foreach (preg_split('/[\s,]+/', trim($text)) ?: [] as $entry) {
+            if ($entry === '') {
+                continue;
+            }
+            $parts = parse_url($entry);
+            if (! is_array($parts) || ! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+                throw new ValidationException(['api_allowed_origins' => '“' . mb_strimwidth($entry, 0, 60, '…') . '” is not a website address. Use the form https://partner.org.'], $request->all());
+            }
+            $list[] = strtolower($parts['scheme']) . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        }
+
+        return implode("\n", array_values(array_unique($list)));
     }
 }

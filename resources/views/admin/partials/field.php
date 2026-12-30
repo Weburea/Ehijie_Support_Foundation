@@ -4,10 +4,10 @@
  *
  * @var string $name
  * @var string $label
- * @var string|null $type text, email, password, number, date, datetime-local, url, textarea, select, checkbox, radio-cards, file
+ * @var string|null $type text, email, password, number, date, datetime-local, url, textarea, select, checkbox, checkboxes, radio-cards, file, richtext, media, media-multi
  * @var string|null $hint
  * @var array<string, string>|null $options
- * @var array<string, string>|null $hints Per option, for radio-cards.
+ * @var array<string, string>|null $hints Per option, for radio-cards and checkboxes.
  * @var bool|null $required
  * @var string|null $value
  * @var string|null $autocomplete
@@ -22,7 +22,7 @@ $err = error(str_replace('[]', '', $name));
 $current = in_array($type, ['password', 'file'], true) ? '' : old(str_replace('[]', '', $name), is_array($value ?? null) ? '' : (string) ($value ?? ''));
 $describedBy = trim((! empty($hint) ? $id . '-hint ' : '') . ($err !== '' ? $id . '-error' : ''));
 $aria = ($describedBy !== '' ? ' aria-describedby="' . e($describedBy) . '"' : '') . ($err !== '' ? ' aria-invalid="true"' : '');
-$optional = empty($required) && ! in_array($type, ['checkbox', 'radio-cards'], true) ? ' <span class="font-normal text-ink/45">optional</span>' : '';
+$optional = empty($required) && ! in_array($type, ['checkbox', 'checkboxes', 'radio-cards'], true) ? ' <span class="font-normal text-ink/45">optional</span>' : '';
 ?>
 <?php if ($type === 'richtext'): ?>
     <div>
@@ -84,6 +84,24 @@ $optional = empty($required) && ! in_array($type, ['checkbox', 'radio-cards'], t
                     <span>
                         <span class="block text-sm font-semibold"><?= e($text) ?></span>
                         <?php if (! empty($hints[$value])): ?><span class="mt-0.5 block text-xs leading-snug text-ink/60"><?= e($hints[$value]) ?></span><?php endif ?>
+                    </span>
+                </label>
+            <?php endforeach ?>
+        </div>
+        <?php if ($err !== ''): ?><p id="<?= e($id) ?>-error" class="adm-error"><?= e($err) ?></p><?php endif ?>
+    </fieldset>
+<?php elseif ($type === 'checkboxes'): ?>
+    <?php $ticked = array_map('strval', old_list(str_replace('[]', '', $name)) ?: (array) ($value ?? [])) ?>
+    <fieldset id="<?= e($id) ?>"<?= $aria ?>>
+        <legend class="adm-label"><?= e($label) ?></legend>
+        <?php if (! empty($hint)): ?><p id="<?= e($id) ?>-hint" class="adm-hint"><?= e($hint) ?></p><?php endif ?>
+        <div class="mt-2 grid gap-2">
+            <?php foreach ($options ?? [] as $option => $text): ?>
+                <label class="flex cursor-pointer gap-3 rounded-xl border border-ink/12 bg-white p-3.5 transition-colors hover:border-ink/25 has-[:checked]:border-love has-[:checked]:bg-love/[0.04]">
+                    <input type="checkbox" name="<?= e($name) ?>" value="<?= e($option) ?>" class="mt-0.5 size-4 shrink-0 accent-love" <?= in_array((string) $option, $ticked, true) ? 'checked' : '' ?>>
+                    <span>
+                        <span class="block text-sm font-semibold"><?= e($text) ?></span>
+                        <?php if (! empty($hints[$option])): ?><span class="mt-0.5 block text-xs leading-snug text-ink/60"><?= e($hints[$option]) ?></span><?php endif ?>
                     </span>
                 </label>
             <?php endforeach ?>

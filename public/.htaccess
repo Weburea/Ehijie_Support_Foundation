@@ -3,6 +3,10 @@ Options -Indexes -MultiViews
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Pass the API token to PHP. Some hosts drop the Authorization header otherwise.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     # Refuse hidden files such as .env or .git, except .well-known.
     RewriteRule "(^|/)\.(?!well-known/)" - [F]
 
