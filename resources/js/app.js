@@ -23,3 +23,17 @@ document.documentElement.classList.add('js');
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Motion is a separate file, fetched only on pages that use it and never for
+// visitors who ask their device for reduced motion. It only moves things further
+// down the page, so it waits until the visitor first scrolls, taps or uses the
+// keyboard: the first screen never waits for it, and a visitor who does not scroll
+// spends no data or battery on it.
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('main .heading-section, [data-motion]')) {
+    const triggers = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+    const startMotion = () => {
+        triggers.forEach((name) => window.removeEventListener(name, startMotion));
+        import('./motion/index.js').then((motion) => motion.default()).catch(() => {});
+    };
+    triggers.forEach((name) => window.addEventListener(name, startMotion, { passive: true }));
+}

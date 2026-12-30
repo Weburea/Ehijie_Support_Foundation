@@ -25,7 +25,8 @@ final class ImageUploader
 
     private const MAX_PIXELS = 40_000_000;
 
-    private const QUALITY = 80;
+    /** WebP quality: 72 keeps faces and printed text clean at about a fifth less data than 80. */
+    private const QUALITY = 72;
 
     /**
      * Store an image file and return the new media ID.
@@ -86,6 +87,41 @@ final class ImageUploader
             'focus' => in_array($focus, ['center', 'top', 'bottom', 'left', 'right'], true) ? $focus : 'center',
             'uploaded_by' => $userId,
         ]);
+    }
+
+    /**
+     * Make an image's WebP copies again from the original kept in storage/uploads,
+     * at the current quality, under the same addresses. Returns the new total size,
+     * or null when the original is missing.
+     *
+     * @param array<string, mixed> $media A media row with decoded "sizes".
+     */
+    public static function regenerate(array $media): ?int
+    {
+        $sizes = (array) ($media['sizes'] ?? []);
+        $first = (string) reset($sizes);
+        if (! preg_match('#^uploads/(.+)-\d+\.webp$#', $first, $m)) {
+            return null;
+        }
+        $originals = glob(base_path('storage/uploads/' . $m[1] . '.*')) ?: [];
+        if ($originals === []) {
+            return null;
+        }
+
+        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($originals[0]);
+        if (! isset(self::TYPES[$mime])) {
+            return null;
+        }
+        $image = self::load($originals[0], $mime);
+
+        $total = 0;
+        foreach ($sizes as $target => $path) {
+            $copy = (int) $target >= imagesx($image) ? $image : self::resize($image, (int) $target);
+            imagewebp($copy, base_path('public/' . $path), self::QUALITY);
+            $total += (int) filesize(base_path('public/' . $path));
+        }
+
+        return $total;
     }
 
     /**

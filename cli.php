@@ -90,6 +90,24 @@ try {
             $seed();
             break;
 
+        case 'media:recompress':
+            $before = 0;
+            $after = 0;
+            $done = 0;
+            foreach (Media::all() as $media) {
+                $total = ImageUploader::regenerate($media);
+                if ($total === null) {
+                    $say('  Skipped #' . $media['id'] . ': original not found in storage/uploads.');
+                    continue;
+                }
+                $before += (int) $media['size_bytes'];
+                $after += $total;
+                Media::setSizeBytes((int) $media['id'], $total);
+                $done++;
+            }
+            $say(sprintf('Recompressed %d images: %.1f MB to %.1f MB.', $done, $before / 1048576, $after / 1048576));
+            break;
+
         case 'media:import':
             $import = require base_path('database/media-import.php');
             $added = 0;
@@ -232,6 +250,7 @@ try {
             $say('  migrate:rollback   Undo the last batch of migrations');
             $say('  seed               Add the starting content');
             $say('  media:import       Load the local photos listed in database/media-import.php');
+            $say('  media:recompress   Remake every image\'s WebP copies from its original at the current quality');
             $say('  user:create        Add an admin: --email= --name= [--role=owner|editor|support]');
             $say('  key:generate       Create APP_KEY in .env (signs form tokens)');
             $say('  mail:send          Send queued emails and retry failed ones (cron, every 5 minutes)');

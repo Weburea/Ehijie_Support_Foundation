@@ -24,7 +24,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
         </div>
     </div>
     <?php if ($storyImage !== null): ?>
-        <figure class="lg:col-span-5 lg:sticky lg:top-28">
+        <figure class="lg:col-span-5 lg:sticky lg:top-28" data-motion="photo">
             <?= media_img($storyImage, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/5] w-full rounded-card object-cover') ?>
         </figure>
     <?php endif ?>
@@ -80,7 +80,7 @@ $statements = array_values(array_filter([
         <ol class="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
             <?php foreach ($page['values'] ?? [] as $i => [$name, $text]): ?>
                 <li class="flex gap-5 border-t border-ink/15 py-5">
-                    <span class="font-display text-2xl font-bold text-ember [font-stretch:125%]"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
+                    <span class="font-display text-2xl font-bold text-love [font-stretch:125%]"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                     <div>
                         <h3 class="font-bold"><?= e($name) ?></h3>
                         <p class="mt-1 text-ink/75"><?= e($text) ?></p>
@@ -95,7 +95,7 @@ $statements = array_values(array_filter([
 <section class="bg-paper" aria-labelledby="faith-heading">
     <div class="container-site section-space grid gap-10 lg:grid-cols-12 lg:items-center">
         <?php if ($faithImage !== null): ?>
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5" data-motion="photo">
                 <?= media_img($faithImage, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/3] w-full rounded-card object-cover') ?>
             </div>
         <?php endif ?>
@@ -131,7 +131,7 @@ $statements = array_values(array_filter([
 
 <?php // Team photo, full width ?>
 <?php if ($teamImage !== null): ?>
-    <figure class="container-site">
+    <figure class="container-site" data-motion="photo">
         <?= media_img($teamImage, '(min-width: 1280px) 1216px, 100vw', 'aspect-[16/9] w-full rounded-card object-cover sm:aspect-[21/9]') ?>
         <figcaption class="mt-3 text-sm text-ink/70"><?= e($teamImage['alt_text']) ?></figcaption>
     </figure>
@@ -141,7 +141,7 @@ $statements = array_values(array_filter([
 <?php if ($timeline !== []): ?>
     <section class="container-site section-space" aria-labelledby="about-timeline-heading">
         <h2 id="about-timeline-heading" class="heading-section">Our work so far</h2>
-        <ol class="mt-10 border-l-4 border-ember">
+        <ol data-motion="timeline" class="mt-10 border-l-4 border-ember">
             <?php foreach (array_reverse($timeline) as $entry): ?>
                 <li class="relative py-4 pl-6">
                     <span class="absolute -left-[0.6rem] top-6 size-4 rounded-full bg-love ring-4 ring-cream" aria-hidden="true"></span>

@@ -32,7 +32,12 @@ $statusClass = [
 <?php // 2. Hero: full-screen video of the outreaches, with the header laid over it ?>
 <?php $heroEvent = $nextEvent ?? $latestEvent ?>
 <section class="hero-under-header relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink on-dark sm:min-h-[92svh] lg:min-h-[100svh]" aria-labelledby="hero-heading" x-data="heroVideo">
-    <video x-ref="video" class="absolute inset-0 -z-20 h-full w-full object-cover" poster="<?= e(asset('assets/video/hero-poster.webp')) ?>"
+    <?php // The still frame is a real image, fetched first: it is the largest thing on screen. The video plays over it. ?>
+    <img src="<?= e(asset('assets/video/hero-poster-1024.webp')) ?>"
+         srcset="<?= e(asset('assets/video/hero-poster-640.webp')) ?> 640w, <?= e(asset('assets/video/hero-poster-1024.webp')) ?> 1024w"
+         sizes="100vw" width="1024" height="576" alt="" fetchpriority="high"
+         class="absolute inset-0 -z-30 h-full w-full object-cover">
+    <video x-ref="video" class="absolute inset-0 -z-20 h-full w-full object-cover"
            data-src-large="<?= e(asset('assets/video/hero-1024.mp4')) ?>" data-src-small="<?= e(asset('assets/video/hero-640.mp4')) ?>"
            muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <?php // Dark wash so the text always reads: strongest at the bottom on phones, on the left on desktop ?>
@@ -79,11 +84,11 @@ $statusClass = [
         <div class="relative order-2 lg:order-1 lg:col-span-6">
             <div class="pattern-block-grid absolute -left-4 top-8 h-3/4 w-1/3 rounded-r-card sm:-left-6 lg:-left-8" aria-hidden="true"></div>
             <div class="relative ml-8 grid grid-cols-5 gap-3 sm:ml-14 sm:gap-4">
-                <div class="col-span-3 overflow-hidden rounded-card shadow-xl">
+                <div class="col-span-3 overflow-hidden rounded-card shadow-xl" data-motion="photo">
                     <?= media_img($whoImages[0] ?? null, '(min-width: 1024px) 28vw, 55vw', 'aspect-[3/4] h-full w-full object-cover') ?>
                 </div>
                 <div class="col-span-2 mt-16 flex flex-col gap-3 sm:mt-24 sm:gap-4">
-                    <div class="overflow-hidden rounded-card shadow-xl">
+                    <div class="overflow-hidden rounded-card shadow-xl" data-motion="photo">
                         <?= media_img($whoImages[1] ?? null, '(min-width: 1024px) 18vw, 35vw', 'aspect-square w-full object-cover') ?>
                     </div>
                     <div class="rounded-card bg-love p-4 text-cream on-dark sm:p-5">
@@ -123,7 +128,7 @@ $statusClass = [
 <div class="pattern-strip" aria-hidden="true"></div>
 
 <?php // 4. What we do: each pillar with its programs shown in full ?>
-<section class="container-site section-space" aria-labelledby="pillars-heading">
+<section class="render-later container-site section-space" aria-labelledby="pillars-heading">
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
             <p class="eyebrow text-love">What we do</p>
@@ -172,7 +177,7 @@ $statusClass = [
 </section>
 
 <?php // 5. The Widows' Heart: photos that slowly change behind the text ?>
-<section class="relative isolate overflow-hidden bg-ink on-dark" aria-labelledby="widows-heading">
+<section class="render-later relative isolate overflow-hidden bg-ink on-dark" aria-labelledby="widows-heading">
     <div class="slideshow absolute inset-0 -z-10" aria-hidden="true">
         <?php foreach (($widowsSlides !== [] ? $widowsSlides : array_filter([$widowsHeartImage])) as $slide): ?>
             <?= media_img($slide, '100vw', 'slide absolute inset-0 h-full w-full object-cover', false, '') ?>
@@ -193,13 +198,13 @@ $statusClass = [
 
 <?php // 6. Recent work: vertical on phones, swipeable on tablets, a row on desktop ?>
 <?php if ($timeline !== []): ?>
-    <section class="section-space overflow-hidden" aria-labelledby="timeline-heading">
+    <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading">
         <div class="container-site">
             <p class="eyebrow text-love">Recent work</p>
             <h2 id="timeline-heading" class="heading-section mt-3">Christmas outreach, year by year</h2>
         </div>
         <?php // A line runs through the years: down the side on phones, across on larger screens ?>
-        <ol class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible">
+        <ol data-motion="timeline" class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible">
             <?php foreach ($timeline as $i => $entry): ?>
                 <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
                 <?php $isLatest = $i === array_key_last($timeline) ?>
@@ -236,14 +241,17 @@ $statusClass = [
 
 <?php // 7. Impact numbers: hidden until the foundation supplies verified figures ?>
 <?php if ($impact !== []): ?>
-    <section class="pattern-medallion on-dark" aria-labelledby="impact-heading">
+    <section class="render-later pattern-medallion on-dark" aria-labelledby="impact-heading">
         <div class="container-site section-space">
             <h2 id="impact-heading" class="heading-section">Our impact so far</h2>
             <dl class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <?php foreach ($impact as $stat): ?>
                     <div class="flex flex-col-reverse">
                         <dt class="mt-2 text-cream/90"><?= e($stat['label']) ?></dt>
-                        <dd class="font-display text-5xl font-bold text-amber [font-stretch:125%]"><?= e(number_format((int) $stat['value'])) ?><?= e($stat['suffix'] ?? '') ?></dd>
+                        <dd class="font-display text-5xl font-bold text-amber [font-stretch:125%]">
+                            <span class="sr-only"><?= e(number_format((int) $stat['value']) . ($stat['suffix'] ?? '')) ?></span>
+                            <span aria-hidden="true" data-motion="count" data-value="<?= e((int) $stat['value']) ?>" data-suffix="<?= e($stat['suffix'] ?? '') ?>"><?= e(number_format((int) $stat['value']) . ($stat['suffix'] ?? '')) ?></span>
+                        </dd>
                     </div>
                 <?php endforeach ?>
             </dl>
@@ -254,10 +262,10 @@ $statusClass = [
 <?php // 8. Events: the next one with a countdown, or the latest outreach ?>
 <?php $event = $nextEvent ?? $latestEvent ?>
 <?php if ($event !== null): ?>
-    <section class="pattern-medallion on-dark" aria-labelledby="events-heading">
+    <section class="render-later pattern-medallion on-dark" aria-labelledby="events-heading">
         <div class="container-site section-space grid gap-10 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-5 lg:order-2">
-                <div class="overflow-hidden rounded-card">
+                <div class="overflow-hidden rounded-card" data-motion="photo">
                     <?= media_img($eventImage, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/3] w-full object-cover') ?>
                 </div>
             </div>
@@ -302,7 +310,7 @@ $statusClass = [
 
 <?php // 9. Gallery strip: six photos, and one video once a YouTube link is added ?>
 <?php if ($photos !== []): ?>
-    <section class="section-space" aria-labelledby="gallery-heading" x-data="lightbox">
+    <section class="render-later section-space" aria-labelledby="gallery-heading" x-data="lightbox">
         <div class="container-site flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow text-love">Gallery</p>
@@ -326,7 +334,7 @@ $statusClass = [
         <?php endif ?>
         <dialog x-ref="dialog" x-bind="dialog" class="lightbox m-auto max-h-[92vh] w-[min(64rem,94vw)] bg-transparent p-0 text-cream" aria-label="Photo viewer">
             <figure class="flex flex-col items-center gap-3">
-                <img x-bind:src="src" x-bind:alt="alt" class="max-h-[78vh] w-auto rounded-lg" width="1600" height="1067">
+                <img x-bind:src="src" x-bind:alt="alt" class="h-auto max-h-[78vh] w-auto rounded-lg">
                 <figcaption class="text-center"><span x-text="caption"></span> · <span x-text="counter"></span></figcaption>
             </figure>
             <div class="mt-4 flex justify-center gap-3">
@@ -340,7 +348,7 @@ $statusClass = [
 
 <?php // 10. Latest news: one lead story and two smaller ones. Hidden until a story is published. ?>
 <?php if ($posts !== []): ?>
-    <section class="bg-paper" aria-labelledby="news-heading">
+    <section class="render-later bg-paper" aria-labelledby="news-heading">
         <div class="container-site section-space">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 id="news-heading" class="heading-section">Latest news</h2>
@@ -365,7 +373,7 @@ $statusClass = [
 <?php endif ?>
 
 <?php // 11. Get involved banner, then newsletter sign-up ?>
-<section class="pattern-cloths" aria-labelledby="involved-heading">
+<section class="render-later pattern-cloths" aria-labelledby="involved-heading">
     <div class="container-site section-space">
         <div class="max-w-xl rounded-card bg-cream p-6 shadow-2xl sm:p-10">
             <p class="eyebrow text-love">Get involved</p>

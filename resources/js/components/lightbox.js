@@ -5,10 +5,13 @@
 //   <a href="large.webp" data-lightbox-item x-bind="item"><img src="small.webp" alt="..."></a>
 //   <dialog x-ref="dialog" x-bind="dialog" class="lightbox">...</dialog>
 // </div>
+//
+// The large image is only requested once the viewer is opened.
 export default (Alpine) => {
     Alpine.data('lightbox', () => ({
         items: [],
         index: 0,
+        opened: false,
 
         init() {
             this.items = [...this.$el.querySelectorAll('[data-lightbox-item]')].map((link) => ({
@@ -22,8 +25,9 @@ export default (Alpine) => {
             return this.items[this.index] || { src: '', alt: '', caption: '' };
         },
 
+        // Null leaves the image without a source, so nothing downloads before the first open.
         get src() {
-            return this.current.src;
+            return this.opened ? this.current.src : null;
         },
 
         get alt() {
@@ -44,6 +48,7 @@ export default (Alpine) => {
 
         open(index) {
             this.index = index;
+            this.opened = true;
             this.$refs.dialog.showModal();
         },
 

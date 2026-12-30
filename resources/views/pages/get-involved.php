@@ -31,7 +31,7 @@ $routes = [
                 <a href="<?= e(url('/get-involved?as=' . $key)) ?>#form" class="group flex h-full flex-col rounded-card p-6 on-dark transition-transform hover:-translate-y-1 sm:p-8 <?= e($bg) ?>">
                     <span class="heading-title text-cream"><?= e($label) ?></span>
                     <span class="mt-3 text-cream/90"><?= e($text) ?></span>
-                    <span class="mt-auto inline-flex items-center gap-2 pt-6 font-bold text-amber">Start here <?= icon('arrow-right', 'size-5 transition-transform group-hover:translate-x-1') ?></span>
+                    <span class="mt-auto inline-flex items-center gap-2 pt-6 font-bold text-cream">Start here <?= icon('arrow-right', 'size-5 text-amber transition-transform group-hover:translate-x-1') ?></span>
                 </a>
             </li>
         <?php endforeach ?>
@@ -113,7 +113,7 @@ $routes = [
     </div>
 
     <aside class="lg:col-span-5">
-        <div class="lg:sticky lg:top-28">
+        <div class="lg:sticky lg:top-28" data-motion="photo">
             <?php if ($image !== null): ?>
                 <?= media_img($image, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/3] w-full rounded-card object-cover') ?>
             <?php endif ?>

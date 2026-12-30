@@ -129,4 +129,19 @@ final class Media extends Model
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM media')['n'] ?? 0);
     }
+
+    public static function setSizeBytes(int $id, int $bytes): void
+    {
+        static::execute('UPDATE media SET size_bytes = ? WHERE id = ?', [$bytes, $id]);
+    }
+
+    /**
+     * Every image, oldest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function all(): array
+    {
+        return array_map(static fn (array $row): array => self::decode($row), static::select('SELECT * FROM media ORDER BY id'));
+    }
 }

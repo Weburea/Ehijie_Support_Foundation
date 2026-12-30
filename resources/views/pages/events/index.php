@@ -18,7 +18,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
     </div>
 
     <section role="tabpanel" data-panel="upcoming" x-bind="panel" class="mt-8">
-        <h2 class="no-js-only heading-title mb-5">Upcoming</h2>
+        <h2 class="no-js-heading heading-title mb-5">Upcoming</h2>
         <?php if ($upcoming === []): ?>
             <div class="grid gap-6 rounded-card bg-forest p-6 on-dark sm:p-10 lg:grid-cols-12 lg:items-center">
                 <div class="lg:col-span-8">
@@ -39,7 +39,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
     </section>
 
     <section role="tabpanel" data-panel="past" x-bind="panel" class="mt-8">
-        <h2 class="no-js-only heading-title mb-5">Past</h2>
+        <h2 class="no-js-heading heading-title mb-5">Past</h2>
         <?php if ($past === []): ?>
             <p>No past events yet.</p>
         <?php else: ?>

@@ -31,7 +31,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
         </ul>
         <dialog x-ref="dialog" x-bind="dialog" class="lightbox m-auto max-h-[92vh] w-[min(64rem,94vw)] bg-transparent p-0 text-cream" aria-label="Photo viewer">
             <figure class="flex flex-col items-center gap-3">
-                <img x-bind:src="src" x-bind:alt="alt" class="max-h-[78vh] w-auto rounded-lg" width="1600" height="1067">
+                <img x-bind:src="src" x-bind:alt="alt" class="h-auto max-h-[78vh] w-auto rounded-lg">
                 <figcaption class="text-center"><span x-text="caption"></span> · <span x-text="counter"></span></figcaption>
             </figure>
             <div class="mt-4 flex justify-center gap-3">

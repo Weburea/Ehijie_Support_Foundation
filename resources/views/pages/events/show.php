@@ -40,31 +40,28 @@ $googleCalendar = 'https://calendar.google.com/calendar/render?' . http_build_qu
     </div>
 
     <aside class="lg:col-span-5">
-        <dl class="rounded-card bg-forest p-6 on-dark sm:p-8">
-            <div class="flex gap-4">
-                <?= icon('calendar', 'mt-1 size-6 shrink-0 text-amber') ?>
-                <div>
-                    <dt class="eyebrow text-leaf">When</dt>
+        <div class="rounded-card bg-forest p-6 on-dark sm:p-8">
+            <?php // Each term and its details sit directly in a div, as a description list needs. The icon is part of the term. ?>
+            <dl class="grid gap-6">
+                <div class="relative pl-10">
+                    <dt class="eyebrow text-leaf"><?= icon('calendar', 'absolute left-0 top-1 size-6 text-amber') ?>When</dt>
                     <dd class="mt-1 text-lg"><?= e(event_date($event)) ?></dd>
                 </div>
-            </div>
-            <div class="mt-6 flex gap-4">
-                <?= icon('map-pin', 'mt-1 size-6 shrink-0 text-amber') ?>
-                <div>
-                    <dt class="eyebrow text-leaf">Where</dt>
+                <div class="relative pl-10">
+                    <dt class="eyebrow text-leaf"><?= icon('map-pin', 'absolute left-0 top-1 size-6 text-amber') ?>Where</dt>
                     <dd class="mt-1 text-lg"><?= e($place) ?></dd>
                     <?php if ($place !== 'Venue to be confirmed'): ?>
                         <dd class="mt-2"><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= e(rawurlencode($place . ', Nigeria')) ?>" rel="noopener" class="link-arrow min-h-0 text-amber">Open in Google Maps <?= icon('arrow-right', 'size-5') ?></a></dd>
                     <?php endif ?>
                 </div>
-            </div>
+            </dl>
             <?php if (! $isPast): ?>
                 <div class="mt-8 flex flex-wrap gap-3 border-t border-cream/20 pt-6">
                     <a href="<?= e(url('/events/' . $event['slug'] . '/calendar.ics')) ?>" class="btn btn-amber">Add to my calendar</a>
                     <a href="<?= e($googleCalendar) ?>" rel="noopener" class="btn bg-cream/15">Google Calendar</a>
                 </div>
             <?php endif ?>
-        </dl>
+        </div>
         <?php if (! empty($registrationOpen)): ?>
             <div id="register" class="mt-6 rounded-card border border-ink/10 bg-paper p-6 sm:p-8" tabindex="-1">
                 <h2 class="heading-title">Register for this event</h2>

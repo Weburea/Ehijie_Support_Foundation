@@ -336,6 +336,31 @@ if (! function_exists('vite_css')) {
     }
 }
 
+if (! function_exists('vite_font')) {
+    /**
+     * The built address of a font file, such as vite_font('archivo-normal-latin'), for a
+     * preload link. '' when it is not in the build.
+     */
+    function vite_font(string $name): string
+    {
+        static $assets = null;
+        if ($assets === null) {
+            $file = base_path('public/assets/build/.vite/manifest.json');
+            $manifest = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+            $assets = $manifest['resources/css/app.css']['assets'] ?? [];
+        }
+
+        foreach ($assets as $asset) {
+            // Vite adds an 8-character hash, so "latin" never matches "latin-ext".
+            if (preg_match('#^assets/' . preg_quote($name, '#') . '-[A-Za-z0-9_-]{8}\.woff2$#', (string) $asset)) {
+                return url('assets/build/' . $asset);
+            }
+        }
+
+        return '';
+    }
+}
+
 if (! function_exists('old')) {
     /**
      * A value the visitor typed before the form was sent back with errors.

@@ -38,7 +38,7 @@ $statusNote = [
             <?= rich_text($program['body']) ?>
         </div>
     </div>
-    <aside class="lg:col-span-5">
+    <aside class="lg:col-span-5" data-motion="photo">
         <?php if ($image !== null): ?>
             <?= media_img($image, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/3] w-full rounded-card object-cover') ?>
         <?php else: ?>

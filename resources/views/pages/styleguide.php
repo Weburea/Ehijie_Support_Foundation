@@ -248,13 +248,13 @@ $shareText = rawurlencode('Ehijie Ebhodaghe Love Support Foundation');
                 <button type="button" role="tab" data-tab="past" x-bind="tab" class="min-h-11 rounded-full px-5 font-semibold aria-selected:bg-ink aria-selected:text-cream">Past</button>
             </div>
             <section role="tabpanel" data-panel="upcoming" x-bind="panel" class="mt-6 rounded-card border border-ink/10 bg-cream p-6">
-                <h4 class="no-js-only heading-title mb-3">Upcoming</h4>
+                <h4 class="no-js-heading heading-title mb-3">Upcoming</h4>
                 <p class="font-semibold">No event is scheduled yet.</p>
                 <p class="mt-2 text-ink/75">The latest outreach was in Opoji on 18 December 2026.</p>
                 <a href="#forms" class="btn btn-primary mt-5">Tell me about the next one</a>
             </section>
             <section role="tabpanel" data-panel="past" x-bind="panel" class="mt-6 rounded-card border border-ink/10 bg-cream p-6">
-                <h4 class="no-js-only heading-title mb-3">Past</h4>
+                <h4 class="no-js-heading heading-title mb-3">Past</h4>
                 <ul class="space-y-2">
                     <li><strong>18 December 2026</strong>, Opoji Community Christmas Outreach</li>
                     <li><strong>20 December 2025</strong>, Christmas Outreach, The Widows’ Heart</li>
@@ -327,7 +327,7 @@ $shareText = rawurlencode('Ehijie Ebhodaghe Love Support Foundation');
             </ul>
             <dialog x-ref="dialog" x-bind="dialog" class="lightbox m-auto max-h-[92vh] w-[min(64rem,94vw)] bg-transparent p-0 text-cream" aria-label="Photo viewer">
                 <figure class="flex flex-col items-center gap-3">
-                    <img x-bind:src="src" x-bind:alt="alt" class="max-h-[75vh] w-auto rounded-lg" width="932" height="919">
+                    <img x-bind:src="src" x-bind:alt="alt" class="h-auto max-h-[75vh] w-auto rounded-lg">
                     <figcaption class="text-center"><span x-text="caption"></span> · <span x-text="counter"></span></figcaption>
                 </figure>
                 <div class="mt-4 flex justify-center gap-3">

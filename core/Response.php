@@ -105,9 +105,37 @@ class Response
         return $this->cookies;
     }
 
+    /**
+     * Compress pages and JSON when the browser accepts gzip and nothing has compressed them yet.
+     */
+    private function compress(): void
+    {
+        $type = (string) $this->header('Content-Type');
+        if (
+            $this->header('Content-Encoding') !== null
+            || strlen($this->body) < 1024
+            || ! function_exists('gzencode')
+            || filter_var(ini_get('zlib.output_compression'), FILTER_VALIDATE_BOOLEAN)
+            || ! preg_match('#^(text/|application/(json|xml|manifest\+json))#', $type)
+            || ! str_contains((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip')
+        ) {
+            return;
+        }
+
+        $compressed = gzencode($this->body, 6);
+        if ($compressed === false) {
+            return;
+        }
+        $this->body = $compressed;
+        $this->headers['Content-Encoding'] = 'gzip';
+        $vary = $this->header('Vary');
+        $this->headers['Vary'] = $vary !== null ? $vary . ', Accept-Encoding' : 'Accept-Encoding';
+    }
+
     public function send(): void
     {
         if (! headers_sent()) {
+            $this->compress();
             // A full status line, so Apache keeps codes it does not know, such as 419.
             $protocol = (string) ($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1');
             header(sprintf('%s %d %s', $protocol, $this->status, self::REASONS[$this->status] ?? 'Error'), true, $this->status);

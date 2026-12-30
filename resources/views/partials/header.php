@@ -8,7 +8,7 @@ $hasLogo = is_file(base_path('public/assets/brand/logo-96.webp'));
         <a href="<?= e(url('/')) ?>" class="flex min-w-0 items-center gap-3 no-underline">
             <?php if ($hasLogo): ?>
                 <img src="<?= e(asset('assets/brand/logo-96.webp')) ?>"
-                     srcset="<?= e(asset('assets/brand/logo-96.webp')) ?> 96w, <?= e(asset('assets/brand/logo-192.webp')) ?> 192w"
+                     srcset="<?= e(asset('assets/brand/logo-96.webp')) ?> 96w, <?= e(asset('assets/brand/logo-144.webp')) ?> 144w, <?= e(asset('assets/brand/logo-192.webp')) ?> 192w"
                      sizes="72px" width="96" height="96" alt="" class="header-logo shrink-0">
             <?php endif ?>
             <span class="flex min-w-0 flex-col leading-tight">
