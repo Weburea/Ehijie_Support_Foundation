@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Models\LoginAttempt;
+use App\Models\PasswordReset;
+use App\Models\User;
 use App\Services\AdminAuth;
+use App\Services\Mailer;
 use Core\Exceptions\ValidationException;
 use Core\Request;
 use Core\Response;
@@ -107,6 +110,76 @@ final class AuthController extends AdminController
         Session::flash('status', 'A new code is on its way to ' . $user['email'] . '.');
 
         return $this->toAdmin('two-factor');
+    }
+
+    public function showForgot(Request $request): Response
+    {
+        return $this->view('admin/auth/forgot', ['title' => 'Forgot your password?']);
+    }
+
+    /**
+     * Email a reset link. The reply is the same whether or not the address has an
+     * account, so the form cannot be used to find out who works here.
+     */
+    public function sendReset(Request $request): Response
+    {
+        $validator = new Validator($request->all(), ['email' => 'required|email']);
+        if ($validator->fails()) {
+            throw new ValidationException($validator->errors(), ['email' => $request->input('email')]);
+        }
+        $email = $validator->validated()['email'];
+
+        $user = User::findByEmail($email);
+        if ($user !== null && (int) $user['is_active'] === 1 && PasswordReset::recentCount((int) $user['id']) < 3) {
+            $token = PasswordReset::create((int) $user['id']);
+            $id = Mailer::queue((string) $user['email'], (string) $user['name'], 'Reset your password', 'admin-reset', [
+                'name' => $user['name'],
+                'url' => url(config('app.admin_path') . '/reset-password/' . $token),
+                'minutes' => PasswordReset::MINUTES,
+            ]);
+            Mailer::sendDue([$id]);
+        }
+
+        Session::flash('status', 'If that email belongs to an account, a link to reset the password is on its way. It works for ' . PasswordReset::MINUTES . ' minutes.');
+
+        return $this->toAdmin('forgot-password');
+    }
+
+    public function showReset(Request $request, string $token): Response
+    {
+        $user = PasswordReset::findUser($token);
+        if ($user === null) {
+            Session::flash('errors', ['email' => 'That reset link has expired or was already used. Please ask for a new one.']);
+
+            return $this->toAdmin('forgot-password');
+        }
+
+        return $this->view('admin/auth/reset', ['title' => 'Choose a new password', 'token' => $token, 'user' => $user]);
+    }
+
+    public function reset(Request $request, string $token): Response
+    {
+        $user = PasswordReset::findUser($token);
+        if ($user === null) {
+            Session::flash('errors', ['email' => 'That reset link has expired or was already used. Please ask for a new one.']);
+
+            return $this->toAdmin('forgot-password');
+        }
+
+        $validator = new Validator($request->all(), ['password' => 'required|string|min:10|max:200|confirmed'], [
+            'password.min' => 'Your new password must be at least 10 characters.',
+            'password.confirmed' => 'The two passwords do not match.',
+        ]);
+        if ($validator->fails()) {
+            throw new ValidationException($validator->errors());
+        }
+
+        User::setPassword((int) $user['id'], (string) $validator->validated()['password']);
+        PasswordReset::markUsed($token);
+        AdminAuth::logout();
+        Session::flash('status', 'Your password has been changed. Please sign in with it.');
+
+        return $this->toAdmin('login');
     }
 
     public function logout(Request $request): Response

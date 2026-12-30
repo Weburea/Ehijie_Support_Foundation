@@ -103,9 +103,48 @@ final class Mailer
         $mail->addAddress((string) $message['to_email'], (string) ($message['to_name'] ?? ''));
         $mail->Subject = (string) $message['subject'];
         $mail->isHTML(true);
-        $mail->Body = (string) $message['html_body'];
+        $html = (string) $message['html_body'];
+        foreach (self::images($html) as $cid => $file) {
+            $mail->addEmbeddedImage($file, $cid, basename($file));
+        }
+        $mail->Body = $html;
         $mail->AltBody = (string) $message['text_body'];
         $mail->send();
+    }
+
+    /**
+     * The brand images an email refers to as cid:name, mapped to their files.
+     *
+     * @return array<string, string>
+     */
+    public static function images(string $html): array
+    {
+        $files = [];
+        preg_match_all('/cid:([a-z]+)/', $html, $matches);
+        foreach (array_unique($matches[1]) as $cid) {
+            foreach (['png', 'jpg'] as $ext) {
+                $file = base_path('public/assets/email/' . $cid . '.' . $ext);
+                if (is_file($file)) {
+                    $files[$cid] = $file;
+                    break;
+                }
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * The email as a browser would show it, with images loaded from the site.
+     * Used by the admin preview.
+     */
+    public static function preview(string $html): string
+    {
+        return (string) preg_replace_callback('/cid:([a-z]+)/', static function (array $m): string {
+            $file = array_values(self::images('cid:' . $m[1]))[0] ?? '';
+
+            return $file !== '' ? url('assets/email/' . basename($file)) : '';
+        }, $html);
     }
 
     /**

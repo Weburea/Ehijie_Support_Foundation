@@ -207,6 +207,53 @@ final class AdminTest extends TestCase
         $this->assertNull(Session::get('admin_pending_id'));
     }
 
+    // Forgot password -------------------------------------------------
+
+    public function testForgotPasswordSendsALinkThatWorksOnce(): void
+    {
+        [$id, $email] = $this->makeUser('editor');
+        $this->get('/manage/forgot-password');
+
+        $this->post('/manage/forgot-password', ['email' => $email]);
+        $this->assertStringContainsString('If that email belongs to an account', $this->get('/manage/forgot-password')->body());
+        $this->assertSame('Reset your password', Mailer::$sent[0]['subject']);
+        preg_match('#/manage/reset-password/([a-f0-9]{64})#', Mailer::$sent[0]['html'], $m);
+        $token = $m[1];
+
+        $this->assertStringContainsString('Choose a new password', $this->get('/manage/reset-password/' . $token)->body());
+        $this->post('/manage/reset-password/' . $token, ['password' => 'short', 'password_confirmation' => 'short']);
+        $this->assertStringContainsString('at least 10 characters', $this->get('/manage/reset-password/' . $token)->body());
+
+        $this->post('/manage/reset-password/' . $token, ['password' => 'a brand new password', 'password_confirmation' => 'a brand new password']);
+        $this->assertTrue(password_verify('a brand new password', (string) User::find($id)['password_hash']));
+
+        // The same link does not work twice.
+        $response = $this->get('/manage/reset-password/' . $token);
+        $this->assertStringEndsWith('/manage/forgot-password', (string) $response->header('Location'));
+    }
+
+    public function testForgotPasswordDoesNotRevealWhoHasAnAccount(): void
+    {
+        $this->get('/manage/forgot-password');
+
+        $this->post('/manage/forgot-password', ['email' => 'nobody.here@example.org']);
+
+        $this->assertStringContainsString('If that email belongs to an account', $this->get('/manage/forgot-password')->body());
+        $this->assertSame([], Mailer::$sent);
+    }
+
+    public function testOwnerCanPreviewEveryEmail(): void
+    {
+        $this->signIn('owner');
+
+        $this->assertStringContainsString('Email design', $this->get('/manage/email-preview')->body());
+        $preview = $this->get('/manage/email-preview/contact');
+        $this->assertSame(200, $preview->status());
+        $this->assertStringContainsString('assets/email/logo.png', $preview->body());
+        $this->assertStringContainsString('assets/email/medallion.jpg', $preview->body());
+        $this->assertStringNotContainsString('cid:', $preview->body());
+    }
+
     // Roles: the step 4 check ------------------------------------------
 
     public function testAnEditorCannotOpenAnOwnerPage(): void
@@ -243,7 +290,7 @@ final class AdminTest extends TestCase
         $this->signIn('owner');
 
         $list = $this->get('/manage/users')->body();
-        $this->assertStringContainsString('class="admin-table', $list);
+        $this->assertStringContainsString('class="adm-table', $list);
         $this->assertStringContainsString('data-label="Role"', $list);
 
         $form = $this->get('/manage/users/create')->body();

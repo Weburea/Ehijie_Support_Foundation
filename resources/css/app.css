@@ -725,17 +725,204 @@ select.field {
     background: var(--color-ember);
 }
 
-/* Admin lists: a table on larger screens, one card per row on phones. */
+
+/* ==================================================================
+   Admin. Calm, compact and dense: smaller type, quiet borders, white
+   cards on a soft canvas. Separate from the public site's large type.
+   ================================================================== */
+
+@utility adm-canvas {
+    background: #F5F2EC;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+@utility adm-card {
+    border-radius: 0.875rem;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(26 20 18 / 0.07), 0 1px 2px rgb(26 20 18 / 0.04);
+}
+
+@utility adm-title {
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+@utility adm-subtitle {
+    font-family: var(--font-display);
+    font-stretch: 105%;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+@utility adm-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(26 20 18 / 0.85);
+}
+
+@utility adm-input {
+    display: block;
+    width: 100%;
+    min-height: 2.625rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid rgb(26 20 18 / 0.18);
+    border-radius: 0.6rem;
+    background: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        border-color: rgb(26 20 18 / 0.3);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--color-love);
+        box-shadow: 0 0 0 3px rgb(179 38 30 / 0.15);
+    }
+
+    &[aria-invalid="true"] {
+        border-color: var(--color-love);
+    }
+}
+
+@utility adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+@utility adm-btn-primary {
+    background: var(--color-love);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(26 20 18 / 0.15);
+
+    &:hover {
+        background: var(--color-love-deep);
+    }
+}
+
+@utility adm-btn-ghost {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px rgb(26 20 18 / 0.15);
+
+    &:hover {
+        background: #FAF7F2;
+    }
+}
+
+@utility adm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.125rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+@layer components {
+    /* Admin field hint and error */
+    .adm-hint {
+        margin-top: 0.3rem;
+        font-size: 0.8125rem;
+        color: rgb(26 20 18 / 0.6);
+    }
+
+    .adm-error {
+        margin-top: 0.3rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--color-love);
+    }
+
+    select.adm-input {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 2.25rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1412' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.7rem center;
+        background-size: 1rem;
+    }
+
+    /* Admin side menu: always shown on desktop; slides in on phones. */
+    .admin-drawer {
+        display: none;
+    }
+
+    .admin-drawer:target,
+    .admin-drawer[data-open] {
+        display: flex;
+    }
+
+    @media (min-width: 64rem) {
+        .admin-drawer {
+            display: flex;
+        }
+    }
+}
+
+/* Admin tables: dense rows; each row becomes a card on phones. */
+.adm-table th {
+    padding: 0.65rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(26 20 18 / 0.55);
+    background: #FAF8F4;
+    border-bottom: 1px solid rgb(26 20 18 / 0.07);
+    white-space: nowrap;
+}
+
+.adm-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+}
+
+.adm-table tbody tr {
+    border-bottom: 1px solid rgb(26 20 18 / 0.06);
+}
+
+.adm-table tbody tr:last-child {
+    border-bottom: 0;
+}
+
+.adm-table tbody tr:hover {
+    background: #FCFAF6;
+}
+
 @media (max-width: 47.99rem) {
-    .admin-table table,
-    .admin-table tbody,
-    .admin-table tr,
-    .admin-table td {
+    .adm-table table,
+    .adm-table tbody,
+    .adm-table tr,
+    .adm-table td {
         display: block;
         width: 100%;
     }
 
-    .admin-table thead {
+    .adm-table thead {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -743,22 +930,54 @@ select.field {
         clip: rect(0 0 0 0);
     }
 
-    .admin-table tr {
-        padding: 0.75rem 0;
+    .adm-table tr {
+        padding: 0.6rem 0;
     }
 
-    .admin-table td {
-        padding: 0.35rem 1.25rem;
+    .adm-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.3rem 1rem;
+        text-align: right;
+    }
+
+    .adm-table td:first-child {
+        justify-content: flex-start;
         text-align: left;
     }
 
-    .admin-table td[data-label]:not(:first-child)::before {
+    .adm-table td[data-label]:not(:first-child)::before {
         content: attr(data-label);
-        display: block;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font-size: 0.78rem;
+        font-weight: 600;
         color: rgb(26 20 18 / 0.55);
+        text-align: left;
     }
+}
+
+.adm-progress {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    border: 0;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: rgb(26 20 18 / 0.07);
+    appearance: none;
+}
+
+.adm-progress::-webkit-progress-bar {
+    background: rgb(26 20 18 / 0.07);
+    border-radius: 9999px;
+}
+
+.adm-progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--color-love), var(--color-ember));
+    border-radius: 9999px;
+}
+
+.adm-progress::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--color-love), var(--color-ember));
+    border-radius: 9999px;
 }

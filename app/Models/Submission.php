@@ -72,4 +72,14 @@ final class Submission extends Model
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM submissions WHERE type = ? AND status = \'new\'', [$type])['n'] ?? 0);
     }
+
+    /**
+     * The newest entries of every type.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function latest(int $limit = 6): array
+    {
+        return static::select('SELECT * FROM submissions WHERE status <> \'spam\' ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $limit));
+    }
 }

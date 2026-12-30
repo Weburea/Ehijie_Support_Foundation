@@ -23,10 +23,14 @@ final class AccountController extends AdminController
             'intro' => 'Signed in as ' . $this->user()['email'] . ' (' . (User::ROLES[$this->user()['role']] ?? '') . '). Each sign-in also needs a code sent to this email.',
             'action' => self::adminUrl('account/password'),
             'submit' => 'Change password',
-            'fields' => [
-                ['name' => 'current_password', 'label' => 'Current password', 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password'],
-                ['name' => 'password', 'label' => 'New password', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password', 'hint' => 'At least 10 characters. A short sentence is easy to remember and hard to guess.'],
-                ['name' => 'password_confirmation', 'label' => 'New password again', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'],
+            'sections' => [
+                ['title' => 'Password', 'description' => 'Use at least 10 characters. A short sentence is easy to remember and hard to guess.', 'fields' => [
+                    ['name' => 'current_password', 'label' => 'Current password', 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password'],
+                    ['type' => 'row', 'fields' => [
+                        ['name' => 'password', 'label' => 'New password', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'],
+                        ['name' => 'password_confirmation', 'label' => 'New password again', 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'],
+                    ]],
+                ]],
             ],
         ]);
     }

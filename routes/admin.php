@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\DashboardController;
+use App\Controllers\Admin\EmailPreviewController;
 use App\Controllers\Admin\MediaController;
 use App\Controllers\Admin\UserController;
 
@@ -19,6 +20,10 @@ $router->get('/two-factor', [AuthController::class, 'showTwoFactor']);
 $router->post('/two-factor', [AuthController::class, 'verifyTwoFactor'], ['throttle:10,15']);
 $router->post('/two-factor/resend', [AuthController::class, 'resendCode'], ['throttle:5,15']);
 $router->post('/logout', [AuthController::class, 'logout']);
+$router->get('/forgot-password', [AuthController::class, 'showForgot']);
+$router->post('/forgot-password', [AuthController::class, 'sendReset'], ['throttle:5,15']);
+$router->get('/reset-password/{token}', [AuthController::class, 'showReset']);
+$router->post('/reset-password/{token}', [AuthController::class, 'reset'], ['throttle:10,15']);
 
 // Everyone signed in.
 $router->group(['middleware' => ['auth']], static function (Core\Router $router): void {
@@ -42,4 +47,6 @@ $router->group(['middleware' => ['auth', 'role:owner']], static function (Core\R
     $router->get('/users/{id}/edit', [UserController::class, 'edit']);
     $router->post('/users/{id}', [UserController::class, 'update']);
     $router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
+    $router->get('/email-preview', [EmailPreviewController::class, 'index']);
+    $router->get('/email-preview/{key}', [EmailPreviewController::class, 'show']);
 });

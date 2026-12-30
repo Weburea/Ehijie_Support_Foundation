@@ -32,6 +32,17 @@ final class Setting extends Model
     }
 
     /**
+     * Settings that must hold real values before launch: those that started as dummies.
+     * Contact and social groups, plus the registration line.
+     */
+    public static function countLaunchItems(): int
+    {
+        return (int) (static::first(
+            'SELECT COUNT(*) AS n FROM settings WHERE group_name IN (\'contact\', \'social\', \'legal\') OR `key` = \'site_url\''
+        )['n'] ?? 0);
+    }
+
+    /**
      * Save a value. A saved value is no longer a placeholder.
      */
     public static function put(string $key, string $value): void

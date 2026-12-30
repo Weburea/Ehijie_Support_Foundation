@@ -21,10 +21,9 @@ final class UserController extends AdminController
     {
         $rows = array_map(static fn (array $user): array => [
             'cells' => [
-                'name' => $user['name'],
-                'email' => $user['email'],
-                'role' => User::ROLES[$user['role']] ?? $user['role'],
-                'status' => (int) $user['is_active'] === 1 ? 'Active' : 'Switched off',
+                'name' => ['text' => $user['name'], 'sub' => $user['email']],
+                'role' => ['badge' => User::ROLES[$user['role']] ?? $user['role'], 'tone' => ['owner' => 'red', 'editor' => 'blue', 'support' => 'amber'][$user['role']] ?? 'grey'],
+                'status' => (int) $user['is_active'] === 1 ? ['badge' => 'Active', 'tone' => 'green'] : ['badge' => 'Switched off', 'tone' => 'grey'],
                 'last_login' => $user['last_login_at'] !== null ? date('j M Y, g:i a', strtotime((string) $user['last_login_at']) ?: time()) : 'Never',
             ],
             'url' => self::adminUrl('users/' . $user['id'] . '/edit'),
@@ -33,8 +32,8 @@ final class UserController extends AdminController
         return $this->view('admin/list', [
             'title' => 'Users',
             'intro' => 'People who can sign in to manage the website, and what each one can do.',
-            'actions' => [['Add a user', self::adminUrl('users/create')]],
-            'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'status' => 'Status', 'last_login' => 'Last signed in'],
+            'actions' => [['Add a user', self::adminUrl('users/create'), 'plus']],
+            'columns' => ['name' => 'Name', 'role' => 'Role', 'status' => 'Status', 'last_login' => 'Last signed in'],
             'rows' => $rows,
             'empty' => 'No users yet.',
             'rowLabel' => 'Edit',
@@ -97,16 +96,28 @@ final class UserController extends AdminController
      */
     private function form(?array $user): Response
     {
+        $access = [
+            ['name' => 'role', 'label' => 'Role', 'type' => 'radio-cards', 'required' => true, 'value' => $user['role'] ?? 'editor', 'options' => User::ROLES, 'hints' => User::ROLE_HINTS],
+        ];
+        if ($user !== null) {
+            $access[] = ['name' => 'is_active', 'label' => 'This account can sign in', 'type' => 'checkbox', 'value' => (string) $user['is_active'], 'hint' => 'Untick to stop this person signing in, without deleting their account.'];
+        }
+
         return $this->view('admin/form', [
-            'title' => $user === null ? 'Add a user' : 'Edit ' . $user['name'],
+            'title' => $user === null ? 'Add a user' : $user['name'],
+            'intro' => $user === null ? 'Owners can add other admins. They get a temporary password from you, and a code by email each time they sign in.' : null,
+            'crumbs' => [['Users', self::adminUrl('users')]],
             'back' => [self::adminUrl('users'), 'All users'],
             'action' => self::adminUrl($user === null ? 'users' : 'users/' . $user['id']),
             'submit' => $user === null ? 'Add user' : 'Save changes',
-            'fields' => [
-                ['name' => 'name', 'label' => 'Name', 'required' => true, 'value' => $user['name'] ?? ''],
-                ['name' => 'email', 'label' => 'Email address', 'type' => 'email', 'required' => true, 'value' => $user['email'] ?? '', 'hint' => 'They sign in with this address.'],
-                ['name' => 'role', 'label' => 'Role', 'type' => 'radio-cards', 'required' => true, 'value' => $user['role'] ?? 'editor', 'options' => User::ROLES, 'hints' => User::ROLE_HINTS],
-                ...($user === null ? [] : [['name' => 'is_active', 'label' => 'This account can sign in', 'type' => 'checkbox', 'value' => (string) $user['is_active']]]),
+            'sections' => [
+                ['title' => 'Details', 'description' => 'Their name, and the email they sign in with. Sign-in codes go to this address.', 'fields' => [
+                    ['type' => 'row', 'fields' => [
+                        ['name' => 'name', 'label' => 'Full name', 'required' => true, 'value' => $user['name'] ?? '', 'autocomplete' => 'off'],
+                        ['name' => 'email', 'label' => 'Email address', 'type' => 'email', 'required' => true, 'value' => $user['email'] ?? '', 'autocomplete' => 'off'],
+                    ]],
+                ]],
+                ['title' => 'Access', 'description' => 'What they can see and change in the admin.', 'fields' => $access],
             ],
             'extra' => $user === null ? null : ['admin/users/extra', ['user' => $user]],
         ]);

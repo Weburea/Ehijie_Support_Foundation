@@ -106,4 +106,9 @@ final class Media extends Model
 
         return $media;
     }
+
+    public static function count(): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM media')['n'] ?? 0);
+    }
 }

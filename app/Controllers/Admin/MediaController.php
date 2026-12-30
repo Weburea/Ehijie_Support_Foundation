@@ -22,28 +22,12 @@ final class MediaController extends AdminController
         $page = max(1, (int) $request->query('page', 1));
         $result = Media::paginate($page, 30);
 
-        $rows = array_map(static fn (array $media): array => [
-            'cells' => [
-                'image' => ['image' => $media],
-                'alt' => $media['alt_text'] !== '' ? $media['alt_text'] : 'No description yet',
-                'size' => $media['width'] . ' × ' . $media['height'],
-                'file' => (string) $media['original_name'],
-                'added' => date('j M Y', strtotime((string) $media['created_at']) ?: time()),
-            ],
-            'url' => media_url($media, 1600),
-        ], $result['items']);
-
-        return $this->view('admin/list', [
+        return $this->view('admin/media/index', [
             'title' => 'Media library',
-            'intro' => 'Every image on the website. New photos are resized automatically for phones and computers.',
-            'actions' => [['Upload a photo', self::adminUrl('media/upload')]],
-            'columns' => ['image' => 'Photo', 'alt' => 'Description', 'size' => 'Size', 'file' => 'File', 'added' => 'Added'],
-            'rows' => $rows,
-            'empty' => 'No photos yet. Upload the first one.',
-            'rowLabel' => 'View',
+            'items' => $result['items'],
+            'total' => $result['total'],
             'page' => $page,
-            'pages' => (int) ceil($result['total'] / 30),
-            'baseUrl' => self::adminUrl('media'),
+            'pages' => max(1, (int) ceil($result['total'] / 30)),
         ]);
     }
 
@@ -51,14 +35,15 @@ final class MediaController extends AdminController
     {
         return $this->view('admin/form', [
             'title' => 'Upload a photo',
-            'intro' => 'JPEG, PNG or WebP, up to 15MB. Photos of people need their consent, especially children.',
+            'crumbs' => [['Media library', self::adminUrl('media')]],
+            'intro' => 'Photos of people need their consent, especially children.',
             'back' => [self::adminUrl('media'), 'Media library'],
             'action' => self::adminUrl('media'),
             'submit' => 'Upload photo',
             'multipart' => true,
             'fields' => [
                 ['name' => 'photo', 'label' => 'Photo', 'type' => 'file', 'required' => true, 'accept' => 'image/jpeg,image/png,image/webp'],
-                ['name' => 'alt_text', 'label' => 'Describe the photo', 'required' => true, 'hint' => 'For people who cannot see it, such as “Women receiving food packs at the Opoji outreach”. Do not start with “Photo of”.'],
+                ['name' => 'alt_text', 'label' => 'Description', 'required' => true, 'hint' => 'For people who cannot see it, such as “Women receiving food packs at the Opoji outreach”. Do not start with “Photo of”.'],
                 ['name' => 'focus', 'label' => 'Keep this part in view when cropped', 'type' => 'select', 'required' => true, 'value' => 'center', 'options' => [
                     'center' => 'The middle', 'top' => 'The top', 'bottom' => 'The bottom', 'left' => 'The left side', 'right' => 'The right side',
                 ]],

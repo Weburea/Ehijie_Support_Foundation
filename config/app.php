@@ -31,12 +31,18 @@ return [
         ['label' => 'Contact', 'path' => '/contact'],
     ],
 
-    // The admin menu. Each item shows only to the roles listed. More menus arrive in step 5.
+    // The admin menu, in groups. Each item shows only to the roles listed.
     'admin_menu' => [
-        ['label' => 'Dashboard', 'path' => '', 'icon' => 'calendar', 'roles' => ['owner', 'editor', 'support']],
-        ['label' => 'Media library', 'path' => 'media', 'icon' => 'share', 'roles' => ['owner', 'editor']],
-        ['label' => 'Users', 'path' => 'users', 'icon' => 'link', 'roles' => ['owner']],
-        ['label' => 'My account', 'path' => 'account', 'icon' => 'mail', 'roles' => ['owner', 'editor', 'support']],
+        ['heading' => null, 'items' => [
+            ['label' => 'Dashboard', 'path' => '', 'icon' => 'dashboard', 'roles' => ['owner', 'editor', 'support']],
+        ]],
+        ['heading' => 'Media', 'items' => [
+            ['label' => 'Media library', 'path' => 'media', 'icon' => 'image', 'roles' => ['owner', 'editor']],
+        ]],
+        ['heading' => 'Administration', 'items' => [
+            ['label' => 'Users', 'path' => 'users', 'icon' => 'users', 'roles' => ['owner']],
+            ['label' => 'Email design', 'path' => 'email-preview', 'icon' => 'mail-open', 'roles' => ['owner']],
+        ]],
     ],
 
     // Middleware names used in route files.
