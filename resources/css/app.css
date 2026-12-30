@@ -883,6 +883,48 @@ select.field {
     }
 }
 
+/* The side menu's scrollbar: a slim gold-to-red bar on a faint rail, in place
+   of the browser's white one. Chrome and Safari use the -webkit rules; Firefox
+   uses scrollbar-color. (Chrome ignores the -webkit rules once scrollbar-color
+   is set, so that is only for browsers without them.) */
+.adm-nav-scroll {
+    scrollbar-gutter: stable;
+}
+
+.adm-nav-scroll::-webkit-scrollbar {
+    width: 10px;
+}
+
+.adm-nav-scroll::-webkit-scrollbar-track {
+    margin-block: 0.75rem;
+    border-radius: 9999px;
+    background: rgb(253 248 238 / 0.04);
+    box-shadow: inset 0 0 0 3px var(--color-ink);
+}
+
+.adm-nav-scroll::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--color-amber), var(--color-ember) 55%, var(--color-love));
+}
+
+.adm-nav-scroll::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background: linear-gradient(180deg, #FFC14D, var(--color-amber) 45%, var(--color-love));
+}
+
+.adm-nav-scroll::-webkit-scrollbar-button {
+    display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .adm-nav-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-amber) rgb(253 248 238 / 0.06);
+    }
+}
+
 /* Admin tables: dense rows; each row becomes a card on phones. */
 .adm-table th {
     padding: 0.65rem 1rem;

@@ -66,20 +66,20 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
         </div>
     </main>
 <?php else: ?>
-    <div x-data="adminNav" class="lg:grid lg:min-h-screen lg:grid-cols-[16rem_1fr]">
+    <div x-data="adminNav" class="lg:grid lg:min-h-screen lg:grid-cols-[18rem_minmax(0,1fr)]">
         <?php // Side menu ?>
         <aside id="admin-nav" class="admin-drawer fixed inset-0 z-50 lg:static lg:z-auto" x-bind="drawer" aria-label="Admin menu">
             <a href="#" class="absolute inset-0 bg-ink/50 lg:hidden" x-bind="closer" aria-label="Close the menu"></a>
-            <div class="relative flex h-full w-72 max-w-[85vw] flex-col bg-ink text-cream lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:max-w-none">
-                <div class="flex items-center justify-between gap-3 px-5 py-5">
+            <div class="relative flex h-full w-72 max-w-[85vw] flex-col bg-ink text-cream lg:sticky lg:top-0 lg:h-screen lg:w-full lg:max-w-none">
+                <div class="flex items-center justify-between gap-3 px-5 py-5 lg:px-6">
                     <a href="<?= e(url($admin)) ?>" class="flex items-center gap-3">
-                        <img src="<?= e(asset('assets/brand/logo-96.webp')) ?>" width="40" height="40" alt="" class="size-10">
-                        <span class="leading-tight"><span class="block text-sm font-bold">Ehijie Ebhodaghe</span><span class="text-xs text-amber">Website admin</span></span>
+                        <img src="<?= e(asset('assets/brand/logo-96.webp')) ?>" width="44" height="44" alt="" class="size-11">
+                        <span class="leading-tight"><span class="block text-[0.95rem] font-bold">Ehijie Ebhodaghe</span><span class="text-xs font-medium text-amber">Website admin</span></span>
                     </a>
                     <a href="#" class="inline-flex size-9 items-center justify-center rounded-lg hover:bg-cream/10 lg:hidden" x-bind="closer" aria-label="Close the menu"><?= icon('close', 'size-5') ?></a>
                 </div>
                 <div class="pattern-strip shrink-0" aria-hidden="true"></div>
-                <nav class="flex-1 overflow-y-auto px-3 py-5">
+                <nav class="adm-nav-scroll flex-1 overflow-y-auto py-5 pl-3 pr-1 lg:pl-4">
                     <?php foreach ($groups as $group): ?>
                         <?php if ($group['heading'] !== null): ?>
                             <p class="mb-1.5 mt-6 px-3 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-cream/45"><?= e($group['heading']) ?></p>
@@ -90,7 +90,7 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
                                 <?php $badge = isset($item['badge']) ? ($badges[$item['badge']] ?? 0) : 0 ?>
                                 <li>
                                     <a href="<?= e(url($admin . ($item['path'] !== '' ? '/' . $item['path'] : ''))) ?>"
-                                       class="relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors <?= $current ? 'bg-cream/10 text-cream before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r before:bg-amber' : 'text-cream/70 hover:bg-cream/5 hover:text-cream' ?>"
+                                       class="relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors <?= $current ? 'bg-cream/10 text-cream before:absolute before:inset-y-2 before:-left-3 lg:before:-left-4 before:w-1 before:rounded-r before:bg-amber' : 'text-cream/70 hover:bg-cream/5 hover:text-cream' ?>"
                                        <?= $current ? 'aria-current="page"' : '' ?>>
                                         <?= icon($item['icon'], 'size-[1.15rem] shrink-0 ' . ($current ? 'text-amber' : 'opacity-80')) ?>
                                         <?= e($item['label']) ?>
@@ -101,7 +101,7 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
                         </ul>
                     <?php endforeach ?>
                 </nav>
-                <div class="border-t border-cream/10 p-3">
+                <div class="border-t border-cream/10 p-3 lg:px-4">
                     <a href="<?= e(url('/')) ?>" class="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-cream/70 hover:bg-cream/5 hover:text-cream"><?= icon('external', 'size-[1.15rem]') ?> View website</a>
                 </div>
             </div>

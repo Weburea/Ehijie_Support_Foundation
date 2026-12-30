@@ -4,6 +4,18 @@ export default (Alpine) => {
     Alpine.data('adminNav', () => ({
         open: false,
 
+        // When the menu is taller than the window, scroll it so the current page shows.
+        init() {
+            const list = this.$el.querySelector('.adm-nav-scroll');
+            const current = list?.querySelector('[aria-current="page"]');
+            if (list && current) {
+                const top = current.offsetTop - list.offsetTop;
+                if (top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+                    list.scrollTop = top - list.clientHeight / 2 + current.offsetHeight / 2;
+                }
+            }
+        },
+
         show() {
             this.open = true;
             document.documentElement.toggleAttribute('data-menu-open', true);
