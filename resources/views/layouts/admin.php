@@ -24,6 +24,8 @@ $isCurrent = static function (string $path) use ($admin): bool {
     return $path === '' ? active_path('/' . $admin) && trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/') === trim((string) parse_url(url($admin), PHP_URL_PATH), '/')
         : active_path('/' . $admin . '/' . $path);
 };
+// New messages, shown beside Inbox.
+$badges = $user !== null && in_array($user['role'], ['owner', 'support'], true) ? ['inbox' => App\Models\Submission::countAllNew()] : [];
 $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim((string) $user['name'])) ?: [], 0, 2)))) : '';
 ?>
 <!doctype html>
@@ -36,6 +38,10 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
     <link rel="icon" href="<?= e(asset('assets/brand/logo-96.webp')) ?>" type="image/webp">
     <?php if ($css !== ''): ?><link rel="stylesheet" href="<?= e($css) ?>"><?php endif ?>
     <?php if ($js !== ''): ?><script type="module" src="<?= e($js) ?>"></script><?php endif ?>
+    <?php if ($user !== null && empty($guest)): ?>
+        <?php foreach (vite_css('resources/js/admin.js') as $adminCss): ?><link rel="stylesheet" href="<?= e($adminCss) ?>"><?php endforeach ?>
+        <?php if (asset('resources/js/admin.js') !== ''): ?><script type="module" src="<?= e(asset('resources/js/admin.js')) ?>"></script><?php endif ?>
+    <?php endif ?>
 </head>
 <body class="adm-canvas min-h-screen">
 <?php if (! empty($guest) || $user === null): ?>
@@ -80,13 +86,15 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
                         <?php endif ?>
                         <ul class="space-y-0.5">
                             <?php foreach ($group['items'] as $item): ?>
-                                <?php $current = $isCurrent($item['path']) ?>
+                                <?php $current = $isCurrent($item['path']) || array_filter($item['also'] ?? [], $isCurrent) !== [] ?>
+                                <?php $badge = isset($item['badge']) ? ($badges[$item['badge']] ?? 0) : 0 ?>
                                 <li>
                                     <a href="<?= e(url($admin . ($item['path'] !== '' ? '/' . $item['path'] : ''))) ?>"
                                        class="relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors <?= $current ? 'bg-cream/10 text-cream before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r before:bg-amber' : 'text-cream/70 hover:bg-cream/5 hover:text-cream' ?>"
                                        <?= $current ? 'aria-current="page"' : '' ?>>
                                         <?= icon($item['icon'], 'size-[1.15rem] shrink-0 ' . ($current ? 'text-amber' : 'opacity-80')) ?>
                                         <?= e($item['label']) ?>
+                                        <?php if ($badge > 0): ?><span class="ml-auto rounded-full bg-love px-2 py-0.5 text-[0.7rem] font-bold leading-none text-cream"><?= e($badge) ?><span class="sr-only"> new</span></span><?php endif ?>
                                     </a>
                                 </li>
                             <?php endforeach ?>

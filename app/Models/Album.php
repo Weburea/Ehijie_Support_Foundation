@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 final class Album extends Model
 {
+    use Crud;
+
+    public const TABLE = 'albums';
+
+    public const SEARCH = 'title';
+
     /**
      * Published albums with their photo count, newest first.
      *
@@ -46,7 +53,7 @@ final class Album extends Model
      */
     public static function photos(int $albumId, ?int $limit = null): array
     {
-        $sql = 'SELECT m.*, ap.caption FROM album_photos ap JOIN media m ON m.id = ap.media_id
+        $sql = 'SELECT m.*, ap.caption, ap.sort_order AS photo_order FROM album_photos ap JOIN media m ON m.id = ap.media_id
                 WHERE ap.album_id = ? ORDER BY ap.sort_order, ap.id';
         if ($limit !== null) {
             $sql .= ' LIMIT ' . max(1, $limit);
@@ -97,6 +104,43 @@ final class Album extends Model
              SELECT ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1 FROM album_photos WHERE album_id = ?',
             [$albumId, $mediaId, $caption, $albumId],
         );
+    }
+
+    public static function removePhoto(int $albumId, int $mediaId): void
+    {
+        static::execute('DELETE FROM album_photos WHERE album_id = ? AND media_id = ?', [$albumId, $mediaId]);
+        static::execute('UPDATE albums SET cover_id = NULL WHERE id = ? AND cover_id = ?', [$albumId, $mediaId]);
+    }
+
+    public static function updatePhoto(int $albumId, int $mediaId, int $sortOrder, ?string $caption): void
+    {
+        static::execute(
+            'UPDATE album_photos SET sort_order = ?, caption = ? WHERE album_id = ? AND media_id = ?',
+            [$sortOrder, $caption, $albumId, $mediaId],
+        );
+    }
+
+    public static function photoCount(int $albumId): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM album_photos WHERE album_id = ?', [$albumId])['n'] ?? 0);
+    }
+
+    public static function addVideo(int $albumId, string $title, string $url, bool $featured): int
+    {
+        if ($featured) {
+            static::execute('UPDATE videos SET is_featured = 0');
+        }
+
+        return static::insert(
+            'INSERT INTO videos (album_id, title, video_url, is_featured, sort_order)
+             SELECT ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1 FROM videos WHERE album_id = ?',
+            [$albumId, $title, $url, (int) $featured, $albumId],
+        );
+    }
+
+    public static function deleteVideo(int $albumId, int $videoId): void
+    {
+        static::execute('DELETE FROM videos WHERE id = ? AND album_id = ?', [$videoId, $albumId]);
     }
 
     public static function setCover(int $albumId, int $mediaId): void

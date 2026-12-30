@@ -33,6 +33,7 @@ final class Validator
         'in' => 'Please choose a valid :attribute.',
         'each_in' => 'Please choose from the options listed for :attribute.',
         'date' => 'Please enter a valid date for :attribute.',
+        'datetime' => 'Please enter a valid date and time for :attribute.',
         'slug' => 'The :attribute may only use lower-case letters, numbers and hyphens.',
         'regex' => 'The :attribute format is not valid.',
         'confirmed' => 'The :attribute confirmation does not match.',
@@ -146,6 +147,7 @@ final class Validator
             'in' => is_scalar($value) && in_array((string) $value, explode(',', (string) $param), true),
             'each_in' => is_array($value) && array_diff(array_map('strval', $value), explode(',', (string) $param)) === [],
             'date' => is_string($value) && $this->isDate($value),
+            'datetime' => is_string($value) && self::parseDateTime($value) !== null,
             'slug' => is_string($value) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value) === 1,
             'regex' => is_string($value) && preg_match((string) $param, $value) === 1,
             'confirmed' => ($this->data[$field . '_confirmation'] ?? null) === $value,
@@ -163,6 +165,22 @@ final class Validator
         }
 
         return mb_strlen((string) $value);
+    }
+
+    /**
+     * A date and time as a browser sends it (2027-12-18T15:00) or as stored (2027-12-18 15:00:00),
+     * returned in the stored form, or null.
+     */
+    public static function parseDateTime(string $value): ?string
+    {
+        foreach (['!Y-m-d\TH:i', '!Y-m-d\TH:i:s', '!Y-m-d H:i', '!Y-m-d H:i:s'] as $format) {
+            $date = DateTimeImmutable::createFromFormat($format, $value);
+            if ($date !== false && $date->format(substr($format, 1)) === $value) {
+                return $date->format('Y-m-d H:i:s');
+            }
+        }
+
+        return null;
     }
 
     private function isDate(string $value): bool

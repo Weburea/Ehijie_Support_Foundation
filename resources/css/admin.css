@@ -1,0 +1,111 @@
+/* ------------------------------------------------------------------
+   The admin text editor (Trix). Loaded after trix.css so these win.
+
+   Trix normally adds its base rules from JavaScript in a <style> tag.
+   The site's security policy blocks inline styles, so they are here.
+   ------------------------------------------------------------------ */
+
+trix-editor,
+trix-toolbar {
+    display: block;
+}
+
+trix-toolbar [data-trix-dialog] {
+    display: none;
+}
+
+trix-toolbar [data-trix-dialog][data-trix-active] {
+    display: block;
+}
+
+trix-toolbar [data-trix-dialog] [data-trix-validate]:invalid {
+    background-color: #ffdddd;
+}
+
+trix-editor:empty::before {
+    content: attr(placeholder);
+    color: graytext;
+    cursor: text;
+    pointer-events: none;
+    white-space: pre-line;
+}
+
+trix-editor a[contenteditable="false"] {
+    cursor: text;
+}
+
+trix-editor img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Styled like the other fields. */
+.adm-richtext {
+    min-height: 12rem;
+    max-width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid rgb(26 20 18 / 0.18);
+    border-radius: 0 0 0.6rem 0.6rem;
+    background: #fff;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.adm-richtext:focus {
+    outline: none;
+    border-color: #B3261E;
+    box-shadow: 0 0 0 3px rgb(179 38 30 / 0.15);
+}
+
+.adm-richtext ul { list-style: disc; padding-left: 1.4rem; }
+.adm-richtext ol { list-style: decimal; padding-left: 1.4rem; }
+.adm-richtext h1 { font-size: 1.15rem; font-weight: 700; }
+.adm-richtext a { color: #B3261E; text-decoration: underline; }
+
+trix-toolbar {
+    padding: 0.4rem;
+    border: 1px solid rgb(26 20 18 / 0.18);
+    border-bottom: 0;
+    border-radius: 0.6rem 0.6rem 0 0;
+    background: #FAF8F4;
+}
+
+/* The buttons wrap onto a second line on phones instead of widening the page. */
+trix-toolbar .trix-button-row {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    overflow-x: visible;
+}
+
+trix-toolbar .trix-button-group {
+    margin-bottom: 0;
+    border-color: rgb(26 20 18 / 0.15);
+}
+
+trix-toolbar .trix-button-group-spacer {
+    display: none;
+}
+
+/* Photos come from the media library, so the attach button is hidden. */
+trix-toolbar .trix-button-group--file-tools {
+    display: none;
+}
+
+trix-toolbar .trix-dialog {
+    left: 0;
+    right: 0;
+    border-radius: 0.6rem;
+    border-top: 0;
+    box-shadow: 0 10px 30px rgb(26 20 18 / 0.15);
+}
+
+trix-toolbar .trix-dialog__link-fields {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+trix-toolbar .trix-input--dialog {
+    min-height: 2.5rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+}

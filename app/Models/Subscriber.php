@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 /**
@@ -11,6 +12,12 @@ use Core\Model;
  */
 final class Subscriber extends Model
 {
+    use Crud;
+
+    public const TABLE = 'subscribers';
+
+    public const SEARCH = 'email';
+
     /**
      * @return array<string, mixed>|null
      */
@@ -74,6 +81,53 @@ final class Subscriber extends Model
     public static function count(): int
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM subscribers')['n'] ?? 0);
+    }
+
+    /** Admin list filters: state => SQL condition. */
+    private const STATES = [
+        'all' => '1 = 1',
+        'confirmed' => 'confirmed_at IS NOT NULL AND unsubscribed_at IS NULL',
+        'pending' => 'confirmed_at IS NULL AND unsubscribed_at IS NULL',
+        'unsubscribed' => 'unsubscribed_at IS NOT NULL',
+    ];
+
+    /**
+     * A page of subscribers in one state, optionally searched by email or name.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function adminList(string $state, string $query, int $page, int $perPage = 25): array
+    {
+        $where = self::STATES[$state] ?? self::STATES['all'];
+        $params = [];
+        if ($query !== '') {
+            $where .= ' AND (email LIKE ? OR name LIKE ?)';
+            $like = '%' . addcslashes($query, '%_\\') . '%';
+            $params = [$like, $like];
+        }
+
+        $total = (int) (static::first('SELECT COUNT(*) AS n FROM subscribers WHERE ' . $where, $params)['n'] ?? 0);
+        $items = static::select(
+            'SELECT * FROM subscribers WHERE ' . $where . ' ORDER BY created_at DESC, id DESC LIMIT ' . max(1, $perPage) . ' OFFSET ' . ((max(1, $page) - 1) * max(1, $perPage)),
+            $params,
+        );
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    public static function countState(string $state): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM subscribers WHERE ' . (self::STATES[$state] ?? self::STATES['all']))['n'] ?? 0);
+    }
+
+    /**
+     * Everyone who confirmed and has not left, for a spreadsheet export.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function confirmedList(): array
+    {
+        return static::select('SELECT email, name, source, confirmed_at FROM subscribers WHERE ' . self::STATES['confirmed'] . ' ORDER BY confirmed_at, id');
     }
 
     public static function countConfirmed(): int

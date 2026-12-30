@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 final class Program extends Model
 {
+    use Crud;
+
+    public const TABLE = 'programs';
+
+    public const SEARCH = 'title';
+
     /** Labels shown to visitors, so planned work is never presented as done. */
     public const STATUS_LABELS = [
         'active' => 'Active',

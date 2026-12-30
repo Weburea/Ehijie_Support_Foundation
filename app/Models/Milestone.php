@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 /**
@@ -11,6 +12,12 @@ use Core\Model;
  */
 final class Milestone extends Model
 {
+    use Crud;
+
+    public const TABLE = 'milestones';
+
+    public const SEARCH = 'title';
+
     /**
      * Featured entries, oldest first, so the timeline reads left to right.
      *

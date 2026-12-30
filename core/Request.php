@@ -215,6 +215,38 @@ final class Request
         return is_array($file) ? UploadedFile::fromArray($file) : null;
     }
 
+    /**
+     * Every file from a multiple upload field, such as <input name="photos[]" multiple>.
+     *
+     * @return list<UploadedFile>
+     */
+    public function fileList(string $name): array
+    {
+        $files = $this->files[$name] ?? [];
+
+        // Tests and the command line pass a list of UploadedFile objects.
+        if (is_array($files) && array_is_list($files)) {
+            return array_values(array_filter($files, static fn ($f): bool => $f instanceof UploadedFile));
+        }
+
+        // PHP groups multiple uploads by property: name[], tmp_name[], size[], error[].
+        if (! is_array($files) || ! is_array($files['tmp_name'] ?? null)) {
+            $single = $this->file($name);
+
+            return $single !== null ? [$single] : [];
+        }
+
+        $list = [];
+        foreach ($files['tmp_name'] as $i => $tmp) {
+            if ((int) ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $list[] = new UploadedFile((string) $tmp, (string) ($files['name'][$i] ?? ''), (int) ($files['size'][$i] ?? 0), (int) ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE));
+        }
+
+        return $list;
+    }
+
     public function server(string $key, mixed $default = null): mixed
     {
         return $this->server[$key] ?? $default;

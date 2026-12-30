@@ -4,7 +4,7 @@
  *
  * @var string $title
  * @var string|null $intro
- * @var list<array{0: string, 1: string, 2?: string}>|null $actions Label, address, icon.
+ * @var list<array{0: string, 1: string, 2?: string, 3?: string}>|null $actions Label, address, icon, style (primary or ghost).
  * @var array{0: string, 1: string}|null $back
  */
 ?>
@@ -19,7 +19,7 @@
     <?php if (! empty($actions)): ?>
         <div class="flex flex-wrap gap-2">
             <?php foreach ($actions as $i => $action): ?>
-                <a href="<?= e($action[1]) ?>" class="adm-btn <?= $i === 0 ? 'adm-btn-primary' : 'adm-btn-ghost' ?>"><?= icon($action[2] ?? 'plus', 'size-4') ?> <?= e($action[0]) ?></a>
+                <a href="<?= e($action[1]) ?>" class="adm-btn <?= ($action[3] ?? ($i === 0 ? 'primary' : 'ghost')) === 'primary' ? 'adm-btn-primary' : 'adm-btn-ghost' ?>" <?= str_starts_with($action[1], url('/') . config('app.admin_path')) ? '' : 'target="_blank" rel="noopener"' ?>><?= icon($action[2] ?? 'plus', 'size-4') ?> <?= e($action[0]) ?></a>
             <?php endforeach ?>
         </div>
     <?php endif ?>

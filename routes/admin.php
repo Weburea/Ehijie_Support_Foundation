@@ -3,10 +3,21 @@
 declare(strict_types=1);
 
 use App\Controllers\Admin\AccountController;
+use App\Controllers\Admin\AlbumController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\EmailPreviewController;
+use App\Controllers\Admin\EventController;
+use App\Controllers\Admin\ImpactController;
+use App\Controllers\Admin\InboxController;
 use App\Controllers\Admin\MediaController;
+use App\Controllers\Admin\MilestoneController;
+use App\Controllers\Admin\PageController;
+use App\Controllers\Admin\PostController;
+use App\Controllers\Admin\ProgramController;
+use App\Controllers\Admin\ServiceController;
+use App\Controllers\Admin\SettingsController;
+use App\Controllers\Admin\SubscriberController;
 use App\Controllers\Admin\UserController;
 
 /** @var Core\Router $router */
@@ -32,11 +43,56 @@ $router->group(['middleware' => ['auth']], static function (Core\Router $router)
     $router->post('/account/password', [AccountController::class, 'updatePassword']);
 });
 
-// Owners and editors.
+// Owners and editors: the website's content.
 $router->group(['middleware' => ['auth', 'role:owner,editor']], static function (Core\Router $router): void {
+    // List, add, edit and delete, the same for every content menu.
+    $resources = [
+        'programs' => ProgramController::class,
+        'pillars' => ServiceController::class,
+        'events' => EventController::class,
+        'news' => PostController::class,
+        'timeline' => MilestoneController::class,
+        'impact' => ImpactController::class,
+        'gallery' => AlbumController::class,
+    ];
+    foreach ($resources as $path => $controller) {
+        $router->get('/' . $path, [$controller, 'index']);
+        $router->get('/' . $path . '/create', [$controller, 'create']);
+        $router->post('/' . $path, [$controller, 'store']);
+        $router->get('/' . $path . '/{id}/edit', [$controller, 'edit']);
+        $router->post('/' . $path . '/{id}', [$controller, 'update']);
+        $router->post('/' . $path . '/{id}/delete', [$controller, 'destroy']);
+    }
+
+    // An album's photos and videos.
+    $router->get('/gallery/{id}/photos', [AlbumController::class, 'photos']);
+    $router->post('/gallery/{id}/photos/upload', [AlbumController::class, 'upload']);
+    $router->post('/gallery/{id}/photos', [AlbumController::class, 'savePhotos']);
+    $router->post('/gallery/{id}/videos', [AlbumController::class, 'addVideo']);
+    $router->post('/gallery/{id}/videos/{videoId}/delete', [AlbumController::class, 'deleteVideo']);
+
+    // Fixed pages can be edited, not added or deleted.
+    $router->get('/pages', [PageController::class, 'index']);
+    $router->get('/pages/{id}/edit', [PageController::class, 'edit']);
+    $router->post('/pages/{id}', [PageController::class, 'update']);
+
     $router->get('/media', [MediaController::class, 'index']);
     $router->get('/media/upload', [MediaController::class, 'create']);
     $router->post('/media', [MediaController::class, 'store']);
+});
+
+// Owners and support: messages and subscribers.
+$router->group(['middleware' => ['auth', 'role:owner,support']], static function (Core\Router $router): void {
+    $router->get('/inbox', [InboxController::class, 'index']);
+    $router->get('/inbox/export', [InboxController::class, 'export']);
+    $router->get('/inbox/{id}', [InboxController::class, 'show']);
+    $router->post('/inbox/{id}', [InboxController::class, 'update']);
+    $router->post('/inbox/{id}/delete', [InboxController::class, 'destroy']);
+
+    $router->get('/subscribers', [SubscriberController::class, 'index']);
+    $router->get('/subscribers/export', [SubscriberController::class, 'export']);
+    $router->get('/subscribers/{id}', [SubscriberController::class, 'show']);
+    $router->post('/subscribers/{id}/delete', [SubscriberController::class, 'destroy']);
 });
 
 // Owners only.
@@ -47,6 +103,8 @@ $router->group(['middleware' => ['auth', 'role:owner']], static function (Core\R
     $router->get('/users/{id}/edit', [UserController::class, 'edit']);
     $router->post('/users/{id}', [UserController::class, 'update']);
     $router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
+    $router->get('/settings', [SettingsController::class, 'show']);
+    $router->post('/settings', [SettingsController::class, 'update']);
     $router->get('/email-preview', [EmailPreviewController::class, 'index']);
     $router->get('/email-preview/{key}', [EmailPreviewController::class, 'show']);
 });

@@ -107,6 +107,24 @@ final class Media extends Model
         return $media;
     }
 
+    /**
+     * The newest photos, for the photo pickers.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function recent(int $limit = 150): array
+    {
+        return array_map(
+            static fn (array $row): array => self::decode($row),
+            static::select('SELECT * FROM media ORDER BY id DESC LIMIT ' . max(1, min(500, $limit))),
+        );
+    }
+
+    public static function updateDetails(int $id, string $altText, string $focus): void
+    {
+        static::execute('UPDATE media SET alt_text = ?, focus = ? WHERE id = ?', [$altText, $focus, $id]);
+    }
+
     public static function count(): int
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM media')['n'] ?? 0);

@@ -217,6 +217,19 @@ if (! function_exists('rich_text')) {
      */
     function rich_text(?string $html): string
     {
+        // Links such as href="/contact" point at this site, wherever it is installed.
+        return (string) preg_replace('#href="/(?!/)#', 'href="' . rtrim(url('/'), '/') . '/', clean_html($html));
+    }
+}
+
+if (! function_exists('clean_html')) {
+    /**
+     * Rich text with only safe tags and links kept. Used before saving admin text,
+     * and again before printing it. A Trix heading (h1) becomes an h2, because each
+     * page already has its one h1.
+     */
+    function clean_html(?string $html): string
+    {
         static $purifier = null;
 
         if ($purifier === null) {
@@ -227,14 +240,15 @@ if (! function_exists('rich_text')) {
 
             $config = HTMLPurifier_Config::createDefault();
             $config->set('Cache.SerializerPath', $cache);
-            $config->set('HTML.Allowed', 'p,br,strong,em,b,i,u,a[href|title],ul,ol,li,h2,h3,h4,blockquote,table,thead,tbody,tr,th,td');
+            $config->set('HTML.Allowed', 'p,div,br,strong,em,b,i,u,del,a[href|title],ul,ol,li,h2,h3,h4,blockquote,pre,table,thead,tbody,tr,th,td');
             $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
             $config->set('AutoFormat.RemoveEmpty', true);
             $purifier = new HTMLPurifier($config);
         }
 
-        // Links such as href="/contact" point at this site, wherever it is installed.
-        return (string) preg_replace('#href="/(?!/)#', 'href="' . rtrim(url('/'), '/') . '/', $purifier->purify((string) $html));
+        $html = (string) preg_replace('#<(/?)h1(\s[^>]*)?>#i', '<$1h2>', (string) $html);
+
+        return trim($purifier->purify($html));
     }
 }
 
@@ -267,6 +281,35 @@ if (! function_exists('active_path')) {
         $path = '/' . trim($path, '/');
 
         return $path === '/' ? $current === '/' : ($current === $path || str_starts_with($current, $path . '/'));
+    }
+}
+
+if (! function_exists('slugify')) {
+    /**
+     * A web address part from a title: "The Widows’ Heart" becomes "the-widows-heart".
+     */
+    function slugify(string $text): string
+    {
+        $text = mb_strtolower(trim($text));
+        $text = (string) (function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) : $text);
+        $text = (string) preg_replace('/[^a-z0-9]+/', '-', $text);
+
+        return trim(substr($text, 0, 120), '-') ?: 'item';
+    }
+}
+
+if (! function_exists('vite_css')) {
+    /**
+     * Stylesheets that Vite built for a JavaScript entry, such as admin.js.
+     *
+     * @return list<string>
+     */
+    function vite_css(string $entry): array
+    {
+        $file = base_path('public/assets/build/.vite/manifest.json');
+        $manifest = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+
+        return array_map(static fn (string $css): string => url('assets/build/' . $css), $manifest[$entry]['css'] ?? []);
     }
 }
 

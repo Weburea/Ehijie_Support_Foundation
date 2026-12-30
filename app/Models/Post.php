@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 /**
@@ -11,6 +12,12 @@ use Core\Model;
  */
 final class Post extends Model
 {
+    use Crud;
+
+    public const TABLE = 'posts';
+
+    public const SEARCH = 'title';
+
     private const COLUMNS = 'p.*, c.name AS category_name, c.slug AS category_slug, u.name AS author_name';
 
     private const FROM = 'FROM posts p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN users u ON u.id = p.author_id';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 /**
@@ -11,6 +12,12 @@ use Core\Model;
  */
 final class Service extends Model
 {
+    use Crud;
+
+    public const TABLE = 'services';
+
+    public const SEARCH = 'title';
+
     /**
      * @return list<array<string, mixed>>
      */

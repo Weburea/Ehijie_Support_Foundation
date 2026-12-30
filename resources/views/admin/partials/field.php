@@ -19,12 +19,49 @@
 $type ??= 'text';
 $id = 'f-' . str_replace(['_', '[', ']'], ['-', '', ''], $name);
 $err = error(str_replace('[]', '', $name));
-$current = in_array($type, ['password', 'file'], true) ? '' : old(str_replace('[]', '', $name), (string) ($value ?? ''));
+$current = in_array($type, ['password', 'file'], true) ? '' : old(str_replace('[]', '', $name), is_array($value ?? null) ? '' : (string) ($value ?? ''));
 $describedBy = trim((! empty($hint) ? $id . '-hint ' : '') . ($err !== '' ? $id . '-error' : ''));
 $aria = ($describedBy !== '' ? ' aria-describedby="' . e($describedBy) . '"' : '') . ($err !== '' ? ' aria-invalid="true"' : '');
 $optional = empty($required) && ! in_array($type, ['checkbox', 'radio-cards'], true) ? ' <span class="font-normal text-ink/45">optional</span>' : '';
 ?>
-<?php if ($type === 'checkbox'): ?>
+<?php if ($type === 'richtext'): ?>
+    <div>
+        <label for="<?= e($id) ?>-editor" class="adm-label"><?= e($label) ?><?= $optional ?></label>
+        <?php if (! empty($hint)): ?><p id="<?= e($id) ?>-hint" class="adm-hint"><?= e($hint) ?></p><?php endif ?>
+        <div class="mt-1.5">
+            <input type="hidden" id="<?= e($id) ?>" name="<?= e($name) ?>" value="<?= e($current) ?>">
+            <trix-editor id="<?= e($id) ?>-editor" input="<?= e($id) ?>" class="adm-richtext trix-content"<?= $aria ?>></trix-editor>
+            <noscript><textarea name="<?= e($name) ?>" rows="10" class="adm-input"><?= e($current) ?></textarea></noscript>
+        </div>
+        <?php if ($err !== ''): ?><p id="<?= e($id) ?>-error" class="adm-error"><?= e($err) ?></p><?php endif ?>
+    </div>
+<?php elseif ($type === 'media' || $type === 'media-multi'): ?>
+    <?php
+    $multi = $type === 'media-multi';
+    $chosen = $multi ? array_map('strval', old_list(str_replace('[]', '', $name)) ?: (array) ($value ?? [])) : [$current];
+    ?>
+    <fieldset id="<?= e($id) ?>"<?= $aria ?>>
+        <legend class="adm-label"><?= e($label) ?><?= $optional ?></legend>
+        <?php if (! empty($hint)): ?><p id="<?= e($id) ?>-hint" class="adm-hint"><?= e($hint) ?></p><?php endif ?>
+        <div class="mt-2 grid max-h-80 grid-cols-3 gap-2 overflow-y-auto rounded-xl border border-ink/10 bg-[#FCFAF6] p-2 sm:grid-cols-5 lg:grid-cols-6">
+            <?php if (! $multi): ?>
+                <label class="relative flex aspect-square cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-ink/15 bg-white text-xs font-semibold text-ink/50 has-[:checked]:border-love has-[:checked]:text-love">
+                    <input type="radio" name="<?= e($name) ?>" value="" class="sr-only" <?= $current === '' ? 'checked' : '' ?>>
+                    No photo
+                </label>
+            <?php endif ?>
+            <?php foreach ($options ?? [] as $media): ?>
+                <label class="group relative block aspect-square cursor-pointer overflow-hidden rounded-lg ring-1 ring-ink/10 has-[:checked]:ring-[3px] has-[:checked]:ring-love" title="<?= e($media['alt_text']) ?>">
+                    <input type="<?= $multi ? 'checkbox' : 'radio' ?>" name="<?= e($name) ?>" value="<?= e($media['id']) ?>" class="peer sr-only" <?= in_array((string) $media['id'], $chosen, true) ? 'checked' : '' ?>>
+                    <?= media_img($media, '120px', 'h-full w-full object-cover', false, '') ?>
+                    <span class="absolute right-1 top-1 hidden size-5 items-center justify-center rounded-full bg-love text-cream peer-checked:flex"><?= icon('check', 'size-3.5') ?></span>
+                    <span class="sr-only"><?= e($media['alt_text']) ?></span>
+                </label>
+            <?php endforeach ?>
+        </div>
+        <?php if ($err !== ''): ?><p id="<?= e($id) ?>-error" class="adm-error"><?= e($err) ?></p><?php endif ?>
+    </fieldset>
+<?php elseif ($type === 'checkbox'): ?>
     <div>
         <label class="flex cursor-pointer items-start gap-3">
             <input type="hidden" name="<?= e($name) ?>" value="0">

@@ -981,3 +981,5 @@ select.field {
     background: linear-gradient(90deg, var(--color-love), var(--color-ember));
     border-radius: 9999px;
 }
+
+/* The admin text editor's styles are in admin.css, loaded after Trix. */

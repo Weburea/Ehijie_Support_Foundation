@@ -11,6 +11,7 @@ use App\Models\Submission;
 use App\Requests\GetInvolvedRequest;
 use App\Services\FormGuard;
 use App\Services\Mailer;
+use App\Services\SubmissionText;
 use App\Services\Turnstile;
 use Core\Controller;
 use Core\Exceptions\ValidationException;
@@ -32,7 +33,7 @@ final class GetInvolvedController extends Controller
             'title' => 'Get involved',
             'description' => 'Volunteer your time and skills, partner with the foundation, or give food, school materials and other support.',
             'initialType' => is_string($as) && isset(GetInvolvedRequest::TYPES[$as]) ? $as : '',
-            'causes' => self::causes(),
+            'causes' => SubmissionText::causes(),
             'image' => Media::find(isset($home['get_involved_image']) ? (int) $home['get_involved_image'] : null),
         ]);
     }
@@ -50,7 +51,7 @@ final class GetInvolvedController extends Controller
             throw new ValidationException(['turnstile' => 'Please complete the check that you are not a robot.'], $request->all());
         }
 
-        $causes = self::causes();
+        $causes = SubmissionText::causes();
         $data = (new GetInvolvedRequest($request, array_keys($causes)))->validated();
         $type = $data['type'];
 
@@ -67,7 +68,7 @@ final class GetInvolvedController extends Controller
 
         $id = Submission::create($type, $data['name'], $data['email'], $data['phone'], $payload);
         $label = GetInvolvedRequest::TYPES[$type];
-        $details = self::describe($type, $payload, $causes);
+        $details = SubmissionText::describe($type, $payload, $causes);
 
         $queued = [
             Mailer::queue(setting('notification_email'), null, 'New offer to help: ' . $label, 'team-submission', [
@@ -85,58 +86,6 @@ final class GetInvolvedController extends Controller
         Mailer::sendDue($queued);
 
         return $this->done($thanks, $type);
-    }
-
-    /**
-     * Where a gift can go: anywhere it is needed, or a published program.
-     *
-     * @return array<string, string> Slug => title.
-     */
-    private static function causes(): array
-    {
-        $causes = ['any' => 'Wherever it is needed most'];
-        foreach (Program::published() as $program) {
-            $causes[(string) $program['slug']] = (string) $program['title'];
-        }
-
-        return $causes;
-    }
-
-    /**
-     * The answers in words, for the emails.
-     *
-     * @param array<string, mixed> $payload
-     * @param array<string, string> $causes
-     * @return array<string, string>
-     */
-    private static function describe(string $type, array $payload, array $causes): array
-    {
-        $list = static fn (array $keys, array $labels): string => implode(', ', array_map(static fn ($k) => $labels[$k] ?? $k, $keys));
-
-        $rows = match ($type) {
-            'volunteer' => [
-                'Skills' => $list($payload['skills'], GetInvolvedRequest::SKILLS),
-                'Location' => (string) $payload['location'],
-                'Availability' => GetInvolvedRequest::AVAILABILITY[$payload['availability']] ?? '',
-            ],
-            'partner' => [
-                'Organisation' => (string) $payload['organisation'],
-                'Kind of organisation' => GetInvolvedRequest::ORGANISATION_TYPES[$payload['organisation_type']] ?? '',
-                'Support offered' => $list($payload['support'], GetInvolvedRequest::SUPPORT_TYPES),
-            ],
-            'give' => [
-                'For' => $causes[$payload['cause']] ?? (string) $payload['cause'],
-                'Gift' => $list($payload['gifts'], GetInvolvedRequest::GIFTS),
-                'Items' => (string) ($payload['items'] ?? '') ?: 'Not described',
-            ],
-            default => [],
-        };
-
-        if (! empty($payload['message'])) {
-            $rows['Message'] = (string) $payload['message'];
-        }
-
-        return $rows;
     }
 
     private function done(string $message, string $type): Response

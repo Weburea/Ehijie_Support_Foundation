@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 final class Category extends Model
 {
+    use Crud;
+
+    public const TABLE = 'categories';
+
+    public const SEARCH = 'name';
+
     /**
      * Categories that have at least one published post.
      *

@@ -36,11 +36,25 @@ return [
         ['heading' => null, 'items' => [
             ['label' => 'Dashboard', 'path' => '', 'icon' => 'dashboard', 'roles' => ['owner', 'editor', 'support']],
         ]],
+        ['heading' => 'Content', 'items' => [
+            ['label' => 'Events', 'path' => 'events', 'icon' => 'calendar', 'roles' => ['owner', 'editor']],
+            ['label' => 'Programs', 'path' => 'programs', 'icon' => 'heart', 'roles' => ['owner', 'editor']],
+            ['label' => 'Pillars', 'path' => 'pillars', 'icon' => 'layers', 'roles' => ['owner', 'editor']],
+            ['label' => 'News', 'path' => 'news', 'icon' => 'newspaper', 'roles' => ['owner', 'editor']],
+            ['label' => 'Timeline & impact', 'path' => 'timeline', 'icon' => 'clock', 'roles' => ['owner', 'editor'], 'also' => ['impact']],
+            ['label' => 'Pages', 'path' => 'pages', 'icon' => 'file-text', 'roles' => ['owner', 'editor']],
+        ]],
         ['heading' => 'Media', 'items' => [
+            ['label' => 'Gallery', 'path' => 'gallery', 'icon' => 'images', 'roles' => ['owner', 'editor']],
             ['label' => 'Media library', 'path' => 'media', 'icon' => 'image', 'roles' => ['owner', 'editor']],
+        ]],
+        ['heading' => 'People', 'items' => [
+            ['label' => 'Inbox', 'path' => 'inbox', 'icon' => 'inbox', 'roles' => ['owner', 'support'], 'badge' => 'inbox'],
+            ['label' => 'Subscribers', 'path' => 'subscribers', 'icon' => 'mail', 'roles' => ['owner', 'support']],
         ]],
         ['heading' => 'Administration', 'items' => [
             ['label' => 'Users', 'path' => 'users', 'icon' => 'users', 'roles' => ['owner']],
+            ['label' => 'Settings', 'path' => 'settings', 'icon' => 'settings', 'roles' => ['owner']],
             ['label' => 'Email design', 'path' => 'email-preview', 'icon' => 'mail-open', 'roles' => ['owner']],
         ]],
     ],

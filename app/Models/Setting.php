@@ -43,6 +43,21 @@ final class Setting extends Model
     }
 
     /**
+     * Every setting with its label, group and whether it is still a dummy.
+     *
+     * @return array<string, array<string, mixed>> Key => row.
+     */
+    public static function adminAll(): array
+    {
+        $rows = [];
+        foreach (static::select('SELECT `key`, value, label, group_name, is_placeholder FROM settings ORDER BY sort_order') as $row) {
+            $rows[(string) $row['key']] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * Save a value. A saved value is no longer a placeholder.
      */
     public static function put(string $key, string $value): void

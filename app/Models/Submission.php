@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\Crud;
 use Core\Model;
 
 /**
@@ -12,6 +13,12 @@ use Core\Model;
  */
 final class Submission extends Model
 {
+    use Crud;
+
+    public const TABLE = 'submissions';
+
+    public const SEARCH = 'name';
+
     public const TYPES = ['contact', 'volunteer', 'partner', 'give'];
 
     /**
@@ -66,6 +73,41 @@ final class Submission extends Model
             : static::first('SELECT COUNT(*) AS n FROM submissions WHERE type = ?', [$type]);
 
         return (int) ($row['n'] ?? 0);
+    }
+
+    public const STATUSES = [
+        'new' => 'New',
+        'read' => 'Read',
+        'in_progress' => 'In progress',
+        'done' => 'Done',
+        'spam' => 'Spam',
+    ];
+
+    public static function updateStatus(int $id, string $status, ?string $notes): void
+    {
+        static::execute('UPDATE submissions SET status = ?, notes = ? WHERE id = ?', [$status, $notes, $id]);
+    }
+
+    public static function markRead(int $id): void
+    {
+        static::execute('UPDATE submissions SET status = \'read\' WHERE id = ? AND status = \'new\'', [$id]);
+    }
+
+    /**
+     * Every entry of a type, oldest first, for a spreadsheet export.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function forExport(?string $type): array
+    {
+        return $type === null
+            ? static::select('SELECT * FROM submissions WHERE status <> \'spam\' ORDER BY created_at, id')
+            : static::select('SELECT * FROM submissions WHERE type = ? AND status <> \'spam\' ORDER BY created_at, id', [$type]);
+    }
+
+    public static function countAllNew(): int
+    {
+        return (int) (static::first('SELECT COUNT(*) AS n FROM submissions WHERE status = \'new\'')['n'] ?? 0);
     }
 
     public static function countNew(string $type): int
