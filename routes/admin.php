@@ -12,13 +12,12 @@ use App\Controllers\Admin\UserController;
 
 // Every route here sits under ADMIN_PATH (/manage) and has the form token check.
 
-// Signing in: password, then a code from an authenticator app.
+// Signing in: password, then a 6-digit code sent by email.
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login'], ['throttle:10,15']);
 $router->get('/two-factor', [AuthController::class, 'showTwoFactor']);
 $router->post('/two-factor', [AuthController::class, 'verifyTwoFactor'], ['throttle:10,15']);
-$router->get('/two-factor/setup', [AuthController::class, 'showSetup']);
-$router->post('/two-factor/setup', [AuthController::class, 'confirmSetup'], ['throttle:10,15']);
+$router->post('/two-factor/resend', [AuthController::class, 'resendCode'], ['throttle:5,15']);
 $router->post('/logout', [AuthController::class, 'logout']);
 
 // Everyone signed in.
@@ -42,6 +41,5 @@ $router->group(['middleware' => ['auth', 'role:owner']], static function (Core\R
     $router->post('/users', [UserController::class, 'store']);
     $router->get('/users/{id}/edit', [UserController::class, 'edit']);
     $router->post('/users/{id}', [UserController::class, 'update']);
-    $router->post('/users/{id}/reset-two-factor', [UserController::class, 'resetTwoFactor']);
     $router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
 });

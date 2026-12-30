@@ -38,9 +38,14 @@ The admin is at `/manage`. Create the first Owner account with:
 php cli.php user:create --email=you@example.org --name="Your Name"
 ```
 
-It prints a temporary password. Sign in, set up two-step sign-in with an
-authenticator app (Google or Microsoft Authenticator), then change the password
-under My account. Owners add other staff under Users.
+It prints a temporary password. Sign in with it; a 6-digit code is then emailed
+to you to finish signing in. Change the password under My account. Owners add
+other staff under Users.
+
+Email (sign-in codes, form confirmations, team notifications) is sent through
+the SMTP account in `.env`. For now that is the Weburea mailbox
+`med_verify@weburea.com` on mail.weburea.com, port 465, SSL. Put its password in
+`MAIL_PASSWORD` in `.env` only. Swap in the foundation's own email after hosting.
 
 Run the tests with `vendor/bin/phpunit`. Use `npm run dev` to rebuild assets as you edit.
 

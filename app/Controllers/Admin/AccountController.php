@@ -12,7 +12,7 @@ use Core\Session;
 use Core\Validator;
 
 /**
- * The signed-in person's own account: their password and two-step sign-in.
+ * The signed-in person's own account and password.
  */
 final class AccountController extends AdminController
 {
@@ -20,7 +20,7 @@ final class AccountController extends AdminController
     {
         return $this->view('admin/form', [
             'title' => 'My account',
-            'intro' => 'Signed in as ' . $this->user()['email'] . ' (' . (User::ROLES[$this->user()['role']] ?? '') . '). Two-step sign-in is on.',
+            'intro' => 'Signed in as ' . $this->user()['email'] . ' (' . (User::ROLES[$this->user()['role']] ?? '') . '). Each sign-in also needs a code sent to this email.',
             'action' => self::adminUrl('account/password'),
             'submit' => 'Change password',
             'fields' => [

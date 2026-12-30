@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Models\LoginAttempt;
-use App\Models\User;
 use App\Services\AdminAuth;
-use App\Services\Crypt;
-use App\Services\TwoFactor;
 use Core\Exceptions\ValidationException;
 use Core\Request;
 use Core\Response;
@@ -16,12 +13,13 @@ use Core\Session;
 use Core\Validator;
 
 /**
- * Sign in with a password, then a code from an authenticator app. The first time,
- * the person sets up the app before they can go further.
+ * Sign in with a password, then a 6-digit code emailed to the person.
  */
 final class AuthController extends AdminController
 {
     private const LOCKED = 'Too many attempts. For your security, please wait 15 minutes and try again.';
+
+    private const NOT_SENT = 'We could not send the code. Please check the email settings in .env (MAIL_PASSWORD), then use “Send a new code”.';
 
     public function showLogin(Request $request): Response
     {
@@ -50,8 +48,11 @@ final class AuthController extends AdminController
         }
 
         AdminAuth::startTwoFactor((int) $user['id']);
+        if (! AdminAuth::sendCode($user)) {
+            Session::flash('errors', ['code' => self::NOT_SENT]);
+        }
 
-        return $this->toAdmin($user['two_factor_confirmed_at'] === null ? 'two-factor/setup' : 'two-factor');
+        return $this->toAdmin('two-factor');
     }
 
     public function showTwoFactor(Request $request): Response
@@ -60,17 +61,14 @@ final class AuthController extends AdminController
         if ($user === null) {
             return $this->toAdmin('login');
         }
-        if ($user['two_factor_confirmed_at'] === null) {
-            return $this->toAdmin('two-factor/setup');
-        }
 
-        return $this->view('admin/auth/two-factor', ['title' => 'Enter your code', 'user' => $user]);
+        return $this->view('admin/auth/two-factor', ['title' => 'Check your email', 'user' => $user]);
     }
 
     public function verifyTwoFactor(Request $request): Response
     {
         $user = AdminAuth::pendingUser();
-        if ($user === null || $user['two_factor_confirmed_at'] === null) {
+        if ($user === null) {
             return $this->toAdmin('login');
         }
 
@@ -81,13 +79,9 @@ final class AuthController extends AdminController
             return $this->toAdmin('login');
         }
 
-        $slice = 0;
-        $ok = TwoFactor::verify(Crypt::decrypt((string) $user['two_factor_secret']), (string) $request->input('code', ''), $slice)
-            && User::useTwoFactorSlice((int) $user['id'], $slice);
-
-        if (! $ok) {
+        if (! AdminAuth::checkCode((string) $request->input('code', ''))) {
             LoginAttempt::record((string) $user['email'], $request->ip(), false);
-            throw new ValidationException(['code' => 'That code is not right, or it has already been used. Please enter the newest code from your app.']);
+            throw new ValidationException(['code' => 'That code is not right, or it has expired. Check the newest email, or send a new code.']);
         }
 
         AdminAuth::completeLogin((int) $user['id'], (string) $user['email'], $request->ip());
@@ -95,52 +89,24 @@ final class AuthController extends AdminController
         return $this->toAdmin();
     }
 
-    public function showSetup(Request $request): Response
+    public function resendCode(Request $request): Response
     {
         $user = AdminAuth::pendingUser();
         if ($user === null) {
             return $this->toAdmin('login');
         }
-        if ($user['two_factor_confirmed_at'] !== null) {
-            return $this->toAdmin('two-factor');
+
+        if (AdminAuth::secondsSinceCode() < 60) {
+            throw new ValidationException(['code' => 'A code was sent less than a minute ago. Please check your inbox and spam folder first.']);
         }
 
-        // The new key waits in the session until the person proves their app works.
-        $encrypted = Session::get('admin_setup_secret');
-        if (! is_string($encrypted)) {
-            $encrypted = Crypt::encrypt(TwoFactor::newSecret());
-            Session::put('admin_setup_secret', $encrypted);
-        }
-        $secret = Crypt::decrypt($encrypted);
-
-        return $this->view('admin/auth/two-factor-setup', [
-            'title' => 'Set up two-step sign-in',
-            'user' => $user,
-            'secret' => $secret,
-            'uri' => TwoFactor::uri((string) $user['email'], $secret),
-        ]);
-    }
-
-    public function confirmSetup(Request $request): Response
-    {
-        $user = AdminAuth::pendingUser();
-        $encrypted = Session::get('admin_setup_secret');
-        if ($user === null || ! is_string($encrypted)) {
-            return $this->toAdmin('login');
+        if (! AdminAuth::sendCode($user)) {
+            throw new ValidationException(['code' => self::NOT_SENT]);
         }
 
-        $slice = 0;
-        if (! TwoFactor::verify(Crypt::decrypt($encrypted), (string) $request->input('code', ''), $slice)) {
-            LoginAttempt::record((string) $user['email'], $request->ip(), false);
-            throw new ValidationException(['code' => 'That code is not right. Check that the app shows this account, and enter the newest code.']);
-        }
+        Session::flash('status', 'A new code is on its way to ' . $user['email'] . '.');
 
-        User::setTwoFactorSecret((int) $user['id'], $encrypted);
-        User::confirmTwoFactor((int) $user['id'], $slice);
-        Session::forget('admin_setup_secret');
-        AdminAuth::completeLogin((int) $user['id'], (string) $user['email'], $request->ip());
-
-        return $this->toAdmin('', 'Two-step sign-in is on. Next time, you will need a code from your app.');
+        return $this->toAdmin('two-factor');
     }
 
     public function logout(Request $request): Response

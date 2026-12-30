@@ -69,44 +69,6 @@ final class User extends Model
         static::execute('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $id]);
     }
 
-    /**
-     * Store the encrypted two-factor secret. It only counts once confirmed with a code.
-     */
-    public static function setTwoFactorSecret(int $id, string $encryptedSecret): void
-    {
-        static::execute(
-            'UPDATE users SET two_factor_secret = ?, two_factor_confirmed_at = NULL, two_factor_last_slice = NULL WHERE id = ?',
-            [$encryptedSecret, $id],
-        );
-    }
-
-    public static function confirmTwoFactor(int $id, int $slice): void
-    {
-        static::execute(
-            'UPDATE users SET two_factor_confirmed_at = ?, two_factor_last_slice = ? WHERE id = ?',
-            [date('Y-m-d H:i:s'), $slice, $id],
-        );
-    }
-
-    public static function resetTwoFactor(int $id): void
-    {
-        static::execute(
-            'UPDATE users SET two_factor_secret = NULL, two_factor_confirmed_at = NULL, two_factor_last_slice = NULL WHERE id = ?',
-            [$id],
-        );
-    }
-
-    /**
-     * Record the code's time step. Returns false if it was already used.
-     */
-    public static function useTwoFactorSlice(int $id, int $slice): bool
-    {
-        return static::execute(
-            'UPDATE users SET two_factor_last_slice = ? WHERE id = ? AND (two_factor_last_slice IS NULL OR two_factor_last_slice < ?)',
-            [$slice, $id, $slice],
-        ) === 1;
-    }
-
     public static function touchLogin(int $id): void
     {
         static::execute('UPDATE users SET last_login_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $id]);

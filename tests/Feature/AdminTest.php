@@ -6,8 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Media;
 use App\Models\User;
-use App\Services\Crypt;
-use App\Services\TwoFactor;
+use App\Services\Mailer;
 use Core\App;
 use Core\Database;
 use Core\Request;
@@ -18,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Step 4 check: an Editor cannot open an Owner page. Also covers sign-in with
- * two-step codes, lockout, the shared list and form screens, and uploads.
+ * emailed codes, lockout, the shared list and form screens, and uploads.
  */
 final class AdminTest extends TestCase
 {
@@ -27,6 +26,7 @@ final class AdminTest extends TestCase
     protected function setUp(): void
     {
         $_SESSION = [];
+        Mailer::$sent = [];
         Database::connection()->exec('DELETE FROM login_attempts');
         foreach (glob(base_path('storage/cache/throttle/*')) ?: [] as $file) {
             unlink($file);
@@ -48,21 +48,29 @@ final class AdminTest extends TestCase
     }
 
     /**
-     * A user with two-step sign-in already set up. Returns [id, email, secret].
+     * A new user. Returns [id, email].
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string}
      */
-    private function makeUser(string $role, bool $withTwoFactor = true): array
+    private function makeUser(string $role): array
     {
         $email = $role . '.' . bin2hex(random_bytes(4)) . '@example.org';
-        $id = User::create(ucfirst($role) . ' Person', $email, self::PASSWORD, $role);
-        $secret = TwoFactor::newSecret();
-        if ($withTwoFactor) {
-            User::setTwoFactorSecret($id, Crypt::encrypt($secret));
-            User::confirmTwoFactor($id, 0);
+
+        return [User::create(ucfirst($role) . ' Person', $email, self::PASSWORD, $role), $email];
+    }
+
+    /**
+     * The code in the newest sign-in email sent to this address.
+     */
+    private function codeFor(string $email): string
+    {
+        foreach (array_reverse(Mailer::$sent) as $message) {
+            if ($message['to'] === $email && preg_match('/\b(\d{6})\b/', $message['text'], $m)) {
+                return $m[1];
+            }
         }
 
-        return [$id, $email, $secret];
+        $this->fail('No sign-in code was emailed to ' . $email);
     }
 
     /**
@@ -70,10 +78,10 @@ final class AdminTest extends TestCase
      */
     private function signIn(string $role): int
     {
-        [$id, $email, $secret] = $this->makeUser($role);
+        [$id, $email] = $this->makeUser($role);
         $this->get('/manage/login');
         $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
-        $this->post('/manage/two-factor', ['code' => TwoFactor::code($secret)]);
+        $this->post('/manage/two-factor', ['code' => $this->codeFor($email)]);
 
         return $id;
     }
@@ -90,20 +98,23 @@ final class AdminTest extends TestCase
         $this->assertStringContainsString('Sign in', $this->get('/manage/login')->body());
     }
 
-    public function testPasswordThenCodeSignsIn(): void
+    public function testPasswordThenEmailedCodeSignsIn(): void
     {
-        [, $email, $secret] = $this->makeUser('owner');
+        [, $email] = $this->makeUser('owner');
         $this->get('/manage/login');
         $tokenBefore = Session::token();
 
         $response = $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
         $this->assertStringEndsWith('/manage/two-factor', (string) $response->header('Location'));
         $this->assertNotSame($tokenBefore, Session::token(), 'The session changes after the password.');
+        $this->assertSame('Your sign-in code', Mailer::$sent[0]['subject']);
+        $this->assertStringContainsString('Check your email', $this->get('/manage/two-factor')->body());
 
-        // The password alone does not open the admin.
+        // The password alone does not open the admin, and the code is not kept in plain text.
         $this->assertSame(302, $this->get('/manage')->status());
+        $this->assertStringNotContainsString($this->codeFor($email), (string) json_encode($_SESSION));
 
-        $response = $this->post('/manage/two-factor', ['code' => TwoFactor::code($secret)]);
+        $response = $this->post('/manage/two-factor', ['code' => $this->codeFor($email)]);
         $this->assertStringEndsWith('/manage', (string) $response->header('Location'));
         $dashboard = $this->get('/manage');
         $this->assertSame(200, $dashboard->status());
@@ -113,33 +124,59 @@ final class AdminTest extends TestCase
 
     public function testWrongPasswordAndWrongCodeAreRefused(): void
     {
-        [, $email, $secret] = $this->makeUser('editor');
+        [, $email] = $this->makeUser('editor');
         $this->get('/manage/login');
 
         $this->post('/manage/login', ['email' => $email, 'password' => 'wrong password']);
         $this->assertStringContainsString('That email and password do not match an account.', $this->get('/manage/login')->body());
+        $this->assertSame([], Mailer::$sent, 'No code is sent for a wrong password.');
 
         $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
-        $this->post('/manage/two-factor', ['code' => '000000' === TwoFactor::code($secret) ? '111111' : '000000']);
+        $wrong = $this->codeFor($email) === '000000' ? '111111' : '000000';
+        $this->post('/manage/two-factor', ['code' => $wrong]);
         $this->assertStringContainsString('That code is not right', $this->get('/manage/two-factor')->body());
         $this->assertSame(302, $this->get('/manage')->status());
     }
 
-    public function testACodeCannotBeUsedTwice(): void
+    public function testACodeWorksOnlyOnceAndANewOneCanBeSent(): void
     {
-        [, $email, $secret] = $this->makeUser('editor');
-        $code = TwoFactor::code($secret);
-
+        [, $email] = $this->makeUser('editor');
         $this->get('/manage/login');
         $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
-        $this->post('/manage/two-factor', ['code' => $code]);
+        $first = $this->codeFor($email);
+
+        // Too soon for another code.
+        $this->post('/manage/two-factor/resend');
+        $this->assertStringContainsString('less than a minute ago', $this->get('/manage/two-factor')->body());
+        $this->assertCount(1, Mailer::$sent);
+
+        $_SESSION['admin_code_sent_at'] = time() - 120;
+        $this->post('/manage/two-factor/resend');
+        $this->assertCount(2, Mailer::$sent);
+        $second = $this->codeFor($email);
+
+        if ($first !== $second) {
+            $this->post('/manage/two-factor', ['code' => $first]);
+            $this->assertSame(302, $this->get('/manage')->status(), 'An older code no longer works.');
+        }
+        $this->post('/manage/two-factor', ['code' => $second]);
         $this->assertSame(200, $this->get('/manage')->status());
 
+        // Signed out, the same code cannot be used again.
         $this->post('/manage/logout');
-        $_SESSION = [];
+        $this->post('/manage/two-factor', ['code' => $second]);
+        $this->assertSame(302, $this->get('/manage')->status());
+    }
+
+    public function testAnExpiredCodeIsRefused(): void
+    {
+        [, $email] = $this->makeUser('support');
         $this->get('/manage/login');
         $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
-        $this->post('/manage/two-factor', ['code' => $code]);
+        $_SESSION['admin_code_expires'] = time() - 1;
+
+        $this->post('/manage/two-factor', ['code' => $this->codeFor($email)]);
+
         $this->assertSame(302, $this->get('/manage')->status());
     }
 
@@ -156,27 +193,7 @@ final class AdminTest extends TestCase
 
         $this->assertStringContainsString('Too many attempts', $this->get('/manage/login')->body());
         $this->assertNull(Session::get('admin_pending_id'));
-    }
-
-    public function testFirstSignInSetsUpTwoStepSignIn(): void
-    {
-        [$id, $email] = $this->makeUser('support', withTwoFactor: false);
-        $this->get('/manage/login');
-
-        $response = $this->post('/manage/login', ['email' => $email, 'password' => self::PASSWORD]);
-        $this->assertStringEndsWith('/manage/two-factor/setup', (string) $response->header('Location'));
-
-        $page = $this->get('/manage/two-factor/setup')->body();
-        $this->assertStringContainsString('otpauth://totp/', $page);
-        $secret = Crypt::decrypt((string) Session::get('admin_setup_secret'));
-
-        $this->post('/manage/two-factor/setup', ['code' => TwoFactor::code($secret)]);
-
-        $this->assertSame(200, $this->get('/manage')->status());
-        $user = User::find($id);
-        $this->assertNotNull($user['two_factor_confirmed_at']);
-        $this->assertNotSame($secret, $user['two_factor_secret'], 'The secret is stored encrypted.');
-        $this->assertSame($secret, Crypt::decrypt((string) $user['two_factor_secret']));
+        $this->assertSame([], Mailer::$sent);
     }
 
     public function testSwitchedOffAccountsCannotSignIn(): void

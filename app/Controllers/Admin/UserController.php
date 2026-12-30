@@ -24,7 +24,6 @@ final class UserController extends AdminController
                 'name' => $user['name'],
                 'email' => $user['email'],
                 'role' => User::ROLES[$user['role']] ?? $user['role'],
-                'two_factor' => $user['two_factor_confirmed_at'] !== null ? 'On' : 'Not set up yet',
                 'status' => (int) $user['is_active'] === 1 ? 'Active' : 'Switched off',
                 'last_login' => $user['last_login_at'] !== null ? date('j M Y, g:i a', strtotime((string) $user['last_login_at']) ?: time()) : 'Never',
             ],
@@ -35,7 +34,7 @@ final class UserController extends AdminController
             'title' => 'Users',
             'intro' => 'People who can sign in to manage the website, and what each one can do.',
             'actions' => [['Add a user', self::adminUrl('users/create')]],
-            'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'two_factor' => 'Two-step sign-in', 'status' => 'Status', 'last_login' => 'Last signed in'],
+            'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'status' => 'Status', 'last_login' => 'Last signed in'],
             'rows' => $rows,
             'empty' => 'No users yet.',
             'rowLabel' => 'Edit',
@@ -53,7 +52,7 @@ final class UserController extends AdminController
         $password = self::temporaryPassword();
         User::create($data['name'], $data['email'], $password, $data['role']);
 
-        Session::flash('status', 'User added. Their temporary password is shown below, once. Share it with them privately; they set up two-step sign-in when they first sign in.');
+        Session::flash('status', 'User added. Their temporary password is shown below, once. Share it with them privately. Each time they sign in, a code is also sent to their email.');
         Session::flash('secret', $password);
 
         return $this->toAdmin('users');
@@ -81,14 +80,6 @@ final class UserController extends AdminController
         User::updateDetails((int) $user['id'], $data['name'], $data['email'], $data['role'], $active);
 
         return $this->toAdmin('users', 'Changes saved.');
-    }
-
-    public function resetTwoFactor(Request $request, string $id): Response
-    {
-        $user = $this->findOrFail($id);
-        User::resetTwoFactor((int) $user['id']);
-
-        return $this->toAdmin('users/' . $user['id'] . '/edit', 'Two-step sign-in was reset. They will set it up again next time they sign in.');
     }
 
     public function resetPassword(Request $request, string $id): Response

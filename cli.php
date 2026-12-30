@@ -175,7 +175,7 @@ try {
             User::create($name, $email, $password, $role);
             $say("Created {$role} {$email}.");
             $say("Temporary password: {$password}");
-            $say('Sign in at ' . url(config('app.admin_path') . '/login') . ', set up two-step sign-in, then change the password in My account.');
+            $say('Sign in at ' . url(config('app.admin_path') . '/login') . '. A 6-digit code is emailed to you each time. Then change the password under My account.');
             break;
 
         case 'key:generate':

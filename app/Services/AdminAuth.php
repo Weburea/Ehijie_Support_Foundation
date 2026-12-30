@@ -9,8 +9,8 @@ use App\Models\User;
 use Core\Session;
 
 /**
- * Admin sign-in in two stages: password, then a two-factor code. Only after both
- * is the person signed in. Repeated failures lock the email (and the network
+ * Admin sign-in in two stages: password, then a 6-digit code sent to the person's
+ * email. Only after both is the person signed in. Repeated failures lock the email (and the network
  * address) out for a while. The session ID changes at each stage.
  */
 final class AdminAuth
@@ -87,11 +87,79 @@ final class AdminAuth
         return $user !== null && (int) $user['is_active'] === 1 ? $user : null;
     }
 
+    public const CODE_MINUTES = 10;
+
+    public const CODE_TRIES = 5;
+
+    /**
+     * Email a new 6-digit sign-in code. Only a hash of it is kept, in the session.
+     * Returns false if the email could not be sent.
+     *
+     * @param array<string, mixed> $user
+     */
+    public static function sendCode(array $user): bool
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        Session::put('admin_code_hash', self::hashCode($code));
+        Session::put('admin_code_expires', time() + self::CODE_MINUTES * 60);
+        Session::put('admin_code_tries', 0);
+        Session::put('admin_code_sent_at', time());
+
+        $id = Mailer::queue((string) $user['email'], (string) $user['name'], 'Your sign-in code', 'admin-code', [
+            'name' => $user['name'],
+            'code' => $code,
+            'minutes' => self::CODE_MINUTES,
+        ]);
+
+        return Mailer::sendDue([$id])['sent'] === 1;
+    }
+
+    /**
+     * Seconds since the last code was sent.
+     */
+    public static function secondsSinceCode(): int
+    {
+        $at = Session::get('admin_code_sent_at');
+
+        return is_int($at) ? time() - $at : PHP_INT_MAX;
+    }
+
+    /**
+     * True when the code matches, has not expired, and tries remain. Used up on success.
+     */
+    public static function checkCode(string $code): bool
+    {
+        $hash = Session::get('admin_code_hash');
+        $expires = Session::get('admin_code_expires');
+        $tries = (int) Session::get('admin_code_tries', 0);
+        $code = preg_replace('/\D+/', '', $code) ?? '';
+
+        if (! is_string($hash) || ! is_int($expires) || $expires < time() || $tries >= self::CODE_TRIES) {
+            return false;
+        }
+
+        Session::put('admin_code_tries', $tries + 1);
+        if (strlen($code) !== 6 || ! hash_equals($hash, self::hashCode($code))) {
+            return false;
+        }
+
+        Session::forget('admin_code_hash');
+
+        return true;
+    }
+
+    private static function hashCode(string $code): string
+    {
+        return hash_hmac('sha256', 'admin-code|' . $code, (string) config('app.key'));
+    }
+
     public static function completeLogin(int $userId, string $email, string $ip): void
     {
         Session::regenerate();
-        Session::forget('admin_pending_id');
-        Session::forget('admin_pending_at');
+        foreach (['admin_pending_id', 'admin_pending_at', 'admin_code_hash', 'admin_code_expires', 'admin_code_tries', 'admin_code_sent_at'] as $key) {
+            Session::forget($key);
+        }
         Session::put('admin_user_id', $userId);
         User::touchLogin($userId);
         LoginAttempt::record($email, $ip, true);
@@ -112,7 +180,7 @@ final class AdminAuth
 
         if (self::$user === null || (self::$user !== false && (int) self::$user['id'] !== $id)) {
             $user = User::find($id);
-            self::$user = $user !== null && (int) $user['is_active'] === 1 && $user['two_factor_confirmed_at'] !== null ? $user : false;
+            self::$user = $user !== null && (int) $user['is_active'] === 1 ? $user : false;
         }
 
         return self::$user === false ? null : self::$user;
