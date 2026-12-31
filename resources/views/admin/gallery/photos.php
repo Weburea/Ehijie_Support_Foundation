@@ -10,7 +10,7 @@ $focusOptions = ['center' => 'Middle', 'top' => 'Top', 'bottom' => 'Bottom', 'le
 ?>
 <?= $this->partial('admin/partials/page-head', [
     'title' => $album['title'],
-    'intro' => count($photos) . ' ' . (count($photos) === 1 ? 'photo' : 'photos') . ($album['happened_on'] ? ' · ' . date('F Y', strtotime((string) $album['happened_on']) ?: time()) : ''),
+    'intro' => count($photos) . ' ' . (count($photos) === 1 ? 'photo' : 'photos') . ($album['happened_on'] ? ' · ' . known_date($album['happened_on'], (string) $album['date_precision']) : ''),
     'back' => [url($admin . '/gallery'), 'All albums'],
     'actions' => array_merge(
         [['Album details', $base . '/edit', 'edit', 'ghost']],

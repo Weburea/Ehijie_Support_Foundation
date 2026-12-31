@@ -190,7 +190,18 @@ final class SeoTest extends TestCase
 
         $unconfirmed = self::ofType(self::graph($this->get('/events/christmas-outreach-2025')->body()), 'Event')[0];
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $unconfirmed['startDate'], 'Date only while the time is not confirmed.');
-        $this->assertSame('Venue to be confirmed', $unconfirmed['location']['name']);
+        // The venue is not confirmed, so only the town is given.
+        $this->assertSame('Uromi', $unconfirmed['location']['name']);
+        $this->assertSame('Uromi', $unconfirmed['location']['address']['addressLocality']);
+
+        $id = Event::adminSave(null, ['title' => 'Unknown Place Event', 'slug' => 'unknown-place-event', 'starts_at' => '2027-03-01 00:00:00', 'venue_confirmed' => 0, 'time_confirmed' => 0]);
+        try {
+            $unknown = self::ofType(self::graph($this->get('/events/unknown-place-event')->body()), 'Event')[0];
+            $this->assertSame('Venue to be confirmed', $unknown['location']['name']);
+            $this->assertArrayNotHasKey('addressLocality', $unknown['location']['address']);
+        } finally {
+            Event::adminDelete($id);
+        }
     }
 
     public function testNewsAndVideosHaveTheirOwnTypes(): void

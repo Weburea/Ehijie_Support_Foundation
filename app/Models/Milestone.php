@@ -37,12 +37,6 @@ final class Milestone extends Model
      */
     public static function formatDate(string $date, string $precision): string
     {
-        $time = strtotime($date) ?: time();
-
-        return match ($precision) {
-            'year' => date('Y', $time),
-            'month' => date('F Y', $time),
-            default => date('j F Y', $time),
-        };
+        return known_date($date, $precision);
     }
 }

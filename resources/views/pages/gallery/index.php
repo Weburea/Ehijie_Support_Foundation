@@ -7,7 +7,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
 
 $featured = $albums[0] ?? null;
 $others = array_slice($albums, 1);
-$month = static fn (?string $date): string => $date ? date('F Y', strtotime($date) ?: time()) : '';
+$when = static fn (array $album): string => known_date($album['happened_on'], (string) $album['date_precision']);
 $count = static fn (array $album): string => (int) $album['photo_count'] . ((int) $album['photo_count'] === 1 ? ' photo' : ' photos');
 ?>
 <?= $this->partial('partials/page-header', [
@@ -35,7 +35,7 @@ $count = static fn (array $album): string => (int) $album['photo_count'] . ((int
                 <span class="pill absolute left-4 top-4 bg-amber text-ink">Latest album</span>
             </div>
             <div class="flex flex-col p-6 sm:p-10 lg:col-span-5">
-                <p class="eyebrow text-leaf"><?= e($month($featured['happened_on'])) ?></p>
+                <p class="eyebrow text-leaf"><?= e($when($featured)) ?></p>
                 <h2 id="featured-album" class="heading-section mt-3 text-[clamp(1.75rem,1.3rem+1.6vw,2.75rem)]"><?= e($featured['title']) ?></h2>
                 <p class="mt-3 text-cream/85"><?= e($count($featured)) ?></p>
                 <?php if ($featured['previews'] !== []): ?>
@@ -72,7 +72,9 @@ $count = static fn (array $album): string => (int) $album['photo_count'] . ((int
                                     <span class="pill bg-ink/5"><?= e($count($album)) ?></span>
                                 </div>
                                 <h3 class="heading-title mt-3 group-hover:text-love"><?= e($album['title']) ?></h3>
-                                <p class="mt-1 text-ink/70"><?= e($month($album['happened_on'])) ?></p>
+                                <?php if ($album['date_precision'] !== 'year'): ?>
+                                    <p class="mt-1 text-ink/70"><?= e($when($album)) ?></p>
+                                <?php endif ?>
                                 <?php if ($album['previews'] !== []): ?>
                                     <ul class="mt-5 flex gap-2" aria-hidden="true">
                                         <?php foreach (array_slice($album['previews'], 0, 4) as $photo): ?>

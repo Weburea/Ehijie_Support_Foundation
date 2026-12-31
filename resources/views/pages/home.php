@@ -15,6 +15,7 @@
 /** @var list<array<string, mixed>> $photos */
 /** @var array<string, mixed>|null $video */
 /** @var list<array<string, mixed>> $posts */
+/** @var string $calling */
 
 use App\Models\Milestone;
 use App\Models\Program;
@@ -102,6 +103,17 @@ $statusClass = [
             <p class="eyebrow text-love">Who we are</p>
             <h2 id="who-heading" class="heading-section mt-3">Love must be seen in action</h2>
             <p class="mt-6 text-lg leading-relaxed text-ink/85 sm:text-xl"><?= e($page['intro'] ?? '') ?></p>
+
+            <?php if ($calling !== ''): ?>
+                <figure class="mt-8 border-l-4 border-love pl-5">
+                    <blockquote class="font-display text-lg font-bold leading-snug text-forest [font-stretch:112%]">
+                        <p><?= e($calling) ?></p>
+                    </blockquote>
+                    <figcaption class="mt-3">
+                        <a href="<?= e(url('/about#calling')) ?>" class="link-arrow">Our divine vision and mission <?= icon('arrow-right', 'size-5') ?></a>
+                    </figcaption>
+                </figure>
+            <?php endif ?>
 
             <ul class="mt-8 grid gap-3 sm:grid-cols-2">
                 <?php foreach ($pillars as $i => $pillar): ?>
@@ -198,13 +210,14 @@ $statusClass = [
 
 <?php // 6. Recent work: vertical on phones, swipeable on tablets, a row on desktop ?>
 <?php if ($timeline !== []): ?>
+    <?php $fourAcross = count($timeline) >= 4 ?>
     <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading">
         <div class="container-site">
             <p class="eyebrow text-love">Recent work</p>
-            <h2 id="timeline-heading" class="heading-section mt-3">Christmas outreach, year by year</h2>
+            <h2 id="timeline-heading" class="heading-section mt-3">Our outreaches, year by year</h2>
         </div>
         <?php // A line runs through the years: down the side on phones, across on larger screens ?>
-        <ol data-motion="timeline" class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible">
+        <ol data-motion="timeline" class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid <?= $fourAcross ? 'lg:grid-cols-4' : 'lg:grid-cols-3' ?> lg:gap-8 lg:overflow-visible">
             <?php foreach ($timeline as $i => $entry): ?>
                 <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
                 <?php $isLatest = $i === array_key_last($timeline) ?>
@@ -215,7 +228,7 @@ $statusClass = [
                     <article class="card h-full transition-transform duration-300 hover:-translate-y-1">
                         <div class="relative">
                             <?php if ($cover !== null): ?>
-                                <?= media_img($cover, '(min-width: 1024px) 33vw, (min-width: 640px) 22rem, 90vw', 'aspect-[4/3] w-full object-cover') ?>
+                                <?= media_img($cover, ($fourAcross ? '(min-width: 1024px) 25vw' : '(min-width: 1024px) 33vw') . ', (min-width: 640px) 22rem, 90vw', 'aspect-[4/3] w-full object-cover') ?>
                             <?php else: ?>
                                 <div class="pattern-block-grid aspect-[4/3]"></div>
                             <?php endif ?>

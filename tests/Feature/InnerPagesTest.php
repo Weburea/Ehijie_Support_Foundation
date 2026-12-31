@@ -91,7 +91,35 @@ final class InnerPagesTest extends TestCase
         $body = $this->get('/events/opoji-community-christmas-outreach-2026')->body();
 
         $this->assertStringContainsString('Iki Opoji Town Hall, Opoji', $body);
-        $this->assertStringContainsString('Venue to be confirmed', $this->get('/events/christmas-outreach-2025')->body());
+
+        // The 2025 venue is not known, only the town.
+        $body = $this->get('/events/christmas-outreach-2025')->body();
+        $this->assertStringContainsString('Uromi', $body);
+        $this->assertStringNotContainsString('Venue to be confirmed', $body);
+
+        $this->assertSame('Venue to be confirmed', event_place(['venue' => 'A Hall', 'venue_confirmed' => 0, 'address' => '']));
+    }
+
+    public function testAnAlbumWithOnlyAKnownYearShowsTheYear(): void
+    {
+        $index = $this->get('/gallery')->body();
+        $this->assertStringContainsString('Visit to Little Saints Orphanage Home', $index);
+        $this->assertStringNotContainsString('January 2024', $index);
+
+        $album = $this->get('/gallery/little-saints-orphanage-visit-2024')->body();
+        $this->assertStringContainsString('<p class="eyebrow mt-6 text-love">2024</p>', $album);
+    }
+
+    public function testHomeLinksTheDivineVisionToTheAboutPage(): void
+    {
+        $home = $this->get('/')->body();
+        $this->assertStringContainsString('established by God to bring hope and the love of Christ', $home);
+        $this->assertStringContainsString('href="' . url('/about#calling') . '"', $home);
+
+        $about = $this->get('/about')->body();
+        $this->assertStringContainsString('id="calling"', $about);
+        $this->assertStringContainsString('To eradicate poverty in Africa.', $about);
+        $this->assertStringContainsString('To God be all the glory.', $about);
     }
 
     public function testLegalPagesListTheirSectionsAndLinkWithinTheSite(): void

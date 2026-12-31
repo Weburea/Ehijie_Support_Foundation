@@ -24,6 +24,7 @@ final class HomeController extends Controller
     {
         $row = Page::findByKey('home') ?? [];
         $page = $row['fields'] ?? [];
+        $about = Page::fields('about');
 
         $pillars = array_map(static function (array $service): array {
             $service['programs'] = Program::forService((int) $service['id']);
@@ -57,7 +58,9 @@ final class HomeController extends Controller
             'page' => $page,
             'whoImages' => array_values(array_filter(array_map($find, $whoIds))),
             'widowsSlides' => array_values(array_filter(array_map($find, $slideIds))),
-            'values' => array_slice(array_column(Page::fields('about')['values'] ?? [], 0), 0, 6),
+            'values' => array_slice(array_column($about['values'] ?? [], 0), 0, 6),
+            // The first line of the Divine Vision, which links to the full text on About.
+            'calling' => is_string($about['divine_vision'][0] ?? null) ? $about['divine_vision'][0] : '',
             'widowsHeartImage' => $find($page['widows_heart_image'] ?? null),
             'getInvolvedImage' => $find($page['get_involved_image'] ?? null),
             'pillars' => $pillars,

@@ -142,7 +142,9 @@ final class ApiTest extends TestCase
             $this->assertSame(200, $response->status(), $uri);
             $this->assertArrayHasKey('meta', $this->json($response), $uri);
         }
-        $this->assertSame('December 2024', $this->json($this->api('/milestones'))['data'][0]['date_label']);
+        $milestones = $this->json($this->api('/milestones'))['data'];
+        $this->assertSame('2024', $milestones[0]['date_label']);
+        $this->assertSame('December 2024', $milestones[1]['date_label']);
     }
 
     public function testOutputListsOnlyNamedFields(): void

@@ -4,7 +4,7 @@ Two kinds of test protect the site. Run both before every release.
 
 | | What it does | Time |
 | --- | --- | --- |
-| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 188 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
+| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 191 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
 | **Browser check** (`tests/browser`) | Opens the site in Chrome and uses it like a visitor and an admin: every page, link, image and form, then real work in the admin. | 3 to 4 minutes |
 
 ## 1. PHPUnit
@@ -91,7 +91,7 @@ with 429 (the check says so). Wait, or empty `storage/cache/throttle` on the tes
 
 ## Latest results: 31 December 2026
 
-- PHPUnit: **188 tests pass.**
+- PHPUnit: **191 tests pass.**
 - Browser check: **32 of 32 checks pass**:
   - 33 public pages
   - 70 links, 55 images, 210 in-page links

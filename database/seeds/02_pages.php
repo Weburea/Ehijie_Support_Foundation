@@ -34,6 +34,20 @@ return static function (Seeder $db): void {
                 'The Foundation’s priority groups include widows, orphans, vulnerable children, disadvantaged families, low-income households, underserved rural communities and young people who face barriers to education, economic participation and digital opportunity.',
                 'Our approach recognises that immediate relief and long-term development are connected. Food, clothing and essential supplies can ease hardship today; education, skills, entrepreneurship, technology and strong community partnerships can help create better opportunities for tomorrow.',
             ],
+            // From the foundation's "Divine Vision and Mission" (shared 31 December 2026), word for word.
+            'divine_vision' => [
+                'Ehijie Ebhodaghe Love Support Foundation is an organisation established by God to bring hope and the love of Christ to the poor, the hungry, the battered, the tattered and the hurt.',
+                'To bring the love of God and hope for the future to those who have lost hope, restoring their hope and bringing unity into the body of Christ while advancing God’s Kingdom.',
+            ],
+            'divine_mission' => [
+                'To demonstrate the love of Christ to the poor, the hungry and the hurting.',
+                'To restore hope to those who have lost hope.',
+                'To bring unity into the body of Christ.',
+                'To advance God’s Kingdom through various endeavours.',
+                'To eradicate poverty in Africa.',
+                'To become an instrument that God uses in promoting His love and His hope from generation to generation.',
+            ],
+            'divine_closing' => ['Thank You, Jesus. Thank You, Lord.', 'To God be all the glory.'],
             'vision' => 'A world where love restores dignity, opportunity transforms lives and every generation has the power to thrive.',
             'vision_detail' => 'We envision compassionate and inclusive communities in which widows, orphans, vulnerable children and disadvantaged families can access care, education and opportunities; and in which young Africans are equipped to become creators, innovators, entrepreneurs and leaders in the global economy.',
             'mission' => 'To demonstrate the power of love through humanitarian service, community development, education, digital innovation, youth empowerment and sustainable economic opportunities.',

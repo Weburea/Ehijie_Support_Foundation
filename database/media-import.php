@@ -21,8 +21,9 @@ return [
     'albums' => [
         'christmas-outreach-2025' => [
             'folder' => 'database/media/photos/2025-outreach',
-            'cover' => 'DSC6118.jpg',
+            'cover' => '2025-banner.jpg',
             'photos' => [
+                ['2025-banner.jpg', 'The 2025 Christmas Outreach banner of the Jeffwise African Youth Digital Initiative, with the theme The Widows’ Heart and Ehijie Ebhodaghe as convener', 'center'],
                 ['DSC6120.jpg', 'A smiling woman receives a food pack at the 2025 Christmas Outreach', 'left'],
                 ['DSC6080.jpg', 'Volunteers setting out food packs before the 2025 Christmas Outreach', 'center'],
                 ['DSC6058.jpg', 'Guests seated in the front row at the 2025 Christmas Outreach', 'center'],
@@ -68,6 +69,18 @@ return [
             'cover' => '2024-banner.jpg',
             'photos' => [
                 ['2024-banner.jpg', 'A volunteer beside the 2024 Christmas Outreach banner of the Jeffwise African Youth Digital Initiative', 'top'],
+                ['2024-team.jpg', 'Five team members in matching black T-shirts at the 2024 Christmas Outreach', 'center'],
+                ['2024-orphanage.jpg', 'The team with children and donated food outside an orphanage during the 2024 Christmas Outreach', 'center'],
+            ],
+        ],
+        'little-saints-orphanage-visit-2024' => [
+            'folder' => 'database/media/photos/2024-little-saints',
+            'cover' => 'little-saints-01.jpg',
+            'photos' => [
+                ['little-saints-01.jpg', 'The team with children and donated food in front of the Little Saints Orphanage Home in Lagos', 'center'],
+                ['little-saints-02.jpg', 'Four team members beside the food brought to the Little Saints Orphanage Home', 'center'],
+                ['little-saints-04.jpg', 'Children of the Little Saints Orphanage Home with the donated food', 'center'],
+                ['little-saints-03.jpg', 'Food for the children set out in front of the Little Saints Orphanage Home sign', 'center'],
             ],
         ],
     ],

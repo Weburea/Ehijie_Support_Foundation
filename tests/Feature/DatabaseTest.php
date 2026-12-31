@@ -72,8 +72,8 @@ final class DatabaseTest extends TestCase
         $this->assertSame(2, $this->rows('services'));
         $this->assertSame(6, $this->rows('programs'));
         $this->assertSame(2, $this->rows('events'));
-        $this->assertSame(3, $this->rows('albums'));
-        $this->assertSame(3, $this->rows('milestones'));
+        $this->assertSame(4, $this->rows('albums'));
+        $this->assertSame(4, $this->rows('milestones'));
         $this->assertSame(5, $this->rows('pages'));
     }
 
@@ -127,11 +127,24 @@ final class DatabaseTest extends TestCase
     {
         $timeline = Milestone::timeline();
 
-        $this->assertSame(['2024-12-01', '2025-12-20', '2026-12-18'], array_column($timeline, 'happened_on'));
-        $this->assertSame('December 2024', Milestone::formatDate($timeline[0]['happened_on'], $timeline[0]['date_precision']));
-        $this->assertSame('18 December 2026', Milestone::formatDate($timeline[2]['happened_on'], $timeline[2]['date_precision']));
-        $this->assertSame('christmas-outreach-2024', $timeline[0]['album_slug']);
-        $this->assertCount(3, Album::published());
+        $this->assertSame(['2024-01-01', '2024-12-01', '2025-12-20', '2026-12-18'], array_column($timeline, 'happened_on'));
+        $this->assertSame('2024', Milestone::formatDate($timeline[0]['happened_on'], $timeline[0]['date_precision']));
+        $this->assertSame('December 2024', Milestone::formatDate($timeline[1]['happened_on'], $timeline[1]['date_precision']));
+        $this->assertSame('18 December 2026', Milestone::formatDate($timeline[3]['happened_on'], $timeline[3]['date_precision']));
+        $this->assertSame('little-saints-orphanage-visit-2024', $timeline[0]['album_slug']);
+        $this->assertSame('christmas-outreach-2024', $timeline[1]['album_slug']);
+        $this->assertCount(4, Album::published());
+    }
+
+    public function testAlbumsShowOnlyTheKnownPartOfTheirDate(): void
+    {
+        $precision = array_column(Album::published(), 'date_precision', 'slug');
+
+        $this->assertSame('day', $precision['christmas-outreach-2025']);
+        $this->assertSame('month', $precision['christmas-outreach-2024']);
+        $this->assertSame('year', $precision['little-saints-orphanage-visit-2024']);
+        $this->assertSame('', known_date(null));
+        $this->assertSame('2024', known_date('2024-01-01', 'year'));
     }
 
     public function testPagesHoldProfileText(): void

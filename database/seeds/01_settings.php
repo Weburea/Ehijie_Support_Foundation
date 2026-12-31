@@ -17,7 +17,8 @@ return static function (Seeder $db): void {
         ['phone', '+234 000 000 0000', 'Phone', 'contact', true],
         ['whatsapp', '+234 000 000 0000', 'WhatsApp number', 'contact', true],
         ['address', '[Office address to be confirmed], Nigeria', 'Office address', 'contact', true],
-        ['youtube', 'https://www.youtube.com/@jeffwisemedia', 'YouTube (confirm this is the official channel)', 'social', true],
+        // The foundation's own channel, confirmed 31 December 2026.
+        ['youtube', 'https://www.youtube.com/@EhijieEbhodagheLoveFoundation', 'YouTube', 'social', false],
         ['facebook', '', 'Facebook', 'social', true],
         ['instagram', '', 'Instagram', 'social', true],
         ['linkedin', '', 'LinkedIn', 'social', true],

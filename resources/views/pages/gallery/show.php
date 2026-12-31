@@ -8,7 +8,7 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
 ?>
 <?= $this->partial('partials/page-header', [
     'title' => $album['title'],
-    'eyebrow' => ! empty($album['happened_on']) ? date('F Y', strtotime((string) $album['happened_on']) ?: time()) : 'Album',
+    'eyebrow' => known_date($album['happened_on'], (string) $album['date_precision']) ?: 'Album',
     'intro' => $album['description'] ?? '',
     'crumbs' => [['Gallery', '/gallery']],
 ]) ?>

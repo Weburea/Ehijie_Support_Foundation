@@ -23,6 +23,8 @@ final class AlbumController extends ResourceController
 {
     private const MAX_UPLOAD = 30;
 
+    private const PRECISION = ['day' => 'The exact day', 'month' => 'Only the month', 'year' => 'Only the year'];
+
     protected function path(): string
     {
         return 'gallery';
@@ -53,7 +55,7 @@ final class AlbumController extends ResourceController
             'rows' => array_map(fn (array $row): array => [
                 'cells' => [
                     'cover' => isset($covers[(int) $row['cover_id']]) ? ['image' => $covers[(int) $row['cover_id']]] : '',
-                    'title' => ['text' => $row['title'], 'sub' => $row['happened_on'] ? date('F Y', strtotime((string) $row['happened_on']) ?: time()) : ''],
+                    'title' => ['text' => $row['title'], 'sub' => known_date($row['happened_on'], (string) $row['date_precision'])],
                     'photos' => (string) Album::photoCount((int) $row['id']),
                     'shown' => (int) $row['is_published'] === 1 ? ['badge' => 'Shown', 'tone' => 'green'] : ['badge' => 'Hidden', 'tone' => 'grey'],
                 ],
@@ -69,8 +71,9 @@ final class AlbumController extends ResourceController
                 ['name' => 'title', 'label' => 'Name', 'required' => true, 'value' => $row['title'] ?? '', 'placeholder' => 'Christmas Outreach 2027'],
                 ['type' => 'row', 'fields' => [
                     ['name' => 'happened_on', 'label' => 'Date of the outreach', 'type' => 'date', 'value' => $row['happened_on'] ?? ''],
-                    ['name' => 'event_id', 'label' => 'Event', 'type' => 'select', 'int' => true, 'options' => Event::adminOptions('title', 'starts_at DESC'), 'value' => (string) ($row['event_id'] ?? '')],
+                    ['name' => 'date_precision', 'label' => 'How much of the date is known', 'type' => 'select', 'required' => true, 'options' => self::PRECISION, 'value' => $row['date_precision'] ?? 'month', 'hint' => '“Only the year” shows 2024. Pick any day in that year above.'],
                 ]],
+                ['name' => 'event_id', 'label' => 'Event', 'type' => 'select', 'int' => true, 'options' => Event::adminOptions('title', 'starts_at DESC'), 'value' => (string) ($row['event_id'] ?? '')],
                 ['name' => 'description', 'label' => 'A few words about it', 'type' => 'textarea', 'rows' => 3, 'value' => $row['description'] ?? ''],
             ]],
             ['title' => 'On the website', 'fields' => [
@@ -87,6 +90,7 @@ final class AlbumController extends ResourceController
         return [
             'title' => 'required|string|max:190',
             'happened_on' => 'nullable|date',
+            'date_precision' => 'nullable|in:day,month,year',
             'event_id' => 'nullable|integer',
             'description' => 'nullable|string|max:2000',
             'is_published' => 'nullable|boolean',
@@ -99,6 +103,7 @@ final class AlbumController extends ResourceController
     {
         $data['slug'] = self::uniqueSlug($data['slug'], (string) $data['title'], $row !== null ? (int) $row['id'] : null, Album::adminSlugTaken(...));
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+        $data['date_precision'] = $data['date_precision'] ?? 'month';
 
         return $data;
     }

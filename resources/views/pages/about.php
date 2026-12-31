@@ -30,37 +30,89 @@ $this->extend('layouts/app', ['title' => $title, 'description' => $description])
     <?php endif ?>
 </section>
 
-<?php // Vision, mission, purpose ?>
-<?php // Vision, mission and purpose: each stands on its own, with room for a full explanation ?>
 <?php
+// What guides us, in two layers: the foundation's divine vision and mission in its
+// own words first, then how that is put into practice for communities and partners.
+$divineVision = array_values(array_filter((array) ($page['divine_vision'] ?? []), static fn ($p): bool => is_string($p) && $p !== ''));
+$divineMission = array_values(array_filter((array) ($page['divine_mission'] ?? []), static fn ($p): bool => is_string($p) && $p !== ''));
+$divineClosing = array_values(array_filter((array) ($page['divine_closing'] ?? []), static fn ($p): bool => is_string($p) && $p !== ''));
 $statements = array_values(array_filter([
     ['Vision', 'Where we are going', $page['vision'] ?? '', (array) ($page['vision_detail'] ?? [])],
     ['Mission', 'What we do every day', $page['mission'] ?? '', (array) ($page['mission_detail'] ?? [])],
     ['Purpose', 'Why we exist', $page['purpose'] ?? '', (array) ($page['purpose_detail'] ?? [])],
 ], static fn (array $s): bool => $s[2] !== ''));
 ?>
-<section class="pattern-medallion on-dark" aria-labelledby="vmp-heading">
+
+<?php if ($divineVision !== [] || $divineMission !== []): ?>
+    <?php // 1. The calling: the divine vision and mission, in the foundation's own words ?>
+    <section id="calling" class="pattern-medallion on-dark" aria-labelledby="divine-heading">
+        <div class="container-site section-space">
+            <div class="max-w-2xl">
+                <p class="eyebrow text-leaf">Our calling</p>
+                <h2 id="divine-heading" class="heading-section mt-3">Our divine vision and mission</h2>
+            </div>
+
+            <div class="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
+                <?php if ($divineVision !== []): ?>
+                    <article class="rounded-card bg-forest-deep/85 p-6 backdrop-blur-sm sm:p-10 lg:col-span-5" aria-labelledby="divine-vision-heading">
+                        <h3 id="divine-vision-heading" class="eyebrow text-amber">Our divine vision</h3>
+                        <?php foreach ($divineVision as $i => $paragraph): ?>
+                            <p class="<?= $i === 0 ? 'mt-5 font-display text-2xl font-bold leading-snug [font-stretch:108%] sm:text-[1.75rem]' : 'mt-6 text-lg leading-relaxed text-cream/85' ?>"><?= e($paragraph) ?></p>
+                        <?php endforeach ?>
+                    </article>
+                <?php endif ?>
+
+                <?php if ($divineMission !== []): ?>
+                    <article class="rounded-card bg-forest-deep/85 p-6 backdrop-blur-sm sm:p-10 <?= $divineVision !== [] ? 'lg:col-span-7' : 'lg:col-span-12' ?>" aria-labelledby="divine-mission-heading">
+                        <h3 id="divine-mission-heading" class="eyebrow text-amber">Our divine mission</h3>
+                        <ol class="mt-5 divide-y divide-cream/15">
+                            <?php foreach ($divineMission as $i => $item): ?>
+                                <li class="flex items-start gap-4 py-4 first:pt-0 last:pb-0 sm:gap-5">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-amber font-display font-bold text-amber [font-stretch:125%]" aria-hidden="true"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
+                                    <span class="pt-1.5 text-lg leading-snug sm:text-xl"><?= e($item) ?></span>
+                                </li>
+                            <?php endforeach ?>
+                        </ol>
+                    </article>
+                <?php endif ?>
+            </div>
+
+            <?php if ($divineClosing !== []): ?>
+                <div class="mx-auto mt-12 max-w-2xl text-center">
+                    <div class="pattern-strip mx-auto h-3 w-40 rounded-full" aria-hidden="true"></div>
+                    <?php foreach ($divineClosing as $line): ?>
+                        <p class="mt-4 font-display text-xl font-bold text-amber [font-stretch:110%] sm:text-2xl"><?= e($line) ?></p>
+                    <?php endforeach ?>
+                </div>
+            <?php endif ?>
+        </div>
+    </section>
+<?php endif ?>
+
+<?php // 2. In practice: vision, mission and purpose for communities and partners, each standing on its own ?>
+<section class="bg-paper" aria-labelledby="vmp-heading">
     <div class="container-site section-space">
         <div class="max-w-2xl">
-            <p class="eyebrow text-leaf">What guides us</p>
-            <h2 id="vmp-heading" class="heading-section mt-3">Our vision, mission and purpose</h2>
+            <p class="eyebrow text-love">In practice</p>
+            <h2 id="vmp-heading" class="heading-section mt-3">How we put it into practice</h2>
+            <p class="mt-4 text-lg text-ink/80">Our vision, mission and purpose for the communities we serve and the partners we work with.</p>
         </div>
 
         <div class="mt-12 space-y-6 sm:space-y-8">
             <?php foreach ($statements as $i => [$label, $lead, $statement, $details]): ?>
-                <article class="grid gap-6 rounded-card bg-forest-deep/85 p-6 backdrop-blur-sm sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+                <article class="grid gap-6 rounded-card bg-white p-6 ring-1 ring-ink/10 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
                     <header class="lg:col-span-4">
-                        <span class="flex size-14 items-center justify-center rounded-full border-2 border-amber font-display text-xl font-bold text-amber [font-stretch:125%]"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
+                        <span class="flex size-14 items-center justify-center rounded-full border-2 border-love font-display text-xl font-bold text-love [font-stretch:125%]"><?= e(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                         <h3 class="heading-section mt-5 text-[clamp(2rem,1.5rem+1.8vw,3rem)]"><?= e($label) ?></h3>
-                        <p class="mt-2 font-semibold text-leaf"><?= e($lead) ?></p>
+                        <p class="mt-2 font-semibold text-forest"><?= e($lead) ?></p>
                     </header>
-                    <div class="lg:col-span-8 lg:border-l lg:border-cream/15 lg:pl-12">
+                    <div class="lg:col-span-8 lg:border-l lg:border-ink/10 lg:pl-12">
                         <p class="font-display text-xl font-bold leading-snug [font-stretch:108%] sm:text-2xl lg:text-[1.75rem] lg:leading-snug">
-                            <span class="text-amber" aria-hidden="true">“</span><?= e($statement) ?><span class="text-amber" aria-hidden="true">”</span>
+                            <span class="text-love" aria-hidden="true">“</span><?= e($statement) ?><span class="text-love" aria-hidden="true">”</span>
                         </p>
                         <?php foreach ($details as $paragraph): ?>
                             <?php if (is_string($paragraph) && $paragraph !== ''): ?>
-                                <p class="mt-5 max-w-[68ch] text-lg leading-relaxed text-cream/85"><?= e($paragraph) ?></p>
+                                <p class="mt-5 max-w-[68ch] text-lg leading-relaxed text-ink/80"><?= e($paragraph) ?></p>
                             <?php endif ?>
                         <?php endforeach ?>
                     </div>

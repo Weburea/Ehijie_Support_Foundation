@@ -233,6 +233,26 @@ if (! function_exists('event_date')) {
     }
 }
 
+if (! function_exists('known_date')) {
+    /**
+     * "18 December 2026", "December 2024" or "2024", depending on how much of the
+     * date is known (day, month or year). Used by the timeline and the albums.
+     */
+    function known_date(?string $date, string $precision = 'day'): string
+    {
+        if ($date === null || $date === '') {
+            return '';
+        }
+        $time = strtotime($date) ?: time();
+
+        return match ($precision) {
+            'year' => date('Y', $time),
+            'month' => date('F Y', $time),
+            default => date('j F Y', $time),
+        };
+    }
+}
+
 if (! function_exists('rich_text')) {
     /**
      * Stored rich text (program descriptions, news stories), cleaned by HTML Purifier

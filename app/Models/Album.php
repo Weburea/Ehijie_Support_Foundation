@@ -120,6 +120,11 @@ final class Album extends Model
         );
     }
 
+    public static function movePhotoToFront(int $albumId, int $mediaId): void
+    {
+        static::execute('UPDATE album_photos SET sort_order = 0 WHERE album_id = ? AND media_id = ?', [$albumId, $mediaId]);
+    }
+
     public static function photoCount(int $albumId): int
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM album_photos WHERE album_id = ?', [$albumId])['n'] ?? 0);

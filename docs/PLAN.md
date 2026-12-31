@@ -567,7 +567,7 @@ The domain, hosting and official email do not exist yet. Build with the values b
 | phone | +234 000 000 0000 |
 | whatsapp | +234 000 000 0000 |
 | address | \[Office address to be confirmed\], Nigeria |
-| youtube | https://www.youtube.com/@jeffwisemedia (confirm this is the official channel) |
+| youtube | Confirmed on 31 December 2026: https://www.youtube.com/@EhijieEbhodagheLoveFoundation (no longer a dummy) |
 | facebook, instagram, linkedin, tiktok, x | Empty, and the icon stays hidden |
 | registration\_number | Empty, and the line stays hidden |
 | impact figures | None, and the section stays hidden |

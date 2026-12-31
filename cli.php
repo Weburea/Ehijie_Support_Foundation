@@ -133,7 +133,9 @@ try {
 
                     Album::addPhoto((int) $album['id'], (int) $media['id']);
                     if ($name === $albumImport['cover']) {
+                        // The cover also opens the album.
                         Album::setCover((int) $album['id'], (int) $media['id']);
+                        Album::movePhotoToFront((int) $album['id'], (int) $media['id']);
                     }
                 }
             }

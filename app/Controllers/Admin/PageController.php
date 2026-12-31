@@ -110,6 +110,9 @@ final class PageController extends ResourceController
             'about' => [
                 'intro' => 'required|string|max:800',
                 'story' => 'nullable|string|max:6000',
+                'divine_vision' => 'nullable|string|max:3000',
+                'divine_mission' => 'nullable|string|max:3000',
+                'divine_closing' => 'nullable|string|max:400',
                 'vision' => 'required|string|max:400',
                 'vision_detail' => 'nullable|string|max:3000',
                 'mission' => 'required|string|max:400',
@@ -142,7 +145,11 @@ final class PageController extends ResourceController
     {
         foreach ($this->fieldsWith('list', $row) as $name => $kind) {
             if (array_key_exists($name, $data)) {
-                $data[$name] = $kind === 'pairs' ? self::toPairs((string) $data[$name]) : self::toParagraphs((string) $data[$name]);
+                $data[$name] = match ($kind) {
+                    'pairs' => self::toPairs((string) $data[$name]),
+                    'lines' => self::toLines((string) $data[$name]),
+                    default => self::toParagraphs((string) $data[$name]),
+                };
             }
         }
 
@@ -242,6 +249,8 @@ final class PageController extends ResourceController
         $pairs = static fn (string $name): string => implode("\n", array_map(static fn ($pair): string => is_array($pair) ? implode(': ', $pair) : (string) $pair, (array) ($row[$name] ?? [])));
         $paragraphHint = 'Leave an empty line between paragraphs.';
         $pairHint = 'One per line: the name, a colon, then the description.';
+        $lines = static fn (string $name): string => implode("
+", array_map('strval', (array) ($row[$name] ?? [])));
 
         return [
             [
@@ -253,8 +262,17 @@ final class PageController extends ResourceController
                 ],
             ],
             [
+                'title' => 'Divine vision and mission',
+                'description' => 'The foundation’s calling, in its own words. Shown first, on the green band.',
+                'fields' => [
+                    ['name' => 'divine_vision', 'label' => 'Our divine vision', 'type' => 'textarea', 'rows' => 6, 'list' => 'paragraphs', 'value' => $paragraphs('divine_vision'), 'hint' => $paragraphHint . ' The first paragraph is shown large.'],
+                    ['name' => 'divine_mission', 'label' => 'Our divine mission', 'type' => 'textarea', 'rows' => 7, 'list' => 'lines', 'value' => $lines('divine_mission'), 'hint' => 'One point per line. They are numbered on the page.'],
+                    ['name' => 'divine_closing', 'label' => 'Closing words', 'type' => 'textarea', 'rows' => 2, 'list' => 'lines', 'value' => $lines('divine_closing'), 'hint' => 'One line each, such as “To God be all the glory.”'],
+                ],
+            ],
+            [
                 'title' => 'Vision, mission and purpose',
-                'description' => 'One short statement each, then a fuller explanation.',
+                'description' => 'How the calling is put into practice, for communities and partners. One short statement each, then a fuller explanation.',
                 'fields' => [
                     ['name' => 'vision', 'label' => 'Vision', 'type' => 'textarea', 'rows' => 2, 'required' => true, 'value' => $v('vision')],
                     ['name' => 'vision_detail', 'label' => 'Vision explained', 'type' => 'textarea', 'rows' => 4, 'list' => 'paragraphs', 'value' => $paragraphs('vision_detail'), 'hint' => $paragraphHint],
@@ -330,6 +348,14 @@ final class PageController extends ResourceController
         }
 
         return $found;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function toLines(string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', $text) ?: []), static fn (string $line): bool => $line !== ''));
     }
 
     /**
