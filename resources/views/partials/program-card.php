@@ -15,7 +15,7 @@ $statusClass = [
     <?php if (! empty($image)): ?>
         <?= media_img($image, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', 'aspect-[16/10] w-full object-cover') ?>
     <?php else: ?>
-        <div class="<?= $program['status'] === 'active' || $program['status'] === 'yearly' ? 'pattern-block-grid' : 'pattern-cloths' ?> aspect-[16/10]" aria-hidden="true"></div>
+        <?= $this->partial('partials/program-cover', ['program' => $program, 'class' => 'aspect-[16/10]']) ?>
     <?php endif ?>
     <div class="flex flex-1 flex-col p-6">
         <span class="pill self-start <?= e($statusClass) ?>"><?= e(Program::statusLabel((string) $program['status'])) ?></span>

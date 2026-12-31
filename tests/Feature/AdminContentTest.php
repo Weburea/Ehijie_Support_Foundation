@@ -276,6 +276,42 @@ final class AdminContentTest extends TestCase
         $this->assertStringContainsString('Second paragraph.', $this->get('/about')->body());
     }
 
+    public function testTheHomePhotoChoicesCanBeSavedAndCleared(): void
+    {
+        // Found by the browser check: with photos chosen, the Home page could not be saved.
+        $ids = [];
+        foreach (['who-one.jpg', 'who-two.jpg'] as $name) {
+            $ids[] = \App\Services\ImageUploader::store($this->photo($name)->path(), $name, 'A photo for the home page test', 'center', null);
+        }
+        $this->signIn('editor');
+        $home = Page::findByKey('home');
+        $fields = $home['fields'];
+        $required = [
+            'hero_heading' => $fields['hero_heading'],
+            'intro' => $fields['intro'],
+            'widows_heart_heading' => $fields['widows_heart_heading'],
+            'get_involved_heading' => $fields['get_involved_heading'],
+        ];
+
+        $form = $this->get('/manage/pages/' . $home['id'] . '/edit')->body();
+        $this->assertStringContainsString('name="who_images[]"', $form);
+        $this->assertStringContainsString('name="widows_heart_slides[]"', $form);
+
+        $this->post('/manage/pages/' . $home['id'], $required + ['who_images' => array_map('strval', $ids), 'widows_heart_slides' => [(string) $ids[1]]]);
+        $saved = Page::fields('home');
+        $this->assertSame($ids, $saved['who_images']);
+        $this->assertSame([$ids[1]], $saved['widows_heart_slides']);
+
+        $this->post('/manage/pages/' . $home['id'], $required);
+        $this->assertSame([], Page::fields('home')['who_images'], 'Unticking every photo clears the choice.');
+
+        foreach ($ids as $id) {
+            foreach (\App\Models\Media::find($id)['sizes'] as $file) {
+                @unlink(base_path('public/' . $file));
+            }
+        }
+    }
+
     public function testApprovingAPolicyClearsTheReviewFlag(): void
     {
         $this->signIn('editor');

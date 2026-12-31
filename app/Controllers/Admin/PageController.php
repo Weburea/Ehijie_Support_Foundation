@@ -203,7 +203,7 @@ final class PageController extends ResourceController
                 'description' => 'The introduction under the video, with its photos.',
                 'fields' => [
                     ['name' => 'intro', 'label' => 'Introduction', 'type' => 'textarea', 'rows' => 5, 'required' => true, 'value' => $v('intro')],
-                    ['name' => 'who_images', 'label' => 'Photos', 'type' => 'media-multi', 'options' => $photos, 'value' => array_map('strval', (array) ($row['who_images'] ?? [])), 'hint' => 'Choose two or three.'],
+                    ['name' => 'who_images[]', 'label' => 'Photos', 'type' => 'media-multi', 'options' => $photos, 'value' => array_map('strval', (array) ($row['who_images'] ?? [])), 'hint' => 'Choose two or three.'],
                 ],
             ],
             [
@@ -215,7 +215,7 @@ final class PageController extends ResourceController
                     ['name' => 'widows_heart_text', 'label' => 'Paragraph', 'type' => 'textarea', 'rows' => 4, 'value' => $v('widows_heart_text')],
                     ['name' => 'widows_heart_scripture', 'label' => 'Scripture reference', 'value' => $v('widows_heart_scripture'), 'hint' => 'For example Job 29:13.'],
                     ['name' => 'widows_heart_image', 'label' => 'Main photo', 'type' => 'media', 'options' => $photos, 'value' => $v('widows_heart_image')],
-                    ['name' => 'widows_heart_slides', 'label' => 'Slideshow photos', 'type' => 'media-multi', 'options' => $photos, 'value' => array_map('strval', (array) ($row['widows_heart_slides'] ?? [])), 'hint' => 'They change every few seconds. Choose three to six.'],
+                    ['name' => 'widows_heart_slides[]', 'label' => 'Slideshow photos', 'type' => 'media-multi', 'options' => $photos, 'value' => array_map('strval', (array) ($row['widows_heart_slides'] ?? [])), 'hint' => 'They change every few seconds. Choose three to six.'],
                 ],
             ],
             [

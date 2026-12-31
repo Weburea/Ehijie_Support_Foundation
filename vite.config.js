@@ -26,10 +26,28 @@ const alpineSkipGlobals = {
     },
 };
 
+// Trix adds its base styles in a <style> tag when the editor first loads. The site's
+// security policy blocks inline styles (a console error on every admin page), and the
+// same rules are already in resources/css/admin.css, so Trix is told not to add them.
+const trixNoInlineStyle = {
+    name: 'trix-no-inline-style',
+    transform(code, id) {
+        if (!/[\\/]trix[\\/]dist[\\/][^\\/]+\.js$/.test(id)) {
+            return null;
+        }
+        const patched = code.replace(/(\w+)=function\((\w),(\w)\)\{\w+\(\2\)\.textContent=\3\.replace\(\/%t\/g,\2\)\}/, '$1=function(){}');
+        if (patched === code) {
+            this.warn('Trix: the style insertion was not found; check trixNoInlineStyle in vite.config.js.');
+        }
+
+        return { code: patched, map: null };
+    },
+};
+
 // Builds into public/assets/build with a manifest that asset() reads.
 // Node is only used here, on a developer's computer. The live server never runs it.
 export default defineConfig({
-    plugins: [tailwindcss(), alpineSkipGlobals],
+    plugins: [tailwindcss(), alpineSkipGlobals, trixNoInlineStyle],
     publicDir: false,
     base: './',
     build: {

@@ -280,7 +280,8 @@ abstract class ResourceController extends AdminController
         foreach ($sections as $section) {
             foreach ($section['fields'] as $field) {
                 foreach (($field['type'] ?? '') === 'row' ? $field['fields'] : [$field] as $inner) {
-                    $list[(string) $inner['name']] = $inner;
+                    // "photos[]" is sent as a list called "photos".
+                    $list[str_replace('[]', '', (string) $inner['name'])] = $inner;
                 }
             }
         }

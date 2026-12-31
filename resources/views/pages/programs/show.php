@@ -42,7 +42,7 @@ $statusNote = [
         <?php if ($image !== null): ?>
             <?= media_img($image, '(min-width: 1024px) 40vw, 100vw', 'aspect-[4/3] w-full rounded-card object-cover') ?>
         <?php else: ?>
-            <div class="pattern-block-grid aspect-[4/3] rounded-card" aria-hidden="true"></div>
+            <?= $this->partial('partials/program-cover', ['program' => $program, 'class' => 'aspect-[4/3] rounded-card']) ?>
         <?php endif ?>
         <div class="mt-6 rounded-card bg-forest p-6 on-dark">
             <h2 class="heading-title">Support this program</h2>
