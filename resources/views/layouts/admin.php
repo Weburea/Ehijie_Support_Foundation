@@ -46,15 +46,26 @@ $initials = $user !== null ? strtoupper(implode('', array_map(static fn ($w) => 
 <body class="adm-canvas min-h-screen">
 <?php if (! empty($guest) || $user === null): ?>
     <main id="main" class="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-        <div class="flex flex-col px-5 py-8 sm:px-12 lg:px-16">
-            <a href="<?= e(url('/')) ?>" class="flex items-center gap-3">
-                <img src="<?= e(asset('assets/brand/logo-96.webp')) ?>" width="44" height="44" alt="" class="size-11">
-                <span class="leading-tight"><span class="block text-sm font-bold">Ehijie Ebhodaghe</span><span class="text-xs font-semibold text-love">Love Support Foundation</span></span>
-            </a>
-            <div class="my-auto w-full max-w-sm py-12">
-                <?= $this->section('content') ?>
+        <?php // Sign-in screens: the form in a card, centred, on a softly lit background ?>
+        <div class="relative isolate flex flex-col overflow-hidden px-5 py-6 sm:px-10 lg:px-14">
+            <div class="pointer-events-none absolute -left-40 -top-40 -z-10 size-[26rem] rounded-full bg-amber/20 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-48 -right-32 -z-10 size-[30rem] rounded-full bg-love/10 blur-3xl" aria-hidden="true"></div>
+            <div class="flex items-center justify-between gap-4">
+                <a href="<?= e(url('/')) ?>" class="flex min-w-0 items-center gap-3">
+                    <img src="<?= e(asset('assets/brand/logo-96.webp')) ?>" width="44" height="44" alt="" class="size-11 shrink-0">
+                    <span class="leading-tight"><span class="block text-sm font-bold">Ehijie Ebhodaghe</span><span class="text-xs font-semibold text-love">Love Support Foundation</span></span>
+                </a>
+                <a href="<?= e(url('/')) ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink/60 hover:bg-white/70 hover:text-ink"><?= icon('arrow-left', 'size-4') ?><span class="hidden sm:inline">Back to the website</span><span class="sm:hidden">Website</span></a>
             </div>
-            <p class="text-xs text-ink/50">© <?= e(date('Y')) ?> Ehijie Ebhodaghe Love Support Foundation</p>
+            <div class="mx-auto my-auto w-full max-w-[27rem] py-10">
+                <div class="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_30px_70px_-30px_rgb(26_20_18/0.35)] ring-1 ring-ink/[0.08]">
+                    <div class="pattern-strip" aria-hidden="true"></div>
+                    <div class="p-7 sm:p-10">
+                        <?= $this->section('content') ?>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-xs text-ink/50">© <?= e(date('Y')) ?> Ehijie Ebhodaghe Love Support Foundation</p>
         </div>
         <div class="relative hidden overflow-hidden bg-ink lg:block" aria-hidden="true">
             <div class="pattern-block-grid absolute inset-0 opacity-90"></div>

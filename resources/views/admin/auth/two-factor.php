@@ -5,7 +5,7 @@ $this->extend('layouts/admin', ['title' => $title, 'guest' => true]);
 $admin = config('app.admin_path');
 ?>
 <span class="flex size-12 items-center justify-center rounded-xl bg-love/10 text-love"><?= icon('mail-open', 'size-6') ?></span>
-<h1 class="mt-5 font-display text-2xl font-bold [font-stretch:108%]">Check your email</h1>
+<h1 class="mt-5 font-display text-[1.75rem] font-bold leading-tight [font-stretch:110%]">Check your email</h1>
 <p class="mt-1.5 text-sm text-ink/60">We sent a 6-digit code to <strong class="text-ink"><?= e($user['email']) ?></strong>. It works for 10 minutes.</p>
 <div class="mt-7"><?= $this->partial('admin/partials/status') ?></div>
 <form method="post" action="<?= e(url($admin . '/two-factor')) ?>" class="grid gap-4" novalidate>
@@ -16,7 +16,7 @@ $admin = config('app.admin_path');
                class="adm-input mt-1.5 min-h-14 text-center font-mono text-2xl font-bold tracking-[0.5em]" <?= error('code') !== '' ? 'aria-invalid="true" aria-describedby="f-code-error"' : '' ?>>
         <?php if (error('code') !== ''): ?><p id="f-code-error" class="adm-error"><?= e(error('code')) ?></p><?php endif ?>
     </div>
-    <button type="submit" class="adm-btn adm-btn-primary min-h-11 w-full">Sign in</button>
+    <button type="submit" class="adm-btn adm-btn-primary min-h-12 w-full text-[0.9375rem]">Sign in</button>
 </form>
 <div class="mt-6 flex items-center justify-between gap-4 text-sm">
     <form method="post" action="<?= e(url($admin . '/two-factor/resend')) ?>">

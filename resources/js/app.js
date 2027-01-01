@@ -16,13 +16,14 @@ import cookieBanner from './components/cookie-banner.js';
 import seoPreview from './components/seo-preview.js';
 import photoUpload from './components/photo-upload.js';
 import outreaches from './components/outreaches.js';
+import passwordToggle from './components/password-toggle.js';
 
 // Lists the images in the build manifest so PHP views can use asset('resources/images/...').
 export const images = import.meta.glob('../images/**/*.webp', { eager: true, query: '?url', import: 'default' });
 
 document.documentElement.classList.add('js');
 
-[header, menu, tabs, countdown, lightbox, share, video, heroVideo, involveForm, adminNav, cookieBanner, seoPreview, photoUpload, outreaches].forEach((register) => register(Alpine));
+[header, menu, tabs, countdown, lightbox, share, video, heroVideo, involveForm, adminNav, cookieBanner, seoPreview, photoUpload, outreaches, passwordToggle].forEach((register) => register(Alpine));
 
 window.Alpine = Alpine;
 Alpine.start();
