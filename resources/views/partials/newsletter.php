@@ -38,11 +38,11 @@ $consentError = error('consent');
                         <p id="newsletter-email-error" class="font-semibold text-amber sm:col-span-2"><?= e($emailError) ?></p>
                     <?php endif ?>
                     <label class="flex items-start gap-3 text-sm text-cream/85 sm:col-span-2">
-                        <input type="checkbox" name="consent" value="1" required class="mt-0.5 size-5 shrink-0 accent-amber" <?= old('consent') !== '' ? 'checked' : '' ?>>
+                        <input type="checkbox" name="consent" value="1" required class="mt-0.5 size-5 shrink-0 accent-amber" <?= old('consent') !== '' ? 'checked' : '' ?> <?= $consentError !== '' ? 'aria-invalid="true" aria-describedby="newsletter-consent-error"' : '' ?>>
                         <span>I agree to receive emails from the foundation. <a href="<?= e(url('/privacy')) ?>" class="underline">Privacy Policy</a></span>
                     </label>
                     <?php if ($consentError !== ''): ?>
-                        <p class="font-semibold text-amber sm:col-span-2"><?= e($consentError) ?></p>
+                        <p id="newsletter-consent-error" class="font-semibold text-amber sm:col-span-2"><?= e($consentError) ?></p>
                     <?php endif ?>
                 </form>
             <?php endif ?>

@@ -75,7 +75,7 @@ final class MilestoneController extends ResourceController
                 ['name' => 'description', 'label' => 'Line under the title', 'value' => $row['description'] ?? '', 'placeholder' => 'The Widows’ Heart'],
                 ['type' => 'row', 'fields' => [
                     ['name' => 'happened_on', 'label' => 'Date', 'type' => 'date', 'required' => true, 'value' => $row['happened_on'] ?? ''],
-                    ['name' => 'date_precision', 'label' => 'How much of the date is known', 'type' => 'select', 'required' => true, 'options' => self::PRECISION, 'value' => $row['date_precision'] ?? 'day', 'hint' => '“Only the month” shows December 2024.'],
+                    ['name' => 'date_precision', 'label' => 'How much of the date is known', 'type' => 'choice', 'required' => true, 'options' => self::PRECISION, 'value' => $row['date_precision'] ?? 'day', 'hint' => '“Only the month” shows December 2024.'],
                 ]],
                 ['name' => 'location', 'label' => 'Place', 'value' => $row['location'] ?? ''],
             ]],

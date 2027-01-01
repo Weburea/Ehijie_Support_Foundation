@@ -51,6 +51,7 @@ $router->post('/get-involved', [GetInvolvedController::class, 'store'], ['thrott
 $router->post('/newsletter', [NewsletterController::class, 'store'], ['throttle:5,10']);
 $router->get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm']);
 $router->get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe']);
+$router->post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'leave'], ['throttle:10,10']);
 
 $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);

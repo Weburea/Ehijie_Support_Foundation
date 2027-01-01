@@ -10,6 +10,8 @@ use Core\Request;
 
 final class ProgramController extends ResourceController
 {
+    private const TONES = ['active' => 'green', 'yearly' => 'green', 'planned' => 'amber', 'to_confirm' => 'grey'];
+
     protected function path(): string
     {
         return 'programs';
@@ -42,7 +44,7 @@ final class ProgramController extends ResourceController
             $tabs[$id] = [$title, Program::adminSearch('', ['service_id' => (int) $id])['total']];
         }
 
-        $tones = ['active' => 'green', 'yearly' => 'green', 'planned' => 'amber', 'to_confirm' => 'grey'];
+        $tones = self::TONES;
 
         return [
             'total' => $result['total'],
@@ -66,7 +68,7 @@ final class ProgramController extends ResourceController
                 ['name' => 'title', 'label' => 'Name', 'required' => true, 'value' => $row['title'] ?? ''],
                 ['type' => 'row', 'fields' => [
                     ['name' => 'service_id', 'label' => 'Pillar', 'type' => 'select', 'required' => true, 'int' => true, 'options' => Service::adminOptions('title', 'sort_order'), 'value' => (string) ($row['service_id'] ?? '')],
-                    ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => Program::STATUS_LABELS, 'value' => $row['status'] ?? 'planned', 'hint' => 'Planned work is never shown as done.'],
+                    ['name' => 'status', 'label' => 'Status', 'type' => 'choice', 'required' => true, 'options' => Program::STATUS_LABELS, 'tones' => self::TONES, 'value' => $row['status'] ?? 'planned', 'hint' => 'Planned work is never shown as done.'],
                 ]],
                 ['name' => 'tagline', 'label' => 'Short line under the name', 'value' => $row['tagline'] ?? '', 'placeholder' => 'Bringing smiles, restoring dignity and renewing hope.'],
                 ['name' => 'slug', 'label' => 'Web address', 'value' => $row['slug'] ?? '', 'hint' => 'The end of the page address, such as widows-heart. Leave empty to make it from the name.'],

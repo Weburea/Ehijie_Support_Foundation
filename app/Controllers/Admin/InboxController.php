@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Models\Submission;
+use App\Models\SubmissionReply;
+use App\Models\Subscriber;
+use App\Services\Mailer;
+use App\Services\Settings;
 use App\Services\SubmissionText;
 use Core\Exceptions\NotFoundException;
 use Core\Exceptions\ValidationException;
@@ -35,7 +39,7 @@ final class InboxController extends AdminController
         }
 
         $typeTones = ['contact' => 'blue', 'volunteer' => 'green', 'partner' => 'amber', 'give' => 'red'];
-        $statusTones = ['new' => 'red', 'read' => 'grey', 'in_progress' => 'amber', 'done' => 'green', 'spam' => 'grey'];
+        $statusTones = Submission::TONES;
 
         $rows = array_map(static function (array $row) use ($typeTones, $statusTones): array {
             $payload = json_decode((string) $row['payload'], true) ?: [];
@@ -81,13 +85,71 @@ final class InboxController extends AdminController
         }
 
         $payload = json_decode((string) $entry['payload'], true) ?: [];
+        $typeLabel = SubmissionText::TYPES[$entry['type']] ?? $entry['type'];
 
         return $this->view('admin/inbox/show', [
             'title' => $entry['name'],
             'entry' => $entry,
-            'typeLabel' => SubmissionText::TYPES[$entry['type']] ?? $entry['type'],
+            'typeLabel' => $typeLabel,
             'answers' => SubmissionText::describe((string) $entry['type'], $payload),
+            'replies' => SubmissionReply::forSubmission((int) $entry['id']),
+            'replySubject' => self::replySubject($typeLabel),
+            'newsletter' => Subscriber::stateOf($entry['email'] ?? null),
         ]);
+    }
+
+    /**
+     * Email the person from the inbox. The reply is kept with their entry, and goes
+     * out from the website's email address; their answer comes back to the public
+     * email once that is set in Settings.
+     */
+    public function reply(Request $request, string $id): Response
+    {
+        $entry = $this->entry($id);
+        if (empty($entry['email'])) {
+            throw new ValidationException(['reply' => 'This person did not give an email address. Please call or message them instead.']);
+        }
+
+        $validator = new Validator($request->all(), [
+            'subject' => 'required|string|max:190',
+            'reply' => 'required|string|min:2|max:10000',
+        ], [
+            'subject.required' => 'Please give the email a subject.',
+            'reply.required' => 'Please write your reply.',
+        ]);
+        if ($validator->fails()) {
+            throw new ValidationException($validator->errors(), $request->all(), 'reply');
+        }
+        $data = $validator->validated();
+
+        $payload = json_decode((string) $entry['payload'], true) ?: [];
+        $original = SubmissionText::describe((string) $entry['type'], $payload)['Message'] ?? null;
+        $replyTo = Settings::confirmed('contact_email');
+
+        $emailId = Mailer::queue((string) $entry['email'], (string) $entry['name'], $data['subject'], 'reply', [
+            'name' => $entry['name'],
+            'body' => $data['reply'],
+            'sender' => (string) ($this->user()['name'] ?? 'The team'),
+            'original' => $original,
+            'received' => date('j F Y', strtotime((string) $entry['created_at']) ?: time()),
+            'canReply' => $replyTo !== '',
+        ], ['reply_to' => $replyTo !== '' ? $replyTo : null]);
+
+        SubmissionReply::create((int) $entry['id'], isset($this->user()['id']) ? (int) $this->user()['id'] : null, $data['subject'], $data['reply'], $emailId);
+        Submission::markReplied((int) $entry['id']);
+        $result = Mailer::sendDue([$emailId]);
+
+        return $this->toAdmin(
+            'inbox/' . $entry['id'],
+            $result['sent'] === 1
+                ? 'Reply sent to ' . $entry['email'] . '.'
+                : 'Reply saved, but the email could not be sent just now. It will be tried again automatically.',
+        );
+    }
+
+    private static function replySubject(string $typeLabel): string
+    {
+        return 'Re: your ' . mb_strtolower($typeLabel) . ' to the Ehijie Ebhodaghe Love Support Foundation';
     }
 
     public function update(Request $request, string $id): Response

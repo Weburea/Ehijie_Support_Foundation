@@ -44,7 +44,7 @@ final class MediaController extends AdminController
             'fields' => [
                 ['name' => 'photo', 'label' => 'Photo', 'type' => 'file', 'required' => true, 'accept' => 'image/jpeg,image/png,image/webp'],
                 ['name' => 'alt_text', 'label' => 'Description', 'required' => true, 'hint' => 'For people who cannot see it, such as “Women receiving food packs at the Opoji outreach”. Do not start with “Photo of”.'],
-                ['name' => 'focus', 'label' => 'Keep this part in view when cropped', 'type' => 'select', 'required' => true, 'value' => 'center', 'options' => [
+                ['name' => 'focus', 'label' => 'Keep this part in view when cropped', 'type' => 'choice', 'required' => true, 'value' => 'center', 'options' => [
                     'center' => 'The middle', 'top' => 'The top', 'bottom' => 'The bottom', 'left' => 'The left side', 'right' => 'The right side',
                 ]],
             ],

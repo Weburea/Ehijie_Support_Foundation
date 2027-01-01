@@ -85,7 +85,7 @@ final class EventController extends Controller
 
         $capacity = $event['capacity'] !== null ? (int) $event['capacity'] : null;
         if ($capacity !== null && EventRegistration::placesTaken((int) $event['id']) + (int) $data['guests'] > $capacity) {
-            throw new ValidationException(['guests' => 'Sorry, there are not enough places left for that many people.'], $request->all());
+            throw new ValidationException(['guests' => 'Sorry, there are not enough places left for that many people.'], $request->all(), 'register');
         }
 
         EventRegistration::create((int) $event['id'], $data['name'], $data['email'], $data['phone'], (int) $data['guests']);

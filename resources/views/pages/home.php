@@ -208,27 +208,37 @@ $statusClass = [
     </div>
 </section>
 
-<?php // 6. Recent work: vertical on phones, swipeable on tablets, a row on desktop ?>
+<?php // 6. Recent work: a row of outreach cards that slides by itself, the years joined by a line ?>
 <?php if ($timeline !== []): ?>
-    <?php $fourAcross = count($timeline) >= 4 ?>
-    <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading">
-        <div class="container-site">
-            <p class="eyebrow text-love">Recent work</p>
-            <h2 id="timeline-heading" class="heading-section mt-3">Our outreaches, year by year</h2>
+    <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading" aria-roledescription="carousel" x-data="carousel">
+        <div class="container-site flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div>
+                <p class="eyebrow text-love">Recent work</p>
+                <h2 id="timeline-heading" class="heading-section mt-3">Our outreaches, year by year</h2>
+            </div>
+            <?php // Shown by the carousel only when the cards do not all fit on screen ?>
+            <div class="flex items-center gap-2" x-show="scrollable" x-cloak>
+                <button type="button" class="carousel-button" @click="prev" aria-label="Previous outreach"><?= icon('chevron-left', 'size-5') ?></button>
+                <button type="button" class="carousel-button" @click="toggle" :aria-label="toggleLabel">
+                    <span x-show="playing" class="flex gap-1" aria-hidden="true"><span class="h-3.5 w-1 rounded-sm bg-current"></span><span class="h-3.5 w-1 rounded-sm bg-current"></span></span>
+                    <span x-show="notPlaying" class="ml-0.5 size-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-current" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="carousel-button" @click="next" aria-label="Next outreach"><?= icon('chevron-right', 'size-5') ?></button>
+            </div>
         </div>
-        <?php // A line runs through the years: down the side on phones, across on larger screens ?>
-        <ol data-motion="timeline" class="timeline container-site relative mt-12 grid gap-10 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:pb-6 lg:grid <?= $fourAcross ? 'lg:grid-cols-4' : 'lg:grid-cols-3' ?> lg:gap-8 lg:overflow-visible">
+        <ol data-motion="timeline" x-ref="track" class="timeline timeline-track relative mt-10" aria-label="Outreaches, oldest first">
             <?php foreach ($timeline as $i => $entry): ?>
                 <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
                 <?php $isLatest = $i === array_key_last($timeline) ?>
-                <li class="timeline-item relative pl-10 sm:w-[min(22rem,78vw)] sm:shrink-0 sm:snap-start sm:pl-0 sm:pt-12 lg:w-auto">
-                    <span class="timeline-dot absolute left-0 top-1 flex size-7 items-center justify-center rounded-full ring-4 ring-cream sm:top-0 <?= $isLatest ? 'bg-love' : 'bg-ember' ?>" aria-hidden="true">
+                <?php $when = Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision']) ?>
+                <li class="timeline-item relative pt-12">
+                    <span class="timeline-dot absolute left-0 top-0 flex size-7 items-center justify-center rounded-full ring-4 ring-cream <?= $isLatest ? 'bg-love' : 'bg-ember' ?>" aria-hidden="true">
                         <span class="size-2.5 rounded-full bg-cream"></span>
                     </span>
-                    <article class="card h-full transition-transform duration-300 hover:-translate-y-1">
+                    <article class="card flex h-full flex-col transition-transform duration-300 hover:-translate-y-1">
                         <div class="relative">
                             <?php if ($cover !== null): ?>
-                                <?= media_img($cover, ($fourAcross ? '(min-width: 1024px) 25vw' : '(min-width: 1024px) 33vw') . ', (min-width: 640px) 22rem, 90vw', 'aspect-[4/3] w-full object-cover') ?>
+                                <?= media_img($cover, '(min-width: 1024px) 23.5rem, min(22rem, 84vw)', 'aspect-[4/3] w-full object-cover') ?>
                             <?php else: ?>
                                 <div class="pattern-block-grid aspect-[4/3]"></div>
                             <?php endif ?>
@@ -238,11 +248,18 @@ $statusClass = [
                             <?php endif ?>
                         </div>
                         <div class="flex flex-1 flex-col p-6">
-                            <p class="text-sm font-bold uppercase tracking-wide text-love"><?= e(Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision'])) ?></p>
+                            <p class="flex flex-wrap items-center gap-x-2 text-sm font-bold uppercase tracking-wide text-love">
+                                <span><?= e($when) ?></span>
+                                <?php if (($entry['location'] ?? '') !== ''): ?>
+                                    <span class="inline-flex items-center gap-1 text-ink/60"><?= icon('map-pin', 'size-4') ?><?= e($entry['location']) ?></span>
+                                <?php endif ?>
+                            </p>
                             <h3 class="heading-title mt-2"><?= e($entry['title']) ?></h3>
-                            <p class="mt-1 text-ink/75"><?= e(trim(($entry['description'] ?? '') . (($entry['location'] ?? '') !== '' ? ', ' . $entry['location'] : ''), ', ')) ?></p>
+                            <?php if (($entry['description'] ?? '') !== ''): ?>
+                                <p class="mt-1 text-ink/75"><?= e($entry['description']) ?></p>
+                            <?php endif ?>
                             <?php if (! empty($entry['album_slug'])): ?>
-                                <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="link-arrow mt-auto pt-4">See the photos <?= icon('arrow-right', 'size-5') ?></a>
+                                <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="link-arrow mt-auto pt-5">See the photos <?= icon('arrow-right', 'size-5') ?></a>
                             <?php endif ?>
                         </div>
                     </article>

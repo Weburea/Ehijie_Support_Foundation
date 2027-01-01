@@ -26,7 +26,12 @@ final class PostController extends ResourceController
 
     protected function intro(): string
     {
-        return 'Announcements, activities and community stories. Drafts are not shown on the website.';
+        return 'Announcements, activities and community stories. Published stories appear on the website’s News page, and the three newest also show on the home page under “Latest news”. The News link appears in the website’s menu once the first story is published. Drafts stay hidden.';
+    }
+
+    protected function listActions(): array
+    {
+        return [['Open the News page', url('/news'), 'external', 'ghost']];
     }
 
     protected function columns(): array

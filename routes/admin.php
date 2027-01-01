@@ -15,6 +15,7 @@ use App\Controllers\Admin\ImpactController;
 use App\Controllers\Admin\InboxController;
 use App\Controllers\Admin\MediaController;
 use App\Controllers\Admin\MilestoneController;
+use App\Controllers\Admin\NewsletterController;
 use App\Controllers\Admin\PageController;
 use App\Controllers\Admin\PostController;
 use App\Controllers\Admin\ProgramController;
@@ -90,12 +91,26 @@ $router->group(['middleware' => ['auth', 'role:owner,support']], static function
     $router->get('/inbox/export', [InboxController::class, 'export']);
     $router->get('/inbox/{id}', [InboxController::class, 'show']);
     $router->post('/inbox/{id}', [InboxController::class, 'update']);
+    $router->post('/inbox/{id}/reply', [InboxController::class, 'reply']);
     $router->post('/inbox/{id}/delete', [InboxController::class, 'destroy']);
 
     $router->get('/subscribers', [SubscriberController::class, 'index']);
     $router->get('/subscribers/export', [SubscriberController::class, 'export']);
     $router->get('/subscribers/{id}', [SubscriberController::class, 'show']);
     $router->post('/subscribers/{id}/delete', [SubscriberController::class, 'destroy']);
+
+    // Newsletters: write, test and send to confirmed subscribers.
+    $router->get('/newsletters', [NewsletterController::class, 'index']);
+    $router->get('/newsletters/create', [NewsletterController::class, 'create']);
+    $router->post('/newsletters', [NewsletterController::class, 'store']);
+    $router->get('/newsletters/{id}', [NewsletterController::class, 'show']);
+    $router->get('/newsletters/{id}/edit', [NewsletterController::class, 'edit']);
+    $router->get('/newsletters/{id}/preview', [NewsletterController::class, 'preview']);
+    $router->post('/newsletters/{id}', [NewsletterController::class, 'update']);
+    $router->post('/newsletters/{id}/test', [NewsletterController::class, 'test']);
+    $router->post('/newsletters/{id}/send', [NewsletterController::class, 'send']);
+    $router->post('/newsletters/{id}/send-more', [NewsletterController::class, 'sendMore']);
+    $router->post('/newsletters/{id}/delete', [NewsletterController::class, 'destroy']);
 });
 
 // Owners only.

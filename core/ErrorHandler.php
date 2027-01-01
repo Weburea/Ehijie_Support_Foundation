@@ -120,7 +120,14 @@ final class ErrorHandler
         Session::flash('errors', $e->errors());
         Session::flash('old', $old);
 
-        return Response::redirect(self::backUrl($request), 303);
+        // Back at the form's own section, so the messages are in view, not the top of the page.
+        $back = self::backUrl($request);
+        $fragment = $e->fragment();
+        if ($fragment !== null && preg_match('/^[A-Za-z][\w-]*$/', $fragment)) {
+            $back = strtok($back, '#') . '#' . $fragment;
+        }
+
+        return Response::redirect($back, 303);
     }
 
     /**

@@ -78,14 +78,27 @@ final class Submission extends Model
     public const STATUSES = [
         'new' => 'New',
         'read' => 'Read',
+        'replied' => 'Replied',
         'in_progress' => 'In progress',
         'done' => 'Done',
         'spam' => 'Spam',
     ];
 
+    /** The colour of each status, in lists and on the status buttons. */
+    public const TONES = ['new' => 'red', 'read' => 'grey', 'replied' => 'blue', 'in_progress' => 'amber', 'done' => 'green', 'spam' => 'grey'];
+
     public static function updateStatus(int $id, string $status, ?string $notes): void
     {
         static::execute('UPDATE submissions SET status = ?, notes = ? WHERE id = ?', [$status, $notes, $id]);
+    }
+
+    /**
+     * After the team replies from the inbox. An entry already moved on (in progress,
+     * done) keeps its status.
+     */
+    public static function markReplied(int $id): void
+    {
+        static::execute('UPDATE submissions SET status = \'replied\' WHERE id = ? AND status IN (\'new\', \'read\')', [$id]);
     }
 
     public static function markRead(int $id): void

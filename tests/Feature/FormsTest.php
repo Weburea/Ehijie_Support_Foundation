@@ -267,8 +267,65 @@ final class FormsTest extends TestCase
         $this->assertStringContainsString('You are subscribed', $this->get('/newsletter/confirm/' . $subscriber['token'])->body());
         $this->assertNotNull(Subscriber::findByEmail($email)['confirmed_at']);
 
-        $this->assertStringContainsString('You have unsubscribed', $this->get('/newsletter/unsubscribe/' . $subscriber['token'])->body());
+        // The link asks first, so an email scanner opening it unsubscribes nobody.
+        $ask = $this->get('/newsletter/unsubscribe/' . $subscriber['token'])->body();
+        $this->assertStringContainsString('Unsubscribe from our emails?', $ask);
+        $this->assertStringContainsString('Yes, unsubscribe me', $ask);
+        $this->assertNull(Subscriber::findByEmail($email)['unsubscribed_at']);
+
+        $this->assertStringContainsString('You have unsubscribed', $this->post('/newsletter/unsubscribe/' . $subscriber['token'], [])->body());
         $this->assertNotNull(Subscriber::findByEmail($email)['unsubscribed_at']);
+        $this->assertStringContainsString('You have unsubscribed', $this->get('/newsletter/unsubscribe/' . $subscriber['token'])->body());
+    }
+
+    public function testMailAppsCanUnsubscribeInOneClickWithoutAFormToken(): void
+    {
+        $email = self::email('oneclick');
+        $token = Subscriber::create($email, null, 'website');
+        Subscriber::confirm((int) Subscriber::findByEmail($email)['id']);
+
+        // No session and no form token, as a mail app posts it (RFC 8058).
+        $response = App::instance()->handle(Request::create('POST', '/webhooks/unsubscribe/' . $token, ['List-Unsubscribe' => 'One-Click']));
+
+        $this->assertSame(200, $response->status());
+        $this->assertNotNull(Subscriber::findByEmail($email)['unsubscribed_at']);
+        $this->assertSame(404, App::instance()->handle(Request::create('POST', '/webhooks/unsubscribe/' . str_repeat('0', 64)))->status());
+        $this->assertStringEndsWith('/newsletter/unsubscribe/' . $token, (string) $this->get('/webhooks/unsubscribe/' . $token)->header('Location'));
+    }
+
+    public function testAMissingTickReturnsToTheSignUpNotTheTopOfThePage(): void
+    {
+        $this->get('/');
+        $response = App::instance()->handle(Request::create('POST', '/newsletter', [
+            'email' => self::email('tick'),
+            'from' => '/',
+            '_token' => Session::token(),
+            FormGuard::STARTED => FormGuard::token(time() - 10),
+            FormGuard::HONEYPOT => '',
+        ], ['Referer' => url('/')]));
+
+        $this->assertSame(303, $response->status());
+        $this->assertStringEndsWith('#newsletter', (string) $response->header('Location'));
+        $this->assertStringContainsString('id="newsletter-consent-error"', $this->get('/')->body());
+    }
+
+    public function testTickingNewsOnTheContactFormAsksThemToConfirm(): void
+    {
+        $email = self::email('contactnews');
+        $this->post('/contact', $this->contact($email) + ['newsletter' => '1']);
+
+        $subscriber = Subscriber::findByEmail($email);
+        $this->assertNotNull($subscriber);
+        $this->assertSame('contact-form', $subscriber['source']);
+        $this->assertNull($subscriber['confirmed_at'], 'Nobody gets news before confirming.');
+        $visitor = array_values(array_filter(Mailer::$sent, static fn (array $mail): bool => $mail['to'] === $email))[0];
+        $this->assertStringContainsString('/newsletter/confirm/' . $subscriber['token'], $visitor['html']);
+        $this->assertStringContainsString('Yes, send me news', $visitor['html']);
+
+        // Without the tick, nothing is added.
+        $other = self::email('contactnonews');
+        $this->post('/contact', $this->contact($other));
+        $this->assertNull(Subscriber::findByEmail($other));
     }
 
     public function testSigningUpTwiceAddsOneSubscriberAndSendsOneEmail(): void

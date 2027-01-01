@@ -191,8 +191,9 @@ The admin is built by hand at a private path such as `/manage`, in the foundatio
 | Content | Add, edit, schedule and preview services, programs, events, news |
 | Timeline and impact | Add recent activities, change numbers, reorder |
 | Gallery | Create albums, upload many photos at once, add video links, write alt text |
-| Inbox | Read, mark, note and export every form submission |
+| Inbox | Read, reply by email from the dashboard, mark, note and export every form submission |
 | Subscribers | Search, export, remove |
+| Newsletters | Write, preview, test and send to confirmed subscribers; each email has its own unsubscribe link |
 | Pages | Edit hero, About, Privacy and Terms through fixed fields |
 | Settings | Contacts, social links, notification emails, default SEO |
 | Users | Invite staff and set a role |

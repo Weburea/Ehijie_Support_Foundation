@@ -51,6 +51,7 @@ return [
         ['heading' => 'People', 'items' => [
             ['label' => 'Inbox', 'path' => 'inbox', 'icon' => 'inbox', 'roles' => ['owner', 'support'], 'badge' => 'inbox'],
             ['label' => 'Subscribers', 'path' => 'subscribers', 'icon' => 'mail', 'roles' => ['owner', 'support']],
+            ['label' => 'Newsletters', 'path' => 'newsletters', 'icon' => 'send', 'roles' => ['owner', 'support']],
         ]],
         ['heading' => 'Giving', 'items' => [
             ['label' => 'Donations', 'path' => 'donations', 'icon' => 'gift', 'roles' => ['owner']],

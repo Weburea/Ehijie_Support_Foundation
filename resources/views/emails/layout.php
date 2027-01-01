@@ -5,6 +5,7 @@
  *
  * @var string $subject
  * @var string $content HTML from the email's own view.
+ * @var string|null $unsubscribeUrl For newsletters: the reader's own unsubscribe page.
  */
 $site = rtrim(url('/'), '/');
 $siteLabel = (string) preg_replace('#^https?://#', '', $site);
@@ -75,6 +76,12 @@ $address = setting('address');
                             </p>
                             <?php if ($address !== ''): ?>
                                 <p style="margin:0;color:rgba(251,245,234,0.65);font-size:12px;"><?= e($address) ?></p>
+                            <?php endif ?>
+                            <?php if (! empty($unsubscribeUrl)): ?>
+                                <p style="margin:14px 0 0;color:rgba(251,245,234,0.75);font-size:12px;">
+                                    You receive this email because you asked for news from the foundation.
+                                    <a href="<?= e($unsubscribeUrl) ?>" style="color:#F7A12E;text-decoration:underline;font-weight:bold;">Unsubscribe</a>
+                                </p>
                             <?php endif ?>
                         </td>
                     </tr>

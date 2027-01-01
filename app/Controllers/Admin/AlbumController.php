@@ -71,7 +71,7 @@ final class AlbumController extends ResourceController
                 ['name' => 'title', 'label' => 'Name', 'required' => true, 'value' => $row['title'] ?? '', 'placeholder' => 'Christmas Outreach 2027'],
                 ['type' => 'row', 'fields' => [
                     ['name' => 'happened_on', 'label' => 'Date of the outreach', 'type' => 'date', 'value' => $row['happened_on'] ?? ''],
-                    ['name' => 'date_precision', 'label' => 'How much of the date is known', 'type' => 'select', 'required' => true, 'options' => self::PRECISION, 'value' => $row['date_precision'] ?? 'month', 'hint' => '“Only the year” shows 2024. Pick any day in that year above.'],
+                    ['name' => 'date_precision', 'label' => 'How much of the date is known', 'type' => 'choice', 'required' => true, 'options' => self::PRECISION, 'value' => $row['date_precision'] ?? 'month', 'hint' => '“Only the year” shows 2024. Pick any day in that year above.'],
                 ]],
                 ['name' => 'event_id', 'label' => 'Event', 'type' => 'select', 'int' => true, 'options' => Event::adminOptions('title', 'starts_at DESC'), 'value' => (string) ($row['event_id'] ?? '')],
                 ['name' => 'description', 'label' => 'A few words about it', 'type' => 'textarea', 'rows' => 3, 'value' => $row['description'] ?? ''],

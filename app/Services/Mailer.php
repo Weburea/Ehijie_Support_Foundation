@@ -19,19 +19,69 @@ use Throwable;
  */
 final class Mailer
 {
-    /** @var list<array{to: string, subject: string, html: string, text: string}> */
+    /** @var list<array{to: string, subject: string, html: string, text: string, reply_to: string, unsubscribe: string}> */
     public static array $sent = [];
 
     /**
      * Render an email view and add it to the queue.
      *
+     * $extra: reply_to (where the person's reply goes), unsubscribe (a newsletter's
+     * personal unsubscribe page, shown in the footer and offered to mail apps) and
+     * newsletter_id.
+     *
+     * @param array<string, mixed> $data
+     * @param array{reply_to?: string|null, unsubscribe?: string|null, unsubscribe_post?: string|null, newsletter_id?: int|null} $extra
+     */
+    public static function queue(string $toEmail, ?string $toName, string $subject, string $view, array $data = [], array $extra = []): int
+    {
+        $html = self::render($subject, $view, $data, $extra['unsubscribe'] ?? null);
+
+        // Mail apps' own "Unsubscribe" button posts to this address (one click, no form).
+        $extra['unsubscribe'] = $extra['unsubscribe_post'] ?? null;
+        unset($extra['unsubscribe_post']);
+
+        return EmailQueue::add($toEmail, $toName, $subject, $html, self::toText($html), $extra);
+    }
+
+    /**
+     * Text from the admin's editor, made safe and styled for email. Email apps drop
+     * most stylesheets, so each tag gets its style inline. Site links become full
+     * addresses.
+     */
+    public static function richText(?string $html): string
+    {
+        $styles = [
+            'h2' => 'margin:26px 0 10px;font-size:21px;line-height:1.3;color:#1A1412;',
+            'h3' => 'margin:22px 0 8px;font-size:18px;line-height:1.3;color:#1A1412;',
+            'h4' => 'margin:18px 0 6px;font-size:16px;color:#1A1412;',
+            'p' => 'margin:0 0 16px;',
+            'div' => 'margin:0 0 16px;',
+            'ul' => 'margin:0 0 16px;padding-left:22px;',
+            'ol' => 'margin:0 0 16px;padding-left:22px;',
+            'li' => 'margin:0 0 6px;',
+            'a' => 'color:#B3261E;font-weight:bold;text-decoration:underline;',
+            'blockquote' => 'margin:0 0 16px;padding:12px 16px;border-left:4px solid #F7A12E;background:#FBF5EA;',
+        ];
+
+        return (string) preg_replace_callback(
+            '#<(h2|h3|h4|p|div|ul|ol|li|a|blockquote)\b#',
+            static fn (array $m): string => '<' . $m[1] . ' style="' . $styles[$m[1]] . '"',
+            rich_text($html),
+        );
+    }
+
+    /**
+     * An email view in the branded layout, as it is sent.
+     *
      * @param array<string, mixed> $data
      */
-    public static function queue(string $toEmail, ?string $toName, string $subject, string $view, array $data = []): int
+    public static function render(string $subject, string $view, array $data = [], ?string $unsubscribeUrl = null): string
     {
-        $html = View::make('emails/layout', ['subject' => $subject, 'content' => View::make('emails/' . $view, $data)]);
-
-        return EmailQueue::add($toEmail, $toName, $subject, $html, self::toText($html));
+        return View::make('emails/layout', [
+            'subject' => $subject,
+            'content' => View::make('emails/' . $view, $data),
+            'unsubscribeUrl' => $unsubscribeUrl,
+        ]);
     }
 
     /**
@@ -74,6 +124,8 @@ final class Mailer
                 'subject' => (string) $message['subject'],
                 'html' => (string) $message['html_body'],
                 'text' => (string) $message['text_body'],
+                'reply_to' => (string) ($message['reply_to'] ?? ''),
+                'unsubscribe' => (string) ($message['list_unsubscribe'] ?? ''),
             ];
 
             return;
@@ -112,6 +164,14 @@ final class Mailer
         $mail->CharSet = 'UTF-8';
         $mail->setFrom((string) config('mail.from.address'), (string) config('mail.from.name'));
         $mail->addAddress((string) $message['to_email'], (string) ($message['to_name'] ?? ''));
+        if (! empty($message['reply_to'])) {
+            $mail->addReplyTo((string) $message['reply_to']);
+        }
+        if (! empty($message['list_unsubscribe'])) {
+            // RFC 8058: mail apps show their own Unsubscribe button and post to this address.
+            $mail->addCustomHeader('List-Unsubscribe', '<' . $message['list_unsubscribe'] . '>');
+            $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        }
         $mail->Subject = (string) $message['subject'];
         $mail->isHTML(true);
         $html = (string) $message['html_body'];

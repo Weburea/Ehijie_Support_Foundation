@@ -49,6 +49,14 @@ final class UploadedFile
     }
 
     /**
+     * False when the field was left empty: the browser sends an empty entry for it.
+     */
+    public function wasChosen(): bool
+    {
+        return $this->error !== UPLOAD_ERR_NO_FILE;
+    }
+
+    /**
      * A plain-English reason when the upload failed.
      */
     public function errorMessage(): string

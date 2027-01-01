@@ -53,6 +53,10 @@ final class SecurityHeaders implements Middleware
     private static function policy(Request $request): string
     {
         $policy = self::CSP;
+        // Admin pages show email previews from this site in a frame.
+        if (str_starts_with($request->path(), '/' . trim((string) config('app.admin_path', 'manage'), '/') . '/')) {
+            $policy['frame-src'][] = "'self'";
+        }
         if (Turnstile::enabled()) {
             $policy['script-src'][] = 'https://challenges.cloudflare.com';
             $policy['frame-src'][] = 'https://challenges.cloudflare.com';

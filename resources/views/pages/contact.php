@@ -22,7 +22,7 @@ $socialNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' 
 ]) ?>
 
 <section class="container-site section-space grid gap-12 lg:grid-cols-12 lg:gap-16">
-    <div class="lg:col-span-7">
+    <div id="send-message" class="lg:col-span-7" tabindex="-1">
         <h2 class="heading-section">Send a message</h2>
         <div class="mt-6"><?= $this->partial('partials/form-status') ?></div>
 
@@ -45,6 +45,12 @@ $socialNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' 
                     <span>I agree that the foundation may store my details to reply to me, as described in the <a href="<?= e(url('/privacy')) ?>" class="text-love underline">Privacy Policy</a>.</span>
                 </label>
                 <?php if (error('consent') !== ''): ?><p id="f-consent-error" class="mt-2 font-semibold text-love"><?= e(error('consent')) ?></p><?php endif ?>
+            </div>
+            <div>
+                <label class="flex items-start gap-3">
+                    <input type="checkbox" name="newsletter" value="1" id="f-newsletter" class="mt-1 size-5 shrink-0 accent-love" <?= old('newsletter') !== '' ? 'checked' : '' ?>>
+                    <span>Also send me news and the dates of upcoming outreaches by email. <span class="text-ink/70">Optional. We email you a link to confirm, and you can leave at any time.</span></span>
+                </label>
             </div>
             <?= Turnstile::widget() ?>
             <?php if (error('turnstile') !== ''): ?><p class="font-semibold text-love"><?= e(error('turnstile')) ?></p><?php endif ?>

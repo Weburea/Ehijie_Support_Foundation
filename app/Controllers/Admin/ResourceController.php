@@ -64,6 +64,16 @@ abstract class ResourceController extends AdminController
         return '';
     }
 
+    /**
+     * Extra buttons at the top of the list, beside Add.
+     *
+     * @return list<array{0: string, 1: string, 2?: string, 3?: string}>
+     */
+    protected function listActions(): array
+    {
+        return [];
+    }
+
     /** @return array<string, string> Custom messages, keyed "field.rule". */
     protected function messages(): array
     {
@@ -143,7 +153,7 @@ abstract class ResourceController extends AdminController
         return $this->view('admin/list', [
             'title' => $plural,
             'intro' => $this->intro(),
-            'actions' => $this->canAdd() ? [['Add ' . $singular, self::adminUrl($this->path() . '/create'), 'plus']] : [],
+            'actions' => array_merge($this->listActions(), $this->canAdd() ? [['Add ' . $singular, self::adminUrl($this->path() . '/create'), 'plus']] : []),
             'columns' => $this->columns(),
             'rows' => $listing['rows'],
             'total' => $listing['total'],
@@ -215,13 +225,20 @@ abstract class ResourceController extends AdminController
         [$singular, $plural] = $this->names();
         $title = $row === null ? 'Add ' . $singular : (string) ($row['title'] ?? $row['label'] ?? $row['name'] ?? ucfirst($singular));
 
+        $sections = $this->sections($row);
+        foreach ($sections as $i => $section) {
+            if (($section['kind'] ?? '') === 'seo') {
+                $sections[$i]['preview']['url'] = ($row !== null ? $this->publicUrl($row) : null) ?? rtrim(url('/'), '/') . '/' . $this->path() . '/…';
+            }
+        }
+
         return $this->view('admin/form', [
             'title' => $title,
             'crumbs' => [[$plural, self::adminUrl($this->path())]],
             'back' => [self::adminUrl($this->path()), 'All ' . lcfirst($plural)],
             'action' => self::adminUrl($row === null ? $this->path() : $this->path() . '/' . $row['id']),
             'submit' => $row === null ? 'Add ' . $singular : 'Save changes',
-            'sections' => $this->sections($row),
+            'sections' => $sections,
             'viewUrl' => $row !== null ? $this->publicUrl($row) : null,
             'headActions' => $row !== null ? $this->headerActions($row) : [],
             'extra' => $row === null || ! $this->canDelete() ? null : ['admin/partials/delete', [
@@ -265,7 +282,54 @@ abstract class ResourceController extends AdminController
             };
         }
 
+        $this->storeUploads($request, $fields, $data, $row);
+
         return $this->prepare($data, $row);
+    }
+
+    /**
+     * Photos uploaded from the computer in a photo picker. Each goes into the media
+     * library; a single picker then uses it in place of the one chosen below, and a
+     * picker of several adds it to those chosen. Runs only once the rest of the form
+     * is valid, so a rejected form leaves no stray photos behind.
+     *
+     * @param array<string, array<string, mixed>> $fields
+     * @param array<string, mixed> $data
+     * @param array<string, mixed>|null $row
+     */
+    private function storeUploads(Request $request, array $fields, array &$data, ?array $row): void
+    {
+        foreach ($fields as $name => $field) {
+            $type = $field['type'] ?? '';
+            if ($type !== 'media' && $type !== 'media-multi') {
+                continue;
+            }
+            $files = array_values(array_filter($request->fileList($name . '_upload'), static fn ($file): bool => $file->wasChosen()));
+            if ($files === []) {
+                continue;
+            }
+
+            $alt = trim((string) $request->input($name . '_upload_alt', ''));
+            if ($alt === '') {
+                $alt = 'Photo for ' . trim((string) ($data['title'] ?? $row['title'] ?? $field['label'] ?? 'the website'));
+            }
+
+            $ids = [];
+            foreach ($type === 'media' ? array_slice($files, 0, 1) : $files as $file) {
+                if (! $file->isValid()) {
+                    $this->reject($name, $file->name() . ': ' . $file->errorMessage());
+                }
+                try {
+                    $ids[] = \App\Services\ImageUploader::store($file->path(), $file->name(), mb_substr($alt, 0, 255), 'center', (int) ($this->user()['id'] ?? 0) ?: null);
+                } catch (\RuntimeException $e) {
+                    $this->reject($name, $file->name() . ': ' . $e->getMessage());
+                }
+            }
+
+            $data[$name] = $type === 'media'
+                ? $ids[0]
+                : array_values(array_unique(array_merge((array) ($data[$name] ?? []), $ids)));
+        }
     }
 
     /**
@@ -358,10 +422,22 @@ abstract class ResourceController extends AdminController
                 'hint' => 'Shown in link previews on WhatsApp, Facebook and X. Leave as “No photo” to use the main photo. It is cut to a wide shape around its focus point.'];
         }
 
+        // Shown apart from the main fields, folded, with a preview of the Google result
+        // (see admin/form.php): it is optional, and most people can leave it empty.
+        $summary = '';
+        foreach (['summary', 'excerpt', 'description', 'intro'] as $key) {
+            if (is_string($row[$key] ?? null) && trim(strip_tags($row[$key])) !== '') {
+                $summary = trim((string) preg_replace('/\s+/u', ' ', strip_tags($row[$key])));
+                break;
+            }
+        }
+
         return [
             'title' => 'Search and sharing',
             'description' => 'How this looks on Google, and when shared on WhatsApp or Facebook. Leave empty to use the title, summary and main photo.',
             'fields' => $fields,
+            'kind' => 'seo',
+            'preview' => ['title' => (string) ($row['title'] ?? ''), 'description' => $summary],
         ];
     }
 

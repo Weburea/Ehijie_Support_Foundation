@@ -20,6 +20,11 @@ final class EventRegistrationRequest extends FormRequest
         ];
     }
 
+    protected function fragment(): ?string
+    {
+        return 'register';
+    }
+
     protected function messages(): array
     {
         return [

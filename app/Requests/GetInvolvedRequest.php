@@ -78,6 +78,7 @@ final class GetInvolvedRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^\+?[0-9 ()-]{7,20}$/'],
             'message' => 'nullable|string|max:3000',
             'consent' => 'accepted',
+            'newsletter' => 'nullable|in:1',
         ];
 
         return $rules + match ($this->request->input('type')) {
@@ -98,6 +99,11 @@ final class GetInvolvedRequest extends FormRequest
             ],
             default => [],
         };
+    }
+
+    protected function fragment(): ?string
+    {
+        return 'form';
     }
 
     protected function messages(): array

@@ -8,7 +8,6 @@ use App\Services\Mailer;
 use Core\Exceptions\NotFoundException;
 use Core\Request;
 use Core\Response;
-use Core\View;
 
 /**
  * See every email the website sends, with sample details, exactly as people receive it.
@@ -35,6 +34,23 @@ final class EmailPreviewController extends AdminController
             ]],
             'code' => ['Sign-in code', 'An admin signing in', 'admin-code', ['name' => 'Ada Obi', 'code' => '481 926', 'minutes' => 10]],
             'reset' => ['Reset your password', 'An admin who forgot their password', 'admin-reset', ['name' => 'Ada Obi', 'url' => url('/'), 'minutes' => 30]],
+            'reply' => ['Reply from the team', 'Someone the team answers from the inbox', 'reply', [
+                'name' => 'Ada Obi',
+                'body' => "Thank you for writing to us. We would love you to join us at the next outreach.
+
+We will share the date and place with you soon.",
+                'sender' => 'Grace',
+                'original' => 'I would like to know more about The Widows’ Heart.',
+                'received' => '1 January 2027',
+                'canReply' => true,
+            ]],
+            'newsletter-issue' => ['Newsletter', 'Confirmed subscribers, written in Newsletters', 'newsletter', [
+                'name' => 'Ada',
+                'body' => Mailer::richText('<h2>The Christmas Outreach is coming</h2><div>This year we visit widows and families in a new community. Come and help, or share this with a friend.</div>'),
+                'buttonLabel' => 'See the event',
+                'buttonUrl' => url('/events'),
+                '_unsubscribe' => url('/newsletter/unsubscribe/example'),
+            ]],
         ];
     }
 
@@ -47,7 +63,7 @@ final class EmailPreviewController extends AdminController
     {
         [$subject, , $view, $data] = self::emails()[$key] ?? throw new NotFoundException();
 
-        $html = Mailer::preview(View::make('emails/layout', ['subject' => $subject, 'content' => View::make('emails/' . $view, $data)]));
+        $html = Mailer::preview(Mailer::render($subject, $view, $data, $data['_unsubscribe'] ?? null));
 
         // Emails need inline styles, so this one page allows them. It loads nothing else.
         return Response::html($html, 200, [

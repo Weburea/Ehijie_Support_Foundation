@@ -233,6 +233,28 @@ if (! function_exists('event_date')) {
     }
 }
 
+if (! function_exists('site_navigation')) {
+    /**
+     * The main menu. News joins it, before Contact, once the first story is
+     * published, so the menu never leads to an empty page.
+     *
+     * @return list<array{label: string, path: string}>
+     */
+    function site_navigation(): array
+    {
+        $navigation = config('app.navigation', []);
+        try {
+            if (\App\Models\Post::anyPublished()) {
+                array_splice($navigation, max(0, count($navigation) - 1), 0, [['label' => 'News', 'path' => '/news']]);
+            }
+        } catch (Throwable) {
+            // Without the database (an error page), the menu stays as it is.
+        }
+
+        return $navigation;
+    }
+}
+
 if (! function_exists('known_date')) {
     /**
      * "18 December 2026", "December 2024" or "2024", depending on how much of the

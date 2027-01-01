@@ -104,6 +104,12 @@ $routes = [
                 </label>
                 <?php if (error('consent') !== ''): ?><p id="f-consent-error" class="mt-2 font-semibold text-love"><?= e(error('consent')) ?></p><?php endif ?>
             </div>
+            <div>
+                <label class="flex items-start gap-3">
+                    <input type="checkbox" name="newsletter" value="1" id="f-newsletter" class="mt-1 size-5 shrink-0 accent-love" <?= old('newsletter') !== '' ? 'checked' : '' ?>>
+                    <span>Also send me news and the dates of upcoming outreaches by email. <span class="text-ink/70">Optional. We email you a link to confirm, and you can leave at any time.</span></span>
+                </label>
+            </div>
             <?= Turnstile::widget() ?>
             <?php if (error('turnstile') !== ''): ?><p class="font-semibold text-love"><?= e(error('turnstile')) ?></p><?php endif ?>
             <div>

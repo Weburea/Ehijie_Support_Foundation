@@ -34,6 +34,15 @@ abstract class FormRequest
     }
 
     /**
+     * The section of the page holding the form, such as "newsletter", so a visitor
+     * sent back with a message lands on the form rather than the top of the page.
+     */
+    protected function fragment(): ?string
+    {
+        return null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function validated(): array
@@ -41,7 +50,7 @@ abstract class FormRequest
         $validator = new Validator($this->request->all(), $this->rules(), $this->messages());
 
         if ($validator->fails()) {
-            throw new ValidationException($validator->errors(), $this->request->all());
+            throw new ValidationException($validator->errors(), $this->request->all(), $this->fragment());
         }
 
         return $validator->validated();

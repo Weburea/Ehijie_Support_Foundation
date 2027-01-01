@@ -17,6 +17,8 @@ final class EventController extends ResourceController
         'cancelled' => 'Cancelled',
     ];
 
+    private const TONES = ['scheduled' => 'blue', 'completed' => 'green', 'postponed' => 'amber', 'cancelled' => 'red'];
+
     protected function path(): string
     {
         return 'events';
@@ -48,7 +50,7 @@ final class EventController extends ResourceController
             $tabs[$status] = [self::STATUSES[$status], Event::adminSearch('', ['status' => $status])['total']];
         }
 
-        $tones = ['scheduled' => 'blue', 'completed' => 'green', 'postponed' => 'amber', 'cancelled' => 'red'];
+        $tones = self::TONES;
 
         return [
             'total' => $result['total'],
@@ -78,7 +80,7 @@ final class EventController extends ResourceController
                 ]],
                 ['name' => 'time_confirmed', 'label' => 'Show the time', 'type' => 'checkbox', 'value' => (string) ($row['time_confirmed'] ?? 1), 'hint' => 'Untick if only the date is known.'],
                 ['type' => 'row', 'fields' => [
-                    ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::STATUSES, 'value' => $row['status'] ?? 'scheduled'],
+                    ['name' => 'status', 'label' => 'Status', 'type' => 'choice', 'required' => true, 'options' => self::STATUSES, 'tones' => self::TONES, 'value' => $row['status'] ?? 'scheduled'],
                     ['name' => 'program_id', 'label' => 'Part of which program', 'type' => 'select', 'int' => true, 'options' => Program::adminOptions('title', 'sort_order'), 'value' => (string) ($row['program_id'] ?? '')],
                 ]],
             ]],

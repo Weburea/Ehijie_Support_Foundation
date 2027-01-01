@@ -4,7 +4,7 @@ Two kinds of test protect the site. Run both before every release.
 
 | | What it does | Time |
 | --- | --- | --- |
-| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 191 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
+| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 202 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
 | **Browser check** (`tests/browser`) | Opens the site in Chrome and uses it like a visitor and an admin: every page, link, image and form, then real work in the admin. | 3 to 4 minutes |
 
 ## 1. PHPUnit
@@ -75,28 +75,37 @@ with 429 (the check says so). Wait, or empty `storage/cache/throttle` on the tes
 **Forms, as a visitor**
 - Contact: an empty form is stopped by the browser and, if that is skipped, by the server; a real message is thanked and confirmed by email.
 - Get involved: a volunteer, a partner and a give offer are each accepted.
-- Newsletter: sign-up, the confirmation email, and its link.
+- Newsletter: sign-up, the confirmation email, and its link; without the tick, the visitor lands back on the sign-up with the message, not at the top of the page.
+- Home: the Recent work cards slide with the Next button, and by themselves.
 - Cookie banner: Reject all hides it and is remembered on the next page.
 
 **Admin**
 - Sign-in with the password and the emailed 6-digit code.
 - Every admin page and every admin link and button.
-- Inbox: the four entries arrive; one is marked done with a note; the spreadsheet holds both.
+- Inbox: the four entries arrive; one is marked done (status buttons, no drop-down) with a note; the spreadsheet holds both; a reply written in the dashboard is emailed to the visitor.
 - Subscribers: the confirmed sign-up is listed and exported.
+- Newsletters: a draft is previewed, sent as a test to the admin, then sent to the confirmed subscriber with an unsubscribe link.
 - Events: a new upcoming event appears on the Events page, the home page (with its countdown), its own page and the API; editing the venue changes the site; deleting needs the tick and removes it.
-- News: a story with a photo appears in the news list, on its own page and on the home page.
+- News: a story with a photo uploaded from the computer, inside the story form, appears in the news list, on its own page, on the home page, and News joins the menu.
 - Gallery: a new album takes two uploaded photos and shows on the website.
 - Pages: the home heading is changed, checked on the home page, then put back.
 - Settings, Users (a new editor with a temporary password) and the Media library upload.
 
-## Latest results: 31 December 2026
+## Latest results: 1 January 2027
 
-- PHPUnit: **191 tests pass.**
-- Browser check: **32 of 32 checks pass**:
-  - 33 public pages
-  - 70 links, 55 images, 210 in-page links
-  - 100 admin pages and 174 admin links
+- PHPUnit: **202 tests pass.**
+- Browser check: **36 of 36 checks pass**:
+  - 29 public pages
+  - 69 links, 55 images, 196 in-page links
+  - 85 admin pages and 159 admin links
   - every form and admin task listed above
+
+Added in this round, each with its own tests: replying from the inbox, newsletters
+to subscribers, a two-step unsubscribe (plus one-click from mail apps), photos uploaded
+straight from any content form, status buttons instead of drop-downs, the optional
+Search and sharing panel, the Recent work carousel, and the News menu link.
+
+### 31 December 2026
 
 The browser check found two real problems, both fixed and covered by new tests:
 
@@ -110,7 +119,7 @@ for its subject) until a real photo is chosen in Programs → Photo.
 ## Still to check by hand before launch
 
 - On real phones: an Android phone in Chrome and an iPhone in Safari.
-- Real email: a sign-in code, a contact confirmation and a newsletter confirmation, received in Gmail and Outlook, including spam folders.
+- Real email: a sign-in code, a contact confirmation, a newsletter confirmation, an inbox reply and a test newsletter, received in Gmail and Outlook, including spam folders. Check that Gmail shows its own Unsubscribe link on the newsletter.
 - Lighthouse on the live address (Chrome DevTools → Lighthouse → Mobile); the target is 90 or more in all four categories.
 - Google's Rich Results Test and a WhatsApp link preview, once the site has a public address.
 - `php cli.php launch:check` on the live server.

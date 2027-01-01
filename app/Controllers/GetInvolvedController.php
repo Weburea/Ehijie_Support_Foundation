@@ -11,6 +11,7 @@ use App\Models\Submission;
 use App\Requests\GetInvolvedRequest;
 use App\Services\FormGuard;
 use App\Services\Mailer;
+use App\Services\NewsletterSignup;
 use App\Services\SubmissionText;
 use App\Services\Turnstile;
 use Core\Controller;
@@ -50,7 +51,7 @@ final class GetInvolvedController extends Controller
         }
 
         if (! Turnstile::passes($request)) {
-            throw new ValidationException(['turnstile' => 'Please complete the check that you are not a robot.'], $request->all());
+            throw new ValidationException(['turnstile' => 'Please complete the check that you are not a robot.'], $request->all(), 'form');
         }
 
         $causes = SubmissionText::causes();
@@ -69,6 +70,8 @@ final class GetInvolvedController extends Controller
         }
 
         $id = Submission::create($type, $data['name'], $data['email'], $data['phone'], $payload);
+        // Ticked "also send me news": they confirm from the email below, as on the sign-up.
+        $token = ($data['newsletter'] ?? null) === '1' ? NewsletterSignup::request($data['email'], $data['name'], 'get-involved') : null;
         $label = GetInvolvedRequest::TYPES[$type];
         $details = SubmissionText::describe($type, $payload, $causes);
 
@@ -83,6 +86,7 @@ final class GetInvolvedController extends Controller
                 'name' => $data['name'],
                 'intro' => 'Thank you for offering to help the Ehijie Ebhodaghe Love Support Foundation. We have your details, and a member of our team will be in touch to talk about next steps.',
                 'rows' => ['How you would like to help' => $label] + $details,
+                'confirmUrl' => $token !== null ? NewsletterSignup::confirmUrl($token) : null,
             ]),
         ];
         Mailer::sendDue($queued);

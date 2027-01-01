@@ -130,6 +130,32 @@ final class Subscriber extends Model
         return static::select('SELECT email, name, source, confirmed_at FROM subscribers WHERE ' . self::STATES['confirmed'] . ' ORDER BY confirmed_at, id');
     }
 
+    /**
+     * Who a newsletter goes to: everyone who confirmed and has not left, with the
+     * token for their own unsubscribe link.
+     *
+     * @return list<array{id: int, email: string, name: ?string, token: string}>
+     */
+    public static function audience(): array
+    {
+        return static::select('SELECT id, email, name, token FROM subscribers WHERE ' . self::STATES['confirmed'] . ' ORDER BY id');
+    }
+
+    /**
+     * Where an email address stands: confirmed, pending (not confirmed yet), left, or null if never signed up.
+     */
+    public static function stateOf(?string $email): ?string
+    {
+        $row = $email !== null && $email !== '' ? self::findByEmail($email) : null;
+
+        return match (true) {
+            $row === null => null,
+            $row['unsubscribed_at'] !== null => 'left',
+            $row['confirmed_at'] !== null => 'confirmed',
+            default => 'pending',
+        };
+    }
+
     public static function countConfirmed(): int
     {
         return (int) (static::first('SELECT COUNT(*) AS n FROM subscribers WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL')['n'] ?? 0);

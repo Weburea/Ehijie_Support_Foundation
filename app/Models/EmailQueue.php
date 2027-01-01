@@ -14,12 +14,46 @@ final class EmailQueue extends Model
 {
     public const MAX_ATTEMPTS = 5;
 
-    public static function add(string $toEmail, ?string $toName, string $subject, string $html, string $text): int
+    /**
+     * @param array{reply_to?: string|null, unsubscribe?: string|null, newsletter_id?: int|null} $extra
+     */
+    public static function add(string $toEmail, ?string $toName, string $subject, string $html, string $text, array $extra = []): int
     {
         return static::insert(
-            'INSERT INTO email_queue (to_email, to_name, subject, html_body, text_body) VALUES (?, ?, ?, ?, ?)',
-            [$toEmail, $toName, $subject, $html, $text],
+            'INSERT INTO email_queue (to_email, to_name, reply_to, list_unsubscribe, newsletter_id, subject, html_body, text_body) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$toEmail, $toName, $extra['reply_to'] ?? null, $extra['unsubscribe'] ?? null, $extra['newsletter_id'] ?? null, $subject, $html, $text],
         );
+    }
+
+    /**
+     * How a newsletter's emails are doing: waiting, sent, and failed for good.
+     *
+     * @return array{waiting: int, sent: int, failed: int}
+     */
+    public static function newsletterCounts(int $newsletterId): array
+    {
+        $row = static::first(
+            'SELECT SUM(status = \'sent\') AS sent,
+                    SUM(status <> \'sent\' AND attempts < ?) AS waiting,
+                    SUM(status = \'failed\' AND attempts >= ?) AS failed
+             FROM email_queue WHERE newsletter_id = ?',
+            [self::MAX_ATTEMPTS, self::MAX_ATTEMPTS, $newsletterId],
+        );
+
+        return ['waiting' => (int) ($row['waiting'] ?? 0), 'sent' => (int) ($row['sent'] ?? 0), 'failed' => (int) ($row['failed'] ?? 0)];
+    }
+
+    /**
+     * A newsletter's emails still to send, oldest first.
+     *
+     * @return list<int>
+     */
+    public static function newsletterWaiting(int $newsletterId, int $limit): array
+    {
+        return array_map('intval', array_column(static::select(
+            'SELECT id FROM email_queue WHERE newsletter_id = ? AND status <> \'sent\' AND attempts < ? ORDER BY id LIMIT ' . max(1, $limit),
+            [$newsletterId, self::MAX_ATTEMPTS],
+        ), 'id'));
     }
 
     /**

@@ -665,40 +665,79 @@
 }
 
 /* ------------------------------------------------------------------
-   Recent work timeline: a line joins the years, down the side on
-   phones and across the top on larger screens.
+   Recent work: a row of cards that slides by itself (see the carousel
+   component), with a line joining the years across the top. Without
+   JavaScript it is a row to swipe or scroll.
    ------------------------------------------------------------------ */
 
-.timeline-item::before {
-    content: "";
-    position: absolute;
-    left: 13px;
-    top: 2.25rem;
-    bottom: -2.5rem;
-    width: 2px;
-    background: repeating-linear-gradient(to bottom, var(--color-ember) 0 8px, transparent 8px 14px);
+.timeline-track {
+    --gutter: 1rem;
+    --edge: max(var(--gutter), calc((100% - var(--container-content)) / 2 + var(--gutter)));
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    /* The row starts in line with the page and runs to the edge of the screen. */
+    padding: 0 var(--edge) 1.25rem;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(248 116 55 / 0.45) transparent;
 }
 
-.timeline-item:last-child::before {
-    display: none;
+.timeline-track > li {
+    flex: 0 0 min(22rem, 84vw);
+    scroll-snap-align: start;
+}
+
+/* Previous, pause and next. */
+.carousel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(26 20 18 / 0.15);
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--color-ink);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.carousel-button:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-cream);
 }
 
 @media (min-width: 40rem) {
-    .timeline-item::before {
-        left: 2.25rem;
-        right: -1.5rem;
-        top: 13px;
-        bottom: auto;
-        width: auto;
-        height: 2px;
-        background: repeating-linear-gradient(to right, var(--color-ember) 0 8px, transparent 8px 14px);
+    .timeline-track {
+        --gutter: 1.5rem;
     }
 }
 
 @media (min-width: 64rem) {
-    .timeline-item::before {
-        right: -2rem;
+    .timeline-track {
+        --gutter: 2rem;
     }
+
+    .timeline-track > li {
+        flex-basis: 23.5rem;
+    }
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: 2.25rem;
+    right: -1.5rem;
+    top: 13px;
+    height: 2px;
+    background: repeating-linear-gradient(to right, var(--color-ember) 0 8px, transparent 8px 14px);
+}
+
+.timeline-item:last-child::before {
+    display: none;
 }
 
 /* ------------------------------------------------------------------
@@ -709,13 +748,7 @@
 /* The timeline line draws from one year to the next as the page scrolls. It is
    uncovered rather than stretched, so the dashes keep their size while it draws. */
 .timeline-item::before {
-    clip-path: inset(0 0 calc(100% - var(--draw, 1) * 100%) 0);
-}
-
-@media (min-width: 40rem) {
-    .timeline-item::before {
-        clip-path: inset(0 calc(100% - var(--draw, 1) * 100%) 0 0);
-    }
+    clip-path: inset(0 calc(100% - var(--draw, 1) * 100%) 0 0);
 }
 
 /* Long pages: a section further down is laid out and painted only when it comes near
@@ -847,7 +880,8 @@ select.field {
     padding: 0.5rem 0.8rem;
     border: 1px solid rgb(26 20 18 / 0.18);
     border-radius: 0.6rem;
-    background: #fff;
+    /* The colour only: a "background" shorthand here would wipe out the drop-down arrow below. */
+    background-color: #fff;
     font: inherit;
     font-size: 0.9375rem;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -926,6 +960,83 @@ select.field {
         font-size: 0.8125rem;
         font-weight: 600;
         color: var(--color-love);
+    }
+
+    /* Optional extras on a form (Search and sharing): a cool, dashed panel, set
+       apart from the warm cards that hold the fields that matter. */
+    .adm-extra {
+        border: 1.5px dashed rgb(58 98 168 / 0.35);
+        border-radius: 1.1rem;
+        background: #F4F7FB;
+    }
+
+    .adm-extra > summary:hover .adm-subtitle {
+        color: #28457A;
+    }
+
+    .adm-extra > summary:focus-visible {
+        outline: 3px solid rgb(58 98 168 / 0.4);
+        outline-offset: -3px;
+        border-radius: 1.1rem;
+    }
+
+    /* A progress bar, such as a newsletter's emails sent so far. */
+    .adm-progress {
+        display: block;
+        width: 100%;
+        height: 0.625rem;
+        overflow: hidden;
+        border: 0;
+        border-radius: 9999px;
+        background: rgb(26 20 18 / 0.07);
+        appearance: none;
+    }
+
+    .adm-progress::-webkit-progress-bar {
+        background: rgb(26 20 18 / 0.07);
+    }
+
+    .adm-progress::-webkit-progress-value {
+        border-radius: 9999px;
+        background: var(--color-forest);
+    }
+
+    .adm-progress::-moz-progress-bar {
+        border-radius: 9999px;
+        background: var(--color-forest);
+    }
+
+    /* A "choice" field: each option a pill; the picked one is dark. */
+    .adm-choice {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.5rem;
+        padding: 0.45rem 0.95rem;
+        border: 1px solid rgb(26 20 18 / 0.15);
+        border-radius: 9999px;
+        background: #fff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: rgb(26 20 18 / 0.75);
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .adm-choice:hover {
+        border-color: rgb(26 20 18 / 0.35);
+        color: var(--color-ink);
+    }
+
+    .adm-choice:has(:checked) {
+        border-color: var(--color-ink);
+        background: var(--color-ink);
+        color: #fff;
+    }
+
+    .adm-choice:has(:focus-visible) {
+        outline: 3px solid rgb(179 38 30 / 0.35);
+        outline-offset: 2px;
     }
 
     select.adm-input {

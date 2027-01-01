@@ -8,6 +8,7 @@ use App\Models\Submission;
 use App\Requests\ContactRequest;
 use App\Services\FormGuard;
 use App\Services\Mailer;
+use App\Services\NewsletterSignup;
 use App\Services\Turnstile;
 use Core\Controller;
 use Core\Exceptions\ValidationException;
@@ -36,7 +37,7 @@ final class ContactController extends Controller
         }
 
         if (! Turnstile::passes($request)) {
-            throw new ValidationException(['turnstile' => 'Please complete the check that you are not a robot.'], $request->all());
+            throw new ValidationException(['turnstile' => 'Please complete the check that you are not a robot.'], $request->all(), 'send-message');
         }
 
         $data = (new ContactRequest($request))->validated();
@@ -48,6 +49,8 @@ final class ContactController extends Controller
         }
 
         $id = Submission::create('contact', $data['name'], $data['email'], $data['phone'], $payload);
+        // Ticked "also send me news": they confirm from the email below, as on the sign-up.
+        $token = ($data['newsletter'] ?? null) === '1' ? NewsletterSignup::request($data['email'], $data['name'], 'contact-form') : null;
         $subject = ContactRequest::SUBJECTS[$data['subject']];
 
         $queued = [
@@ -67,6 +70,7 @@ final class ContactController extends Controller
                 'name' => $data['name'],
                 'intro' => 'Thank you for contacting the Ehijie Ebhodaghe Love Support Foundation. Your message has reached our team, and we aim to reply within a few working days.',
                 'rows' => ['About' => $subject, 'Your message' => $data['message']],
+                'confirmUrl' => $token !== null ? NewsletterSignup::confirmUrl($token) : null,
             ]),
         ];
         Mailer::sendDue($queued);

@@ -15,6 +15,11 @@ final class NewsletterRequest extends FormRequest
         ];
     }
 
+    protected function fragment(): ?string
+    {
+        return 'newsletter';
+    }
+
     protected function messages(): array
     {
         return [

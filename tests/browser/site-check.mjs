@@ -332,6 +332,32 @@ async function visitorForms(page) {
         return 'confirmed through the emailed link';
     });
 
+    await step(area, 'Newsletter: a missing tick returns to the sign-up with the message, not the top of the page', async () => {
+        await page.goto(`${BASE}/`);
+        await fill(page, { 'form[action$="/newsletter"] input[name="email"]': `notick.${STAMP}@example.org` });
+        await humanPause();
+        await page.clickAndWait('form[action$="/newsletter"] button[type="submit"]');
+        await notRateLimited(page);
+        expect((await page.run('location.hash')) === '#newsletter', 'Not back at #newsletter');
+        expect((await text(page)).includes('Please tick the box'), 'Tick message not shown');
+    });
+
+    await step(area, 'Home: Recent work slides with its Next button, and by itself', async () => {
+        await page.size(1440, 900);
+        await page.goto(`${BASE}/`);
+        await page.run('document.querySelector("[aria-labelledby=timeline-heading]").scrollIntoView({ block: "center" })');
+        await sleep(600);
+        const at = () => page.run('document.querySelector("[x-ref=track]").scrollLeft');
+        const start = await at();
+        await page.run('document.querySelector("[aria-label=\\"Next outreach\\"]").click()');
+        await sleep(900);
+        expect((await at()) > start, 'Next did not move the row');
+        await page.run('document.querySelector("[aria-label=\\"Next outreach\\"]").blur()');
+        const before = await at();
+        await sleep(6500);
+        expect((await at()) !== before, 'The row did not move by itself');
+    });
+
     await step(area, 'Cookie banner: Reject all hides it and is remembered', async () => {
         await page.send('Network.clearBrowserCookies');
         await page.goto(`${BASE}/`);
@@ -415,11 +441,24 @@ async function adminWork(page, firstPhoto) {
         await page.goto(`${ADMIN}/inbox?q=${encodeURIComponent(`${STAMP} Contact`)}`);
         await page.clickAndWait('.adm-table a.adm-btn');
         expect((await text(page)).includes('next outreach'), 'Message text not shown');
-        await fill(page, { 'select[name="status"]': 'done', 'textarea[name="notes"]': 'Replied by email (test).' });
-        await page.clickAndWait('form[action*="/inbox/"] button[type="submit"]');
+        expect(await page.run('document.querySelector("select[name=status]") === null'), 'Status is still a drop-down');
+        await fill(page, { 'input[name="status"][value="done"]': true, 'textarea[name="notes"]': 'Replied by email (test).' });
+        await page.clickAndWait('form:has(input[name="status"]) button[type="submit"]');
         expect((await text(page)).includes('Saved.'), 'Not saved');
         const csv = await page.run(`fetch(${JSON.stringify(`${ADMIN}/inbox/export`)}).then((r) => r.text())`);
         expect(csv.includes(`Test Visitor ${STAMP} Contact`) && csv.includes('Replied by email'), 'Spreadsheet missing the entry or the note');
+    });
+
+    await step(area, 'Inbox: a reply is written in the dashboard and emailed to the visitor', async () => {
+        await page.goto(`${ADMIN}/inbox?q=${encodeURIComponent(`${STAMP} Contact`)}`);
+        await page.clickAndWait('.adm-table a.adm-btn');
+        const reply = `Thank you for writing (reply ${STAMP}).`;
+        await fill(page, { 'textarea[name="reply"]': reply });
+        await page.clickAndWait('form[action$="/reply"] button[type="submit"]');
+        const body = await text(page);
+        expect(body.includes('Reply sent to') && body.includes('Your replies'), 'Reply not confirmed on the page');
+        expect(lastMailTo(`contact.${STAMP}@example.org`).includes(reply), 'Reply email not in the mail log');
+        await shot(page, 'admin-inbox-reply');
     });
 
     await step(area, 'Subscribers: the confirmed sign-up is listed and exported', async () => {
@@ -427,6 +466,24 @@ async function adminWork(page, firstPhoto) {
         expect((await text(page)).includes(`news.${STAMP}@example.org`), 'Not in the confirmed list');
         const csv = await page.run(`fetch(${JSON.stringify(`${ADMIN}/subscribers/export`)}).then((r) => r.text())`);
         expect(csv.includes(`news.${STAMP}@example.org`), 'Not in the spreadsheet');
+    });
+
+    await step(area, 'Newsletters: a draft is previewed, tested and sent to the confirmed subscriber', async () => {
+        const subject = `Test newsletter ${STAMP}`;
+        await page.goto(`${ADMIN}/newsletters/create`);
+        await fill(page, { '#f-subject': subject, '#f-body': '<div>News from the site check.</div>' });
+        await page.clickAndWait('form[action$="/newsletters"] button[type="submit"]');
+        expect((await text(page)).includes('Draft saved'), 'Draft not saved');
+        const preview = await page.run('(async () => { const frame = document.querySelector("iframe"); return (await (await fetch(frame.src)).text()); })()');
+        expect(preview.includes('News from the site check.') && preview.includes('Unsubscribe'), 'Preview missing the message or the unsubscribe link');
+        await page.clickAndWait('form[action$="/test"] button[type="submit"]');
+        expect(lastMailTo(ADMIN_EMAIL).includes(`[Test] ${subject}`), 'Test email not in the mail log');
+        await fill(page, { 'form[action$="/send"] input[name="confirm"]': true });
+        await page.clickAndWait('form[action$="/send"] button[type="submit"]');
+        expect((await text(page)).includes('Newsletter sent to'), 'Not sent');
+        const mail = lastMailTo(`news.${STAMP}@example.org`);
+        expect(mail.includes(subject) && mail.includes('/newsletter/unsubscribe/'), 'Newsletter email missing, or without its unsubscribe link');
+        await shot(page, 'admin-newsletter-sent');
     });
 
     // An upcoming event, from the admin to the website and back out again.
@@ -491,26 +548,29 @@ async function adminWork(page, firstPhoto) {
 
     // A news story with a photo.
     const storyTitle = `Test Story ${STAMP}`;
-    await step(area, 'News: a story with a photo is published and shows on the site', async () => {
+    await step(area, 'News: a story with a photo from the computer is published and shows on the site', async () => {
         await page.goto(`${ADMIN}/news/create`);
         await fill(page, {
             '#f-title': storyTitle,
             '#f-excerpt': 'A short test story from the site check.',
             '#f-body': '<p>The <strong>full</strong> story text.</p>',
             'input[name="state"][value="published"]': true,
-            ...(firstPhoto ? { [`input[name="image_id"][value="${firstPhoto}"]`]: true } : {}),
+            '#f-image-id-upload-alt': 'A photo uploaded with the story by the site check',
         });
-        await page.clickAndWait('form[action$="/news"] button[type="submit"]');
+        await page.setFiles('#f-image-id-upload', photoFiles().slice(0, 1));
+        await page.clickAndWait('form[action$="/news"] button[type="submit"]', 2000);
         expect((await text(page)).includes('Story added') || (await text(page)).includes('added'), 'Not added');
         await page.goto(`${BASE}/news`);
         expect((await text(page)).includes(storyTitle), 'Not on /news');
         await page.clickAndWait(`main a[href*="/news/test-story-${STAMP}"]`);
         const body = await text(page);
         expect(body.includes('The full story text.'), 'Story text missing');
+        expect(await page.run('[...document.querySelectorAll("main img")].some((i) => i.alt === "A photo uploaded with the story by the site check")'), 'The uploaded photo is not on the story page');
         await shot(page, 'news-story');
         await page.goto(`${BASE}/`);
         expect((await allText(page)).includes(storyTitle), 'Not in Latest news on the home page');
-        return 'news list, story page, home page';
+        expect(await page.run('[...document.querySelectorAll("nav[aria-label=Main] a")].some((a) => a.textContent.trim() === "News")'), 'News is not in the menu once a story is published');
+        return 'photo uploaded in the form; news list, story page, home page, menu';
     });
 
     // An album with uploaded photos.

@@ -1,6 +1,6 @@
 <?php
 /** @var Core\View $this */
-$navigation = config('app.navigation', []);
+$navigation = site_navigation();
 $hasLogo = is_file(base_path('public/assets/brand/logo-96.webp'));
 ?>
 <header class="site-header sticky top-0 z-40 bg-cream/95 backdrop-blur-sm" x-data="siteHeader" x-bind="root"<?= ! empty($overlay) ? ' data-overlay' : '' ?>>

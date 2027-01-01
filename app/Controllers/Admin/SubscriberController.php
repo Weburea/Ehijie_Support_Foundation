@@ -57,8 +57,11 @@ final class SubscriberController extends AdminController
 
         return $this->view('admin/list', [
             'title' => 'Subscribers',
-            'intro' => 'People who asked for news by email. Only those who confirmed by clicking the link in their email receive news.',
-            'actions' => Subscriber::countConfirmed() === 0 ? [] : [['Download confirmed', self::adminUrl('subscribers/export'), 'download', 'ghost']],
+            'intro' => 'People who asked for news by email, on the sign-up or by ticking the box on the contact and Get involved forms. Only those who confirmed by clicking the link in their email receive newsletters.',
+            'actions' => array_merge(
+                Subscriber::countConfirmed() === 0 ? [] : [['Download confirmed', self::adminUrl('subscribers/export'), 'download', 'ghost']],
+                [['Write a newsletter', self::adminUrl('newsletters/create'), 'send']],
+            ),
             'tabs' => $tabs,
             'search' => true,
             'query' => $query,

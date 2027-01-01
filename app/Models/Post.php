@@ -22,6 +22,12 @@ final class Post extends Model
 
     private const FROM = 'FROM posts p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN users u ON u.id = p.author_id';
 
+    /** Whether any story is published yet. The News menu link waits for the first one. */
+    public static function anyPublished(): bool
+    {
+        return static::first('SELECT 1 AS found FROM posts WHERE published_at IS NOT NULL AND published_at <= ? LIMIT 1', [date('Y-m-d H:i:s')]) !== null;
+    }
+
     /**
      * @return list<array<string, mixed>>
      */

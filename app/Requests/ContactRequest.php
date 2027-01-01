@@ -23,7 +23,13 @@ final class ContactRequest extends FormRequest
             'subject' => 'required|in:' . implode(',', array_keys(self::SUBJECTS)),
             'message' => 'required|string|min:10|max:5000',
             'consent' => 'accepted',
+            'newsletter' => 'nullable|in:1',
         ];
+    }
+
+    protected function fragment(): ?string
+    {
+        return 'send-message';
     }
 
     protected function messages(): array
