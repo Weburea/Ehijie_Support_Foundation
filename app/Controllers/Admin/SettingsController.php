@@ -82,6 +82,17 @@ final class SettingsController extends AdminController
                     'value' => (string) $row['value'],
                     'hint' => $row['is_placeholder'] ? ((string) $row['value'] === '' ? 'Not set yet.' : 'Still a dummy value. Replace it before the website launches.') : (self::HINTS[$key] ?? null),
                 ];
+                // An optional detail the foundation does not have (a social page it does
+                // not use, a registration number not yet confirmed) can be left empty on
+                // purpose, so it stops counting as a dummy before launch.
+                if ($row['is_placeholder'] && (string) $row['value'] === '' && ! in_array('required', explode('|', implode('|', $rules)), true)) {
+                    $fields[] = [
+                        'name' => 'keep_empty_' . $key,
+                        'label' => $key === 'registration_number' ? 'Not confirmed yet: leave it empty for now' : 'The foundation does not use this: leave it empty',
+                        'type' => 'checkbox',
+                        'value' => '0',
+                    ];
+                }
             }
             if ($fields !== []) {
                 $sections[] = ['title' => $title, 'description' => $description, 'fields' => $fields];
@@ -116,6 +127,10 @@ final class SettingsController extends AdminController
             $value = (string) ($value ?? '');
             if (isset($settings[$key]) && $value !== (string) $settings[$key]['value']) {
                 Setting::put($key, $value);
+                $changed++;
+            } elseif (isset($settings[$key]) && $value === '' && $settings[$key]['is_placeholder'] && $request->input('keep_empty_' . $key) === '1') {
+                // Left empty on purpose: no longer a dummy.
+                Setting::put($key, '');
                 $changed++;
             }
         }

@@ -347,6 +347,28 @@ final class AdminContentTest extends TestCase
         $this->assertSame('info@example.org', Setting::allValues()['contact_email']);
     }
 
+    public function testAnUnusedSocialPageCanBeLeftEmptyOnPurposeBeforeLaunch(): void
+    {
+        $this->signIn('owner');
+        $form = $this->get('/manage/settings')->body();
+        $this->assertStringContainsString('name="keep_empty_tiktok"', $form);
+        $this->assertStringNotContainsString('name="keep_empty_contact_email"', $form, 'A required detail cannot be skipped.');
+
+        try {
+            // Saving without the tick keeps it counted; with the tick it is settled, and stays empty.
+            $this->post('/manage/settings', Setting::allValues());
+            $this->assertContains('tiktok', array_column(Setting::placeholders(), 'key'));
+
+            $this->post('/manage/settings', Setting::allValues() + ['keep_empty_tiktok' => '1']);
+            $this->assertNotContains('tiktok', array_column(Setting::placeholders(), 'key'));
+            $this->assertSame('', Setting::allValues()['tiktok']);
+            $this->assertStringNotContainsString('name="keep_empty_tiktok"', $this->get('/manage/settings')->body());
+        } finally {
+            Database::connection()->exec("UPDATE settings SET is_placeholder = 1 WHERE `key` = 'tiktok'");
+            \App\Services\Settings::flush();
+        }
+    }
+
     // Gallery ----------------------------------------------------------
 
     public function testAnEditorCreatesAnAlbumAndUploadsPhotos(): void

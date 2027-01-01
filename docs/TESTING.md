@@ -4,7 +4,7 @@ Two kinds of test protect the site. Run both before every release.
 
 | | What it does | Time |
 | --- | --- | --- |
-| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 202 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
+| **PHPUnit** (`tests/Unit`, `tests/Feature`) | 203 automated checks of the code: routes, forms, sign-in, roles, uploads, API, payments, SEO, cookies, security, backups. Runs on its own test database, which is rebuilt each time. | 15 seconds |
 | **Browser check** (`tests/browser`) | Opens the site in Chrome and uses it like a visitor and an admin: every page, link, image and form, then real work in the admin. | 3 to 4 minutes |
 
 ## 1. PHPUnit
@@ -93,12 +93,17 @@ with 429 (the check says so). Wait, or empty `storage/cache/throttle` on the tes
 
 ## Latest results: 1 January 2027
 
-- PHPUnit: **202 tests pass.**
+- PHPUnit: **203 tests pass.**
 - Browser check: **36 of 36 checks pass**:
   - 29 public pages
-  - 69 links, 55 images, 196 in-page links
+  - 69 links, 55 images, 200 in-page links
   - 85 admin pages and 159 admin links
   - every form and admin task listed above
+- Lighthouse (mobile), on a copy served like the live host: performance 92 to 98 on the
+  ten main pages, accessibility and best practices 100 everywhere. SEO shows 69 on any copy
+  that is not in production, because those tell search engines not to index them; in
+  production mode the home page scores 100.
+- `composer audit` and `npm audit`: no known vulnerabilities.
 
 Added in this round, each with its own tests: replying from the inbox, newsletters
 to subscribers, a two-step unsubscribe (plus one-click from mail apps), photos uploaded
