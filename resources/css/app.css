@@ -665,90 +665,199 @@
 }
 
 /* ------------------------------------------------------------------
-   Recent work: a row of cards that slides by itself (see the carousel
-   component), with a line joining the years across the top. Without
-   JavaScript it is a row to swipe or scroll.
+   Recent work: the years on a line, and one outreach at a time below,
+   changing by itself (see the outreaches component). Without JavaScript
+   every outreach is listed in full, and each year links to it.
    ------------------------------------------------------------------ */
 
-.timeline-track {
-    --gutter: 1rem;
-    --edge: max(var(--gutter), calc((100% - var(--container-content)) / 2 + var(--gutter)));
+.outreach-year {
     display: flex;
-    gap: 1.5rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    /* The row starts in line with the page and runs to the edge of the screen. */
-    padding: 0 var(--edge) 1.25rem;
-    scroll-padding-inline: var(--edge);
-    scrollbar-width: thin;
-    scrollbar-color: rgb(248 116 55 / 0.45) transparent;
-}
-
-.timeline-track > li {
-    flex: 0 0 min(22rem, 84vw);
-    scroll-snap-align: start;
-}
-
-/* Previous, pause and next. */
-.carousel-button {
-    display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid rgb(26 20 18 / 0.15);
-    border-radius: 9999px;
-    background: #fff;
-    color: var(--color-ink);
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    width: 100%;
+    padding: 0 0.25rem 0.25rem;
+    color: rgb(26 20 18 / 0.62);
+    text-decoration: none;
+    transition: color 0.3s ease;
 }
 
-.carousel-button:hover {
-    border-color: var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-cream);
+.outreach-year:hover,
+.outreach-year[data-active] {
+    color: var(--color-ink);
+}
+
+/* The dashed line to the next year, filled in once that year is passed. */
+.outreach-segment {
+    position: absolute;
+    top: 0.875rem;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: repeating-linear-gradient(to right, rgb(248 116 55 / 0.5) 0 8px, transparent 8px 14px);
+}
+
+.outreach-segment-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.6s ease;
+}
+
+.outreach-year[data-passed] .outreach-segment-fill {
+    transform: scaleX(1);
+}
+
+.outreach-dot {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 2px solid var(--color-ember);
+    border-radius: 9999px;
+    background: var(--color-cream);
+    box-shadow: 0 0 0 5px var(--color-cream);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.outreach-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0.45rem;
+    border-radius: 9999px;
+    background: var(--color-cream);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.outreach-year:hover .outreach-dot {
+    border-color: var(--color-love);
+}
+
+.outreach-year[data-passed] .outreach-dot {
+    background: var(--color-ember);
+}
+
+.outreach-year[data-active] .outreach-dot {
+    border-color: var(--color-love);
+    background: var(--color-love);
+    box-shadow: 0 0 0 5px var(--color-cream), 0 0 0 10px rgb(179 38 30 / 0.14);
+}
+
+.outreach-year[data-passed] .outreach-dot::after,
+.outreach-year[data-active] .outreach-dot::after {
+    opacity: 1;
+}
+
+.outreach-year-number {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 0.85rem + 1.1vw, 1.875rem);
+    font-weight: 700;
+    font-stretch: 112%;
+    line-height: 1;
+}
+
+.outreach-year-title {
+    display: none;
+    max-width: 14rem;
+    margin-top: 0.45rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 @media (min-width: 40rem) {
-    .timeline-track {
-        --gutter: 1.5rem;
+    .outreach-year-title {
+        display: -webkit-box;
     }
 }
 
-@media (min-width: 64rem) {
-    .timeline-track {
-        --gutter: 2rem;
-    }
-
-    .timeline-track > li {
-        flex-basis: 23.5rem;
-    }
+/* Under the year on show, a thin bar fills until the next outreach fades in. */
+.outreach-progress {
+    position: relative;
+    display: block;
+    width: 2.75rem;
+    height: 3px;
+    margin-top: 0.8rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgb(26 20 18 / 0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
-.timeline-item::before {
+.outreach-progress::after {
     content: "";
     position: absolute;
-    left: 2.25rem;
-    right: -1.5rem;
-    top: 13px;
-    height: 2px;
-    background: repeating-linear-gradient(to right, var(--color-ember) 0 8px, transparent 8px 14px);
+    inset: 0;
+    background: var(--color-love);
+    transform-origin: left center;
 }
 
-.timeline-item:last-child::before {
-    display: none;
+.outreach-year[data-active] .outreach-progress {
+    opacity: 1;
 }
 
-/* ------------------------------------------------------------------
-   Motion (resources/js/motion). Without JavaScript, or with reduced
-   motion, none of this changes anything: --draw defaults to 1.
-   ------------------------------------------------------------------ */
+[data-playing] .outreach-year[data-active] .outreach-progress::after {
+    animation: outreach-progress 7s linear forwards;
+}
 
-/* The timeline line draws from one year to the next as the page scrolls. It is
-   uncovered rather than stretched, so the dashes keep their size while it draws. */
-.timeline-item::before {
-    clip-path: inset(0 calc(100% - var(--draw, 1) * 100%) 0 0);
+[data-held] .outreach-progress::after,
+[data-away] .outreach-progress::after {
+    animation-play-state: paused;
+}
+
+@keyframes outreach-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* The outreaches share one place and fade from one to the next. */
+.outreach-slides {
+    display: grid;
+    gap: 2rem;
+}
+
+[data-ready] .outreach-slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.75rem);
+    transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0.6s;
+}
+
+[data-ready] .outreach-slide[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s;
+}
+
+/* A slow drift into the photo while it is on show. */
+[data-ready] .outreach-slide[data-active] .outreach-photo {
+    animation: outreach-zoom 8s ease-out both;
+}
+
+@keyframes outreach-zoom {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-ready] .outreach-slide,
+    [data-ready] .outreach-slide[data-active] {
+        transform: none;
+        transition: none;
+    }
+
+    [data-ready] .outreach-slide[data-active] .outreach-photo {
+        animation: none;
+    }
 }
 
 /* Long pages: a section further down is laid out and painted only when it comes near

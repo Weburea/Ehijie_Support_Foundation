@@ -342,20 +342,20 @@ async function visitorForms(page) {
         expect((await text(page)).includes('Please tick the box'), 'Tick message not shown');
     });
 
-    await step(area, 'Home: Recent work slides with its Next button, and by itself', async () => {
+    await step(area, 'Home: Recent work changes outreach by itself, and a year opens its outreach', async () => {
         await page.size(1440, 900);
         await page.goto(`${BASE}/`);
         await page.run('document.querySelector("[aria-labelledby=timeline-heading]").scrollIntoView({ block: "center" })');
-        await sleep(600);
-        const at = () => page.run('document.querySelector("[x-ref=track]").scrollLeft');
-        const start = await at();
-        await page.run('document.querySelector("[aria-label=\\"Next outreach\\"]").click()');
-        await sleep(900);
-        expect((await at()) > start, 'Next did not move the row');
-        await page.run('document.querySelector("[aria-label=\\"Next outreach\\"]").blur()');
-        const before = await at();
-        await sleep(6500);
-        expect((await at()) !== before, 'The row did not move by itself');
+        const shown = () => page.run('document.querySelector("[data-slide][data-active]")?.id');
+        const first = await shown();
+        expect(first, 'No outreach on show');
+        await sleep(8000);
+        const next = await shown();
+        expect(next && next !== first, 'It did not move on by itself');
+        await page.run('document.querySelector("[data-year]").click()');
+        await sleep(700);
+        expect((await shown()) === 'outreach-1', 'Choosing the first year did not open it');
+        expect(await page.run('getComputedStyle(document.querySelector("#outreach-1")).visibility === "visible"'), 'The chosen outreach is not visible');
     });
 
     await step(area, 'Cookie banner: Reject all hides it and is remembered', async () => {

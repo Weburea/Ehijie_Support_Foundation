@@ -208,64 +208,70 @@ $statusClass = [
     </div>
 </section>
 
-<?php // 6. Recent work: a row of outreach cards that slides by itself, the years joined by a line ?>
+<?php // 6. Recent work: the years on a line, and one outreach at a time below, changing by itself ?>
 <?php if ($timeline !== []): ?>
-    <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading" aria-roledescription="carousel" x-data="carousel">
-        <div class="container-site flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <div>
-                <p class="eyebrow text-love">Recent work</p>
-                <h2 id="timeline-heading" class="heading-section mt-3">Our outreaches, year by year</h2>
-            </div>
-            <?php // Shown by the carousel only when the cards do not all fit on screen ?>
-            <div class="flex items-center gap-2" x-show="scrollable" x-cloak>
-                <button type="button" class="carousel-button" @click="prev" aria-label="Previous outreach"><?= icon('chevron-left', 'size-5') ?></button>
-                <button type="button" class="carousel-button" @click="toggle" :aria-label="toggleLabel">
-                    <span x-show="playing" class="flex gap-1" aria-hidden="true"><span class="h-3.5 w-1 rounded-sm bg-current"></span><span class="h-3.5 w-1 rounded-sm bg-current"></span></span>
-                    <span x-show="notPlaying" class="ml-0.5 size-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-current" aria-hidden="true"></span>
-                </button>
-                <button type="button" class="carousel-button" @click="next" aria-label="Next outreach"><?= icon('chevron-right', 'size-5') ?></button>
-            </div>
-        </div>
-        <ol data-motion="timeline" x-ref="track" class="timeline timeline-track relative mt-10" aria-label="Outreaches, oldest first">
-            <?php foreach ($timeline as $i => $entry): ?>
-                <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
-                <?php $isLatest = $i === array_key_last($timeline) ?>
-                <?php $when = Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision']) ?>
-                <li class="timeline-item relative pt-12">
-                    <span class="timeline-dot absolute left-0 top-0 flex size-7 items-center justify-center rounded-full ring-4 ring-cream <?= $isLatest ? 'bg-love' : 'bg-ember' ?>" aria-hidden="true">
-                        <span class="size-2.5 rounded-full bg-cream"></span>
-                    </span>
-                    <article class="card flex h-full flex-col transition-transform duration-300 hover:-translate-y-1">
-                        <div class="relative">
-                            <?php if ($cover !== null): ?>
-                                <?= media_img($cover, '(min-width: 1024px) 23.5rem, min(22rem, 84vw)', 'aspect-[4/3] w-full object-cover') ?>
-                            <?php else: ?>
-                                <div class="pattern-block-grid aspect-[4/3]"></div>
+    <?php $latest = array_key_last($timeline) ?>
+    <section class="render-later section-space overflow-hidden" aria-labelledby="timeline-heading" x-data="outreaches" data-start="<?= e($latest) ?>">
+        <div class="container-site">
+            <p class="eyebrow text-love">Recent work</p>
+            <h2 id="timeline-heading" class="heading-section mt-3">Our outreaches, year by year</h2>
+
+            <?php // The years, joined by a line that fills up to the outreach on show ?>
+            <ol data-motion="timeline" x-ref="years" class="mt-12 flex" aria-label="Outreaches by year">
+                <?php foreach ($timeline as $i => $entry): ?>
+                    <li class="relative flex min-w-0 flex-1 flex-col items-center text-center">
+                        <a href="#outreach-<?= e($i + 1) ?>" id="outreach-year-<?= e($i + 1) ?>" class="outreach-year" data-year
+                           <?= $i === $latest ? 'data-active' : 'data-passed' ?>>
+                            <?php if ($i !== $latest): // A line on to the next year ?>
+                                <span class="outreach-segment" aria-hidden="true"><span class="outreach-segment-fill"></span></span>
                             <?php endif ?>
-                            <span class="absolute left-4 top-4 rounded-full bg-ink/85 px-4 py-1 font-display text-2xl font-bold text-cream [font-stretch:125%]"><?= e(date('Y', strtotime((string) $entry['happened_on']) ?: time())) ?></span>
-                            <?php if ($isLatest): ?>
-                                <span class="pill absolute right-4 top-4 bg-amber text-ink">Latest</span>
-                            <?php endif ?>
-                        </div>
-                        <div class="flex flex-1 flex-col p-6">
-                            <p class="flex flex-wrap items-center gap-x-2 text-sm font-bold uppercase tracking-wide text-love">
-                                <span><?= e($when) ?></span>
-                                <?php if (($entry['location'] ?? '') !== ''): ?>
-                                    <span class="inline-flex items-center gap-1 text-ink/60"><?= icon('map-pin', 'size-4') ?><?= e($entry['location']) ?></span>
+                            <span class="timeline-dot outreach-dot" aria-hidden="true"></span>
+                            <span class="outreach-year-number" data-timeline-text><?= e(date('Y', strtotime((string) $entry['happened_on']) ?: time())) ?></span>
+                            <span class="outreach-year-title" data-timeline-text><?= e($entry['title']) ?></span>
+                            <span class="outreach-progress" aria-hidden="true"></span>
+                        </a>
+                    </li>
+                <?php endforeach ?>
+            </ol>
+
+            <?php // One outreach at a time: a large photo beside its story ?>
+            <div class="outreach-slides mt-10 sm:mt-12">
+                <?php foreach ($timeline as $i => $entry): ?>
+                    <?php $cover = $timelineMedia[(int) ($entry['album_cover_id'] ?? 0)] ?? null ?>
+                    <?php $year = date('Y', strtotime((string) $entry['happened_on']) ?: time()) ?>
+                    <article id="outreach-<?= e($i + 1) ?>" class="outreach-slide" data-slide <?= $i === $latest ? 'data-active' : '' ?>>
+                        <div class="grid overflow-hidden rounded-card bg-paper shadow-xl ring-1 ring-ink/10 lg:grid-cols-12">
+                            <div class="relative overflow-hidden lg:col-span-7 lg:min-h-[30rem]">
+                                <?php if ($cover !== null): ?>
+                                    <?= media_img($cover, '(min-width: 1024px) 46rem, 100vw', 'outreach-photo aspect-[4/3] w-full object-cover sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full') ?>
+                                <?php else: ?>
+                                    <div class="pattern-block-grid aspect-[4/3] sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"></div>
                                 <?php endif ?>
-                            </p>
-                            <h3 class="heading-title mt-2"><?= e($entry['title']) ?></h3>
-                            <?php if (($entry['description'] ?? '') !== ''): ?>
-                                <p class="mt-1 text-ink/75"><?= e($entry['description']) ?></p>
-                            <?php endif ?>
-                            <?php if (! empty($entry['album_slug'])): ?>
-                                <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="link-arrow mt-auto pt-5">See the photos <?= icon('arrow-right', 'size-5') ?></a>
-                            <?php endif ?>
+                                <?php if ($i === $latest): ?>
+                                    <span class="pill absolute left-4 top-4 bg-amber text-ink">Latest</span>
+                                <?php endif ?>
+                            </div>
+                            <div class="relative flex flex-col justify-center overflow-hidden p-6 sm:p-10 lg:col-span-5 lg:p-12">
+                                <span class="pointer-events-none absolute -bottom-5 -right-2 select-none font-display text-[6.5rem] font-bold leading-none text-ink/[0.05] [font-stretch:125%] sm:text-[9rem]" aria-hidden="true"><?= e($year) ?></span>
+                                <p class="relative flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold uppercase tracking-wide text-love">
+                                    <span class="inline-flex items-center gap-1.5"><?= icon('calendar', 'size-4') ?><?= e(Milestone::formatDate((string) $entry['happened_on'], (string) $entry['date_precision'])) ?></span>
+                                    <?php if (($entry['location'] ?? '') !== ''): ?>
+                                        <span class="inline-flex items-center gap-1.5 text-ink/60"><?= icon('map-pin', 'size-4') ?><?= e($entry['location']) ?></span>
+                                    <?php endif ?>
+                                </p>
+                                <h3 class="relative mt-4 font-display text-[clamp(1.625rem,1.3rem+1.1vw,2.25rem)] font-bold leading-[1.08] tracking-[-0.015em] [font-stretch:125%]"><?= e($entry['title']) ?></h3>
+                                <?php if (($entry['description'] ?? '') !== ''): ?>
+                                    <p class="relative mt-3 text-lg text-ink/75"><?= e($entry['description']) ?></p>
+                                <?php endif ?>
+                                <?php if (! empty($entry['album_slug'])): ?>
+                                    <a href="<?= e(url('/gallery/' . $entry['album_slug'])) ?>" class="btn btn-primary relative mt-8 self-start">See the photos <?= icon('arrow-right', 'size-5') ?></a>
+                                <?php endif ?>
+                            </div>
                         </div>
                     </article>
-                </li>
-            <?php endforeach ?>
-        </ol>
+                <?php endforeach ?>
+            </div>
+        </div>
     </section>
 <?php endif ?>
 

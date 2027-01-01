@@ -306,13 +306,20 @@ final class MessagingTest extends TestCase
         }
     }
 
-    public function testRecentWorkIsACarouselWithControls(): void
+    public function testRecentWorkShowsTheYearsAndOneOutreachAtATime(): void
     {
         $home = $this->get('/')->body();
+        $count = count(\App\Models\Milestone::timeline());
 
-        $this->assertStringContainsString('x-data="carousel"', $home);
-        $this->assertStringContainsString('class="timeline timeline-track relative mt-10"', $home);
-        $this->assertStringContainsString('aria-label="Next outreach"', $home);
-        $this->assertStringContainsString('aria-label="Previous outreach"', $home);
+        $this->assertStringContainsString('x-data="outreaches"', $home);
+        // Every year links to its outreach, so it all works without JavaScript too.
+        $this->assertSame($count, substr_count($home, 'class="outreach-year" data-year'));
+        $this->assertSame($count, substr_count($home, 'data-slide'));
+        $this->assertStringContainsString('href="#outreach-' . $count . '" id="outreach-year-' . $count . '"', $home);
+        // It opens on the latest outreach, and has no buttons or scroll bars of its own.
+        $this->assertMatchesRegularExpression('#<article id="outreach-' . $count . '" class="outreach-slide" data-slide data-active>#', $home);
+        $this->assertStringNotContainsString('Pause the slideshow', $home);
+        $this->assertStringNotContainsString('Next outreach', $home);
+        $this->assertStringNotContainsString('overflow-x-auto', substr($home, (int) strpos($home, 'timeline-heading'), 6000));
     }
 }

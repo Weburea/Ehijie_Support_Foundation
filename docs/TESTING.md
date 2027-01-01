@@ -76,7 +76,7 @@ with 429 (the check says so). Wait, or empty `storage/cache/throttle` on the tes
 - Contact: an empty form is stopped by the browser and, if that is skipped, by the server; a real message is thanked and confirmed by email.
 - Get involved: a volunteer, a partner and a give offer are each accepted.
 - Newsletter: sign-up, the confirmation email, and its link; without the tick, the visitor lands back on the sign-up with the message, not at the top of the page.
-- Home: the Recent work cards slide with the Next button, and by themselves.
+- Home: Recent work moves on to the next outreach by itself, and choosing a year opens that outreach.
 - Cookie banner: Reject all hides it and is remembered on the next page.
 
 **Admin**
@@ -103,7 +103,7 @@ with 429 (the check says so). Wait, or empty `storage/cache/throttle` on the tes
 Added in this round, each with its own tests: replying from the inbox, newsletters
 to subscribers, a two-step unsubscribe (plus one-click from mail apps), photos uploaded
 straight from any content form, status buttons instead of drop-downs, the optional
-Search and sharing panel, the Recent work carousel, and the News menu link.
+Search and sharing panel, the Recent work timeline, and the News menu link.
 
 ### 31 December 2026
 
